@@ -2,9 +2,12 @@ import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { startPaletteSampling, readPaletteSamples } from './helpers/theme-palette';
-import { findSectionDividers } from './helpers/section-dividers';
-import { startModalTransitionSample, readModalTransitionSample } from './helpers/modal-transition';
+import { startPaletteSampling, readPaletteSamples } from './helpers/theme-palette.ts';
+import { findSectionDividers } from './helpers/section-dividers.ts';
+import {
+	startModalTransitionSample,
+	readModalTransitionSample
+} from './helpers/modal-transition.ts';
 
 test.beforeEach(async ({ page, browserName, browser }, testInfo) => {
 	screenshotDir = process.env.UI_SCREENSHOT_DIR
@@ -48,6 +51,12 @@ for (const width of [320, 390, 820, 1440]) {
 			const errors: string[] = [];
 			page.on('pageerror', (error) => errors.push(error.message));
 			for (const [name, path] of routes) {
+				const pushConfig =
+					name === 'webhook'
+						? page.waitForResponse(
+								(response) => new URL(response.url()).pathname === '/api/push/public-key'
+							)
+						: undefined;
 				await page.goto(path);
 				await expect(page.locator('main')).toBeVisible();
 				await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
@@ -62,6 +71,22 @@ for (const width of [320, 390, 820, 1440]) {
 								.map((animation) => animation.finished.catch(() => {}))
 						);
 					});
+				if (pushConfig) {
+					await pushConfig;
+					await expect(
+						page.getByText('설정 상태를 확인하는 중입니다...', { exact: true })
+					).toBeHidden();
+				}
+				// Audit settled notifications, including real upstream errors, without hiding them.
+				await page.locator('[data-notification-scope-host="page"]').evaluateAll(async (hosts) => {
+					await Promise.all(
+						hosts.flatMap((host) =>
+							host
+								.getAnimations({ subtree: true })
+								.map((animation) => animation.finished.catch(() => {}))
+						)
+					);
+				});
 				// Expand deferred rendering for a full-DOM accessibility scan, not only the first viewport.
 				await page.addStyleTag({
 					content:

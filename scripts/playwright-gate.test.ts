@@ -12,6 +12,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { playwrightSuites, suiteEnvironment } from './playwright-matrix.ts';
 
 const hook = resolve('.githooks/pre-commit');
 // Hook tests must not inherit Git paths pointing at the caller's repository.
@@ -23,45 +24,42 @@ const manifest = JSON.parse(readFileSync('package.json', 'utf8')) as {
 };
 
 test('covers every Playwright config and both PWA runtimes without test filters', () => {
-	const commands = manifest.scripts['test:e2e:all'].split(' && ');
-	assert.equal(commands.shift(), 'npm run test:unit');
+	assert.equal(
+		manifest.scripts['test:e2e:all'],
+		'npm run test:unit && npm run check:design && node scripts/run-playwright.ts'
+	);
 	const expected = readdirSync('playwright-configs').filter((name) => name.endsWith('.ts'));
-	const actual = commands.map((command) => command.match(/--config playwright-configs\/(\S+)/)![1]);
-	assert.deepEqual([...new Set(actual)].sort(), expected.sort());
-	assert.equal(actual.filter((name) => name === 'playwright.pwa.config.ts').length, 2);
-	assert.ok(commands.some((command) => command.startsWith('PWA_CLOUDFLARE=0 ')));
-	assert.ok(commands.some((command) => command.startsWith('PWA_CLOUDFLARE=1 ')));
-	for (const command of commands) {
-		assert.match(
-			command,
-			command.includes('playwright.config.integration.ts')
-				? /DIFFCHAIN_UI_MOCK=0/
-				: /DIFFCHAIN_UI_MOCK=1/
-		);
-		assert.match(command, /--forbid-only --retries=0$/);
-		assert.doesNotMatch(
-			command,
-			/--(?:grep|project|shard|last-failed|only-changed)\b|e2e\/.*\.spec\.ts/
-		);
-	}
+	assert.deepEqual(
+		[...new Set(playwrightSuites.map(({ config }) => config))].sort(),
+		expected.sort()
+	);
+	assert.equal(new Set(playwrightSuites.map(({ id }) => id)).size, playwrightSuites.length);
+	assert.equal(
+		playwrightSuites.filter(({ config }) => config === 'playwright.pwa.config.ts').length,
+		2
+	);
+	assert.deepEqual(
+		playwrightSuites
+			.filter(({ config }) => config === 'playwright.pwa.config.ts')
+			.map((suite) => suite.env?.PWA_CLOUDFLARE)
+			.sort(),
+		['0', '1']
+	);
+	const runner = readFileSync('scripts/run-playwright.ts', 'utf8');
+	assert.match(runner, /'--forbid-only',\s*'--retries=0'/);
+	assert.match(runner, /required-tests-reporter/);
+	assert.doesNotMatch(runner, /'--(?:grep|project|shard|last-failed|only-changed)'/);
+	assert.equal(
+		suiteEnvironment(
+			playwrightSuites.find(({ id }) => id === 'integration')!,
+			{}
+		).DIFFCHAIN_UI_MOCK,
+		'0'
+	);
 	assert.match(
 		readFileSync('playwright-configs/playwright.ip-forwarding.config.ts', 'utf8'),
 		/DIFFCHAIN_UI_MOCK: '0'/
 	);
-	assert.ok(
-		commands.some((command) =>
-			command.startsWith('env -u PLAYWRIGHT_BASE_URL DIFFCHAIN_UI_MOCK=0 ')
-		)
-	);
-	assert.ok(commands.some((command) => command.startsWith('env -u WEB_VITALS_BASE_URL ')));
-	for (const flag of [
-		'E2E_CF_CHALLENGE',
-		'E2E_IP_ECHO',
-		'E2E_NSM_DEGRADED',
-		'E2E_RATE_LIMIT_SIM',
-		'E2E_SEMANTIC_SEARCH'
-	])
-		assert.ok(commands.some((command) => command.includes(`${flag}=1`)));
 });
 
 function fixture(
@@ -198,9 +196,97 @@ test('uses a static readiness probe when the rate-limit fixture intentionally ha
 test('writes default theme reports into ignored output rather than the config source directory', () => {
 	const source = readFileSync('playwright-configs/playwright.theme-states.config.ts', 'utf8');
 	assert.ok(source.includes("new URL('../test-results/theme-states.json', import.meta.url)"));
-	assert.match(
-		manifest.scripts['test:e2e:all'],
-		/env -u THEME_REPORT_PATH DIFFCHAIN_UI_MOCK=1 playwright test/
+	const env = suiteEnvironment(
+		playwrightSuites.find(({ id }) => id === 'theme-states')!,
+		{
+			THEME_REPORT_PATH: 'source.ts',
+			PLAYWRIGHT_BASE_URL: 'https://stale.invalid',
+			WEB_VITALS_BASE_URL: 'https://stale.invalid',
+			E2E_FORCE_429_PATHS: '/api/version',
+			PWA_CLOUDFLARE: '1'
+		}
 	);
+	for (const name of [
+		'THEME_REPORT_PATH',
+		'PLAYWRIGHT_BASE_URL',
+		'WEB_VITALS_BASE_URL',
+		'E2E_FORCE_429_PATHS',
+		'PWA_CLOUDFLARE'
+	])
+		assert.equal(env[name], undefined);
 	assert.ok(readFileSync('.gitignore', 'utf8').includes('/test-results/'));
+});
+
+test('CI consumes the same complete matrix and requires every dependency to succeed', () => {
+	const workflow = readFileSync('.github/workflows/web-vitals.yml', 'utf8');
+	assert.match(workflow, /node scripts\/run-playwright.ts --list/);
+	assert.match(workflow, /node scripts\/run-playwright.ts --suite/);
+	assert.match(workflow, /fromJSON\(needs.matrix.outputs.suites\)/);
+	assert.match(workflow, /if: \$\{\{ always\(\) \}\}/);
+	assert.match(workflow, /test "\$result" = success/);
+	assert.match(workflow, /npm run check:design/);
+	assert.match(workflow, /PLAYWRIGHT_BACKEND_URL/);
+});
+
+test('required reporter rejects skips, expected failures and empty runs', async () => {
+	const { default: RequiredReporter } = await import('./required-tests-reporter.ts');
+	for (const testCase of [
+		undefined,
+		{ expectedStatus: 'passed', results: [{ status: 'skipped' }] },
+		{ expectedStatus: 'failed', results: [{ status: 'failed' }] },
+		{ expectedStatus: 'passed', results: [{ status: 'passed' }, { status: 'passed' }] }
+	]) {
+		const reporter = new RequiredReporter();
+		reporter.onBegin({}, {
+			allTests: () => (testCase ? [{ ...testCase, titlePath: () => ['case'] }] : [])
+		} as unknown as import('@playwright/test/reporter').Suite);
+		assert.equal(
+			(await reporter.onEnd({ status: 'passed' } as import('@playwright/test/reporter').FullResult))
+				.status,
+			'failed'
+		);
+	}
+	const reporter = new RequiredReporter();
+	reporter.onBegin({}, {
+		allTests: () => [
+			{ expectedStatus: 'passed', results: [{ status: 'passed' }], titlePath: () => ['case'] }
+		]
+	} as unknown as import('@playwright/test/reporter').Suite);
+	assert.equal(
+		(await reporter.onEnd({ status: 'passed' } as import('@playwright/test/reporter').FullResult))
+			.status,
+		'passed'
+	);
+});
+
+test('real Playwright exits nonzero for a skipped case through the required reporter', () => {
+	mkdirSync('test-results', { recursive: true });
+	const root = mkdtempSync(join(resolve('test-results'), 'required-reporter-'));
+	try {
+		writeFileSync(
+			join(root, 'playwright.config.ts'),
+			`export default { testDir: '.', testMatch: 'probe.spec.ts' };`
+		);
+		writeFileSync(
+			join(root, 'probe.spec.ts'),
+			`import { test } from '@playwright/test'; test.skip('required probe', async () => {});`
+		);
+		const result = spawnSync(
+			process.execPath,
+			[
+				'node_modules/@playwright/test/cli.js',
+				'test',
+				'--config',
+				join(root, 'playwright.config.ts'),
+				'--reporter=./scripts/required-tests-reporter.ts',
+				'--forbid-only',
+				'--retries=0'
+			],
+			{ encoding: 'utf8', env: fixtureEnv }
+		);
+		assert.equal(result.status, 1, result.stderr);
+		assert.match(result.stderr, /Required-test gate failed/);
+	} finally {
+		rmSync(root, { recursive: true, force: true });
+	}
 });

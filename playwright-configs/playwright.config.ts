@@ -5,6 +5,12 @@ const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:5173';
 export default defineConfig({
 	testDir: '../e2e',
 	testIgnore: [
+		// These suites require their dedicated server fixtures and run there without skips.
+		'cloudflare-challenge.spec.ts',
+		'ip-forwarding.spec.ts',
+		'rate-limit-ssr.spec.ts',
+		'status-nsm-degraded.spec.ts',
+		'semantic-search*.spec.ts',
 		'backend-integration.spec.ts',
 		'proxy-encoding.spec.ts',
 		'sitemap.spec.ts',

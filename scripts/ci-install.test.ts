@@ -27,13 +27,20 @@ test('preserves every regression suite and fails rather than ignoring test error
 		'npm run lint && git diff --exit-code',
 		'npm run check',
 		'npm run test:unit',
-		'playwright-configs/playwright.config.ts e2e/revision-history.spec.ts e2e/revision-text-diff.spec.ts e2e/revision-history-pagination.spec.ts e2e/navigation-scroll.spec.ts',
-		'npm run test:e2e:web-vitals',
-		'playwright-configs/playwright.load-failures.config.ts',
-		'playwright-configs/playwright.open-layout.config.ts',
-		'playwright-configs/playwright.consumers.config.ts'
+		'node scripts/run-playwright.ts --list',
+		'node scripts/run-playwright.ts --suite',
+		'npm run check:design'
 	])
 		assert.ok(workflow.includes(command), command);
+	const matrix = readFileSync(join(root, 'scripts/playwright-matrix.ts'), 'utf8');
+	for (const name of [
+		'playwright.config.ts',
+		'playwright.web-vitals.config.ts',
+		'playwright.load-failures.config.ts',
+		'playwright.open-layout.config.ts',
+		'playwright.consumers.config.ts'
+	])
+		assert.ok(matrix.includes(name), name);
 	const packageScripts: Record<string, string> = JSON.parse(
 		readFileSync(join(root, 'package.json'), 'utf8')
 	).scripts;
@@ -47,7 +54,7 @@ test('separates npm downloads, APT archives and compatible browser binaries', ()
 	assert.ok(workflow.includes('npm ci --prefer-offline'));
 	assert.doesNotMatch(workflow + action, /path:\s*node_modules|restore-keys:|Dir::State/);
 	assert.ok(workflow.includes('runs-on: ubuntu-24.04'));
-	assert.equal((workflow.match(/uses: \.\/\.github\/actions\/setup-playwright/g) || []).length, 3);
+	assert.equal((workflow.match(/uses: \.\/\.github\/actions\/setup-playwright/g) || []).length, 2);
 	assert.equal((action.match(/actions\/cache\/restore@[a-f0-9]{40}/g) || []).length, 2);
 	assert.equal((action.match(/actions\/cache\/save@[a-f0-9]{40}/g) || []).length, 2);
 	assert.ok(action.includes('outputs.apt-key'));
@@ -161,22 +168,35 @@ test('labels intentional HTTP errors without hiding application error output', (
 	assert.ok(config.includes("stdout: 'pipe'"));
 	assert.doesNotMatch(config, /stderr:\s*'ignore'/);
 	assert.ok(fixture.includes('intentional HTTP 429 injection'));
-	assert.ok(workflow.includes('notice title=Intentional HTTP failures'));
+	assert.ok(
+		readFileSync(join(root, 'scripts/run-playwright.ts'), 'utf8').includes(
+			'notice title=Intentional HTTP failures'
+		)
+	);
 });
 
 test('runs specialized shared UI suites in independent cross-engine jobs', () => {
 	assert.match(workflow, /shared-ui:[\s\S]*fail-fast: false/);
-	assert.match(
-		workflow,
-		/suite:\s*\[\s*notifications,\s*screenshot-modal,\s*theme-states,\s*framework-cloudflare,\s*analytics,\s*pwa,\s*sitemap-cloudflare\s*\]/
-	);
-	assert.match(workflow, /needs: prepare-shared-browsers/);
+	assert.match(workflow, /matrix: \$\{\{ fromJSON\(needs.matrix.outputs.suites\) \}\}/);
+	assert.match(workflow, /needs: \[matrix, web-vitals, prepare-shared-browsers\]/);
 	assert.equal((workflow.match(/browsers: chromium firefox webkit/g) || []).length, 2);
 	assert.ok(workflow.indexOf('prepare-shared-browsers:') < workflow.indexOf('  shared-ui:'));
 	assert.ok(action.includes('install-browser-deps.sh'));
 	assert.ok(action.includes('npx --no-install playwright install'));
-	assert.ok(workflow.includes('playwright.${{ matrix.suite }}.config.ts'));
-	assert.match(workflow, /if: failure\(\)/);
+	assert.ok(workflow.includes('node scripts/run-playwright.ts --suite'));
+	const matrix = readFileSync(join(root, 'scripts/playwright-matrix.ts'), 'utf8');
+	for (const id of [
+		'notifications',
+		'screenshot-modal',
+		'theme-states',
+		'framework-cloudflare',
+		'analytics',
+		'pwa-node',
+		'pwa-cloudflare',
+		'sitemap-cloudflare'
+	])
+		assert.ok(matrix.includes(`id: '${id}'`), id);
+	assert.match(workflow, /if: always\(\)/);
 	assert.match(workflow, /retention-days: 7/);
 });
 
