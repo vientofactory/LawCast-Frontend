@@ -105,7 +105,6 @@ test.describe('Global Navigation', () => {
 		await page.setViewportSize({ width: 390, height: 844 });
 		const links = socialProfiles.getByRole('link');
 		await expect(links).toHaveCount(profiles.length);
-		const firstBox = await links.first().boundingBox();
 
 		for (const [index, [name, href]] of profiles.entries()) {
 			const link = links.nth(index);
@@ -114,8 +113,21 @@ test.describe('Global Navigation', () => {
 			await expect(link).toHaveAttribute('target', '_blank');
 			await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
 			await expect(link.locator('svg')).toBeVisible();
-			expect(await link.boundingBox()).toMatchObject({ y: firstBox?.y, width: 44, height: 44 });
 		}
+
+		// Sample one layout frame: loading home sections can move the whole footer.
+		await expect
+			.poll(() =>
+				links.evaluateAll((elements) => {
+					const boxes = elements.map((element) => element.getBoundingClientRect());
+					return boxes.map((box) => ({
+						aligned: box.y === boxes[0].y,
+						width: box.width,
+						height: box.height
+					}));
+				})
+			)
+			.toEqual(profiles.map(() => ({ aligned: true, width: 44, height: 44 })));
 	});
 
 	for (const [theme, monochromeColor] of [

@@ -1,5 +1,6 @@
 import { createServer } from 'node:http';
 import { gzipSync, brotliCompressSync } from 'node:zlib';
+const backendContract = process.env.E2E_BACKEND_CONTRACT === '1';
 let requests: string[] = [];
 let failHome = false;
 let failChanges = false;
@@ -16,6 +17,7 @@ let failUrgent = false;
 createServer((request, response) => {
 	const url = new URL(request.url ?? '/', 'http://127.0.0.1:4327');
 	response.setHeader('content-type', 'application/json');
+	if (backendContract) response.setHeader('x-lawcast-fixture', 'backend-contract');
 	if (url.pathname === '/control') {
 		requests = [];
 		failHome = url.searchParams.get('failHome') === '1';
@@ -111,6 +113,26 @@ createServer((request, response) => {
 				cache: { size: 4, maxSize: 5000, isInitialized: true, lastUpdated: '2026-10-28T12:00:00Z' },
 				archive: { count: 123 }
 			};
+	} else if (url.pathname === '/api/notices/archive' && backendContract) {
+		const page = Number(url.searchParams.get('page') || 1);
+		const limit = Number(url.searchParams.get('limit') || 20);
+		const items = Array.from({ length: 4 }, (_, index) => ({
+			num: 2210001 + index,
+			subject: '페이지 이동 테스트 법률안',
+			proposerCategory: '의원',
+			committee: '',
+			link: 'https://example.com/bill',
+			attachments: {},
+			isDone: false
+		}));
+		if (url.searchParams.get('sortOrder') !== 'asc') items.reverse();
+		data = {
+			page,
+			limit,
+			total: items.length,
+			totalPages: Math.ceil(items.length / limit),
+			items: items.slice((page - 1) * limit, page * limit)
+		};
 	} else if (url.pathname === '/api/notices/archive') {
 		data = {
 			page: Number(url.searchParams.get('page') || 1),
@@ -129,7 +151,7 @@ createServer((request, response) => {
 				}
 			]
 		};
-	} else if (/^\/api\/notices\/(2210001|2210002)\/detail$/.test(url.pathname)) {
+	} else if (/^\/api\/notices\/(2210001|2210002|2210003|2210004)\/detail$/.test(url.pathname)) {
 		data = {
 			notice: {
 				num: Number(url.pathname.split('/')[3]),
@@ -160,7 +182,7 @@ createServer((request, response) => {
 				isHistorical: false
 			}
 		};
-	} else if (/^\/api\/notices\/(2210001|2210002)\/changes$/.test(url.pathname)) {
+	} else if (/^\/api\/notices\/(2210001|2210002|2210003|2210004)\/changes$/.test(url.pathname)) {
 		if (failChanges) {
 			response.statusCode = 503;
 			response.end(JSON.stringify({ success: false, message: '변경 기록 조회 실패' }));
@@ -207,7 +229,9 @@ createServer((request, response) => {
 			hasMore,
 			nextBeforeHeight: hasMore ? items.at(-1)!.eventHeight : null
 		};
-	} else if (/^\/api\/notices\/(2210001|2210002)\/discussions$/.test(url.pathname)) {
+	} else if (
+		/^\/api\/notices\/(2210001|2210002|2210003|2210004)\/discussions$/.test(url.pathname)
+	) {
 		data = threadData;
 	} else if (url.pathname === '/api/announcements/top')
 		data = {
@@ -217,7 +241,10 @@ createServer((request, response) => {
 	else if (url.pathname === '/api/notices/keywords')
 		data = { items: [], updatedAt: null, sourceNoticeCount: 0 };
 	else if (url.pathname === '/api/discussions/threads') data = threadData;
-	else if (url.pathname === '/api/version') data = { version: 'fixture' };
+	else if (url.pathname === '/api/version')
+		data = { version: backendContract ? '0.0.0-fixture' : 'fixture' };
+	else if (url.pathname === '/api/health' && backendContract)
+		data = { version: '0.0.0-fixture', status: 'ok', dependencies: { database: 'fixture' } };
 	else {
 		response.statusCode = 404;
 		data = null;

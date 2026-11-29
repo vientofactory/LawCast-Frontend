@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { installHashguardMock } from './helpers/hashguard.ts';
 
 const noticeNum = 2210001;
 const threadId = noticeNum * 100 + 1;
@@ -25,11 +26,16 @@ function buildRateLimitResponse(retryAfter: number): {
 }
 
 test.describe('Client-side rate-limit handling', () => {
+	test.beforeEach(async ({ context }) => {
+		await installHashguardMock(context);
+	});
 	test.skip(!mockEnabled, 'Client-side 429 tests require DIFFCHAIN_UI_MOCK=1.');
 
 	test('new-thread modal shows a rate-limit message with countdown on 429', async ({ page }) => {
+		let submittedProof: string | undefined;
 		await page.route(`**/api/notices/${noticeNum}/discussions`, async (route) => {
 			if (route.request().method() === 'POST') {
+				submittedProof = route.request().postDataJSON().proof;
 				await route.fulfill(buildRateLimitResponse(5));
 				return;
 			}
@@ -58,6 +64,7 @@ test.describe('Client-side rate-limit handling', () => {
 			'요청이 너무 많습니다. 5초 후 다시 시도해주세요.'
 		);
 		await expect(page.getByRole('button', { name: /토론 개설/ })).toBeDisabled();
+		expect(submittedProof).toBe('assertion-discussion-thread-1');
 	});
 
 	test('thread detail reload shows the rate-limit countdown and disables refresh', async ({
