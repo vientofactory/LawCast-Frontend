@@ -49,6 +49,10 @@ export function suiteEnvironment(
 	inherited: NodeJS.ProcessEnv
 ): NodeJS.ProcessEnv {
 	const env = { ...inherited };
+	if (suite.id !== 'integration') {
+		delete env.API_SERVICE_URL;
+		delete env.API_SERVICE_TOKEN;
+	}
 	for (const name of Object.keys(env)) {
 		if (
 			name.startsWith('E2E_') ||

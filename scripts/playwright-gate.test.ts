@@ -290,3 +290,41 @@ test('real Playwright exits nonzero for a skipped case through the required repo
 		rmSync(root, { recursive: true, force: true });
 	}
 });
+
+test('isolates authenticated origin credentials from every fixture suite', () => {
+	const inherited = {
+		API_SERVICE_URL: 'https://origin.example/api',
+		API_SERVICE_TOKEN: 'fixture-secret'
+	};
+	for (const suite of playwrightSuites) {
+		const env = suiteEnvironment(suite, inherited);
+		if (suite.id === 'integration') {
+			assert.equal(env.API_SERVICE_URL, inherited.API_SERVICE_URL);
+			assert.equal(env.API_SERVICE_TOKEN, inherited.API_SERVICE_TOKEN);
+		} else {
+			assert.equal(env.API_SERVICE_URL, undefined, suite.id);
+			assert.equal(env.API_SERVICE_TOKEN, undefined, suite.id);
+		}
+	}
+	assert.equal(inherited.API_SERVICE_TOKEN, 'fixture-secret');
+});
+
+test('requires protected real integration independently of the uncredentialed fixture matrix', () => {
+	const workflow = readFileSync('.github/workflows/web-vitals.yml', 'utf8');
+	const shared = workflow.split('  shared-ui:')[1].split('  integration:')[0];
+	const integration = workflow.split('  integration:')[1].split('  required-checks:')[0];
+	const required = workflow.split('  required-checks:')[1];
+	assert.match(shared, /exclude:\s+- suite: integration/);
+	assert.doesNotMatch(shared, /API_SERVICE_TOKEN|environment:/);
+	assert.match(integration, /environment: ci-integration/);
+	assert.match(integration, /API_SERVICE_URL: \$\{\{ vars.API_SERVICE_URL \}\}/);
+	assert.match(integration, /API_SERVICE_TOKEN: \$\{\{ secrets.API_SERVICE_TOKEN \}\}/);
+	assert.match(integration, /test -n "\$API_SERVICE_URL" && test -n "\$API_SERVICE_TOKEN"/);
+	assert.match(integration, /node scripts\/run-playwright.ts --suite integration/);
+	assert.match(
+		required,
+		/needs: \[matrix, web-vitals, prepare-shared-browsers, shared-ui, integration\]/
+	);
+	assert.match(required, /INTEGRATION: \$\{\{ needs.integration.result \}\}/);
+	assert.match(required, /"\$INTEGRATION"; do/);
+});

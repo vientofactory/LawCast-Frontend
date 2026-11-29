@@ -30,7 +30,7 @@ npm run check:design
 
 각 suite는 원래 Playwright 설정을 그대로 사용한다. 필수 reporter는 발견된 모든 case가 한 번씩 실제 성공했는지 검사한다. skip/fixme, 기대된 실패, retry 성공, 빈 실행은 성공으로 처리하지 않는다. 별도 fixture가 필요한 suite는 기본 설정에서 제외하고 담당 설정에서 실행한다. assertion을 삭제하거나 skip을 추가하여 통과시키지 않는다.
 
-통합 suite는 mock을 끈 별도 frontend 서버를 시작한다. `PLAYWRIGHT_BACKEND_URL`은 `/api`를 포함한 실제 backend 주소이다. 로컬 기본값은 `http://localhost:3001/api`, CI는 저장소 변수 또는 기존 공개 backend를 사용한다. backend가 없거나 아카이브가 비어 있으면 검증은 실패한다. suite별 JSON 결과와 실패 산출물은 `test-results/gate/`에 남는다.
+통합 suite는 mock을 끈 별도 frontend 서버를 시작한다. `PLAYWRIGHT_BACKEND_URL`은 `/api`를 포함한 실제 backend 주소이다. 로컬 기본값은 `http://localhost:3001/api`이다. CI 통합 검증은 `ci-integration` Environment의 `API_SERVICE_URL` 변수와 `API_SERVICE_TOKEN` Secret으로 기존 인증 원본을 사용한다. 이 Environment는 `main`과 승인된 PR의 merge ref만 허용하며, 새 PR은 검토 후 정확한 ref를 추가해야 한다. 공개 backend의 봇 보호는 변경하지 않는다. 일반 fixture job에는 서비스 키를 전달하지 않으며, 로컬 전체 매트릭스도 통합 suite 외에는 두 인증 변수를 제거한다. backend가 없거나 아카이브가 비어 있으면 검증은 실패한다. suite별 JSON 결과와 실패 산출물은 `test-results/gate/`에 남는다.
 
 ## 클래스 승인과 수집 범위
 
