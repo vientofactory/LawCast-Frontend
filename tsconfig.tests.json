@@ -16,6 +16,7 @@
 		"e2e/fixtures/**/*.ts",
 		"../tools/check-agent-guidelines.spec.ts",
 		"e2e/backend-integration.spec.ts",
+		"playwright-configs/playwright.backend-contract.config.ts",
 		"e2e/proxy-encoding.spec.ts",
 		"e2e/open-layout.spec.ts",
 		"e2e/revision-text-diff.spec.ts"

@@ -2,6 +2,12 @@ import { expect, test, type APIRequestContext } from '@playwright/test';
 import type { ApiResponse, ArchiveNoticeListResponse, NoticeDetail } from '../src/lib/types/api.ts';
 import { discoverFirstNotice } from './helpers/notice-list.ts';
 
+test.beforeAll(async ({ request }) => {
+	const response = await request.get('/api/version');
+	const fixture = process.env.E2E_BACKEND_CONTRACT === '1';
+	expect(response.headers()['x-lawcast-fixture']).toBe(fixture ? 'backend-contract' : undefined);
+});
+
 async function readApi<T>(request: APIRequestContext, path: string): Promise<T> {
 	const response = await request.get(`/api${path}`);
 	expect(response.status(), path).toBe(200);
@@ -12,7 +18,7 @@ async function readApi<T>(request: APIRequestContext, path: string): Promise<T> 
 	return body.data!;
 }
 
-test('connects the isolated frontend to real backend version and health endpoints', async ({
+test('connects the isolated frontend to backend version and health endpoints', async ({
 	request
 }) => {
 	expect(process.env.DIFFCHAIN_UI_MOCK).toBe('0');
@@ -27,9 +33,7 @@ test('connects the isolated frontend to real backend version and health endpoint
 	expect(health.dependencies).toBeDefined();
 });
 
-test('paginates the real archive without relying on fixed fixture identifiers', async ({
-	request
-}) => {
+test('paginates the archive without relying on fixed fixture identifiers', async ({ request }) => {
 	const first = await readApi<ArchiveNoticeListResponse>(
 		request,
 		'/notices/archive?page=1&limit=2&sortOrder=asc'
@@ -46,7 +50,7 @@ test('paginates the real archive without relying on fixed fixture identifiers', 
 	if (second.items.length) expect(second.items[0].num).not.toBe(first.items[0].num);
 });
 
-test('opens a discovered real bill and keeps legal guidance after the archive details', async ({
+test('opens a discovered bill and keeps legal guidance after the archive details', async ({
 	page
 }) => {
 	const notice = await discoverFirstNotice(page);
@@ -74,9 +78,7 @@ test('opens a discovered real bill and keeps legal guidance after the archive de
 	await expect(page.getByTestId('notice-rights-inquiry')).toBeFocused();
 });
 
-test('reads real detail metadata for an identifier returned by the archive API', async ({
-	request
-}) => {
+test('reads detail metadata for an identifier returned by the archive API', async ({ request }) => {
 	const list = await readApi<ArchiveNoticeListResponse>(request, '/notices/archive?page=1&limit=1');
 	expect(list.items.length).toBe(1);
 	const num = list.items[0].num;

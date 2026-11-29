@@ -54,7 +54,7 @@ test('separates npm downloads, APT archives and compatible browser binaries', ()
 	assert.ok(workflow.includes('npm ci --prefer-offline'));
 	assert.doesNotMatch(workflow + action, /path:\s*node_modules|restore-keys:|Dir::State/);
 	assert.ok(workflow.includes('runs-on: ubuntu-24.04'));
-	assert.equal((workflow.match(/uses: \.\/\.github\/actions\/setup-playwright/g) || []).length, 3);
+	assert.equal((workflow.match(/uses: \.\/\.github\/actions\/setup-playwright/g) || []).length, 2);
 	assert.equal((action.match(/actions\/cache\/restore@[a-f0-9]{40}/g) || []).length, 2);
 	assert.equal((action.match(/actions\/cache\/save@[a-f0-9]{40}/g) || []).length, 2);
 	assert.ok(action.includes('outputs.apt-key'));
@@ -327,7 +327,7 @@ test('cache hits never bypass installation, browser validation or regression tes
 		action + workflow,
 		/continue-on-error|\|\|\s*true|skip.*test:|timeout-minutes: 3[0-9]/
 	);
-	assert.equal((workflow.match(/timeout-minutes: 25/g) || []).length, 4);
+	assert.equal((workflow.match(/timeout-minutes: 25/g) || []).length, 3);
 });
 
 test('writes installed-version cache identities and runtime browser paths without output injection', () => {

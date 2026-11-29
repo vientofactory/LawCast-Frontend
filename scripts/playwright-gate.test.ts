@@ -225,7 +225,7 @@ test('CI consumes the same complete matrix and requires every dependency to succ
 	assert.match(workflow, /if: \$\{\{ always\(\) \}\}/);
 	assert.match(workflow, /test "\$result" = success/);
 	assert.match(workflow, /npm run check:design/);
-	assert.match(workflow, /PLAYWRIGHT_BACKEND_URL/);
+	assert.doesNotMatch(workflow, /PLAYWRIGHT_BACKEND_URL|API_SERVICE_/);
 });
 
 test('required reporter rejects skips, expected failures and empty runs', async () => {
@@ -309,22 +309,23 @@ test('isolates authenticated origin credentials from every fixture suite', () =>
 	assert.equal(inherited.API_SERVICE_TOKEN, 'fixture-secret');
 });
 
-test('requires protected real integration independently of the uncredentialed fixture matrix', () => {
+test('CI uses the local backend contract while the commit gate retains live integration', () => {
 	const workflow = readFileSync('.github/workflows/web-vitals.yml', 'utf8');
-	const shared = workflow.split('  shared-ui:')[1].split('  integration:')[0];
-	const integration = workflow.split('  integration:')[1].split('  required-checks:')[0];
-	const required = workflow.split('  required-checks:')[1];
-	assert.match(shared, /exclude:\s+- suite: integration/);
-	assert.doesNotMatch(shared, /API_SERVICE_TOKEN|environment:/);
-	assert.match(integration, /environment: ci-integration/);
-	assert.match(integration, /API_SERVICE_URL: \$\{\{ vars.API_SERVICE_URL \}\}/);
-	assert.match(integration, /API_SERVICE_TOKEN: \$\{\{ secrets.API_SERVICE_TOKEN \}\}/);
-	assert.match(integration, /test -n "\$API_SERVICE_URL" && test -n "\$API_SERVICE_TOKEN"/);
-	assert.match(integration, /node scripts\/run-playwright.ts --suite integration/);
-	assert.match(
-		required,
-		/needs: \[matrix, web-vitals, prepare-shared-browsers, shared-ui, integration\]/
+	assert.match(workflow, /exclude:\s+- suite: integration/);
+	assert.doesNotMatch(workflow, /API_SERVICE_|PLAYWRIGHT_BACKEND_URL|ci-integration|secrets\./);
+	assert.doesNotMatch(workflow, / {2}integration:/);
+	const contract = playwrightSuites.find(({ id }) => id === 'backend-contract')!;
+	assert.equal(suiteEnvironment(contract, {}).DIFFCHAIN_UI_MOCK, '0');
+	assert.equal(suiteEnvironment(contract, {}).E2E_BACKEND_CONTRACT, '1');
+	const live = playwrightSuites.find(({ id }) => id === 'integration')!;
+	assert.equal(
+		suiteEnvironment(live, { E2E_BACKEND_CONTRACT: '1' }).E2E_BACKEND_CONTRACT,
+		undefined
 	);
-	assert.match(required, /INTEGRATION: \$\{\{ needs.integration.result \}\}/);
-	assert.match(required, /"\$INTEGRATION"; do/);
+	const config = readFileSync('playwright-configs/playwright.backend-contract.config.ts', 'utf8');
+	assert.match(config, /import integration from/);
+	assert.match(config, /API_BASE_URL: 'http:\/\/127\.0\.0\.1:4327\/api'/);
+	assert.match(config, /API_SERVICE_URL: ''/);
+	assert.match(config, /API_SERVICE_TOKEN: ''/);
+	assert.match(config, /reuseExistingServer: false/);
 });

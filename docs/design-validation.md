@@ -30,7 +30,9 @@ npm run check:design
 
 각 suite는 원래 Playwright 설정을 그대로 사용한다. 필수 reporter는 발견된 모든 case가 한 번씩 실제 성공했는지 검사한다. skip/fixme, 기대된 실패, retry 성공, 빈 실행은 성공으로 처리하지 않는다. 별도 fixture가 필요한 suite는 기본 설정에서 제외하고 담당 설정에서 실행한다. assertion을 삭제하거나 skip을 추가하여 통과시키지 않는다.
 
-통합 suite는 mock을 끈 별도 frontend 서버를 시작한다. `PLAYWRIGHT_BACKEND_URL`은 `/api`를 포함한 실제 backend 주소이다. 로컬 기본값은 `http://localhost:3001/api`이다. CI 통합 검증은 `ci-integration` Environment의 `API_SERVICE_URL` 변수와 `API_SERVICE_TOKEN` Secret으로 기존 인증 원본을 사용한다. 이 Environment는 `main`과 승인된 PR의 merge ref만 허용하며, 새 PR은 검토 후 정확한 ref를 추가해야 한다. 공개 backend의 봇 보호는 변경하지 않는다. 일반 fixture job에는 서비스 키를 전달하지 않으며, 로컬 전체 매트릭스도 통합 suite 외에는 두 인증 변수를 제거한다. backend가 없거나 아카이브가 비어 있으면 검증은 실패한다. suite별 JSON 결과와 실패 산출물은 `test-results/gate/`에 남는다.
+CI는 운영 서버·VPN·서비스 키 없이 로컬 HTTP fixture로 서버 통신을 검증한다. `backend-contract` suite는 인프로세스 UI mock을 끄고 별도 loopback backend를 실행하여 실제 SSR·API proxy 경로, 버전·상태·페이지네이션·상세 조회와 데스크톱·터치 화면을 검사한다. 운영 서버와 같은 assertion을 재사용하되 응답 fixture 표시를 확인하므로 이 결과를 실제 backend 연동 성공으로 보고하지 않는다.
+
+로컬 커밋 hook의 전체 매트릭스는 이 fixture suite와 별도로 실제 `integration` suite도 실행한다. `PLAYWRIGHT_BACKEND_URL`은 `/api`를 포함한 실제 backend 주소이며 기본값은 `http://localhost:3001/api`이다. backend가 없거나 아카이브가 비어 있으면 로컬 커밋 게이트는 실패한다. CI는 같은 목록에서 운영 연동 suite 하나만 명시적으로 제외한다. skip이나 retry로 실패를 숨기지 않으며, 최종 필수 check는 모든 CI suite의 성공을 요구한다. suite별 결과는 `test-results/gate/`에 남는다.
 
 ## 클래스 승인과 수집 범위
 

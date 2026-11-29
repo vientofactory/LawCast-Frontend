@@ -85,7 +85,6 @@ jobs:
       - name: Run the complete required suite
         env:
           REQUIRED_SUITE: ${{ matrix.suite }}
-          PLAYWRIGHT_BACKEND_URL: ${{ vars.PLAYWRIGHT_BACKEND_URL || 'https://lawcast-backend.viento.me/api' }}
         run: node scripts/run-playwright.ts --suite "$REQUIRED_SUITE"
       - name: Upload execution results and failure evidence
         if: always()
@@ -95,41 +94,9 @@ jobs:
           path: test-results/
           retention-days: 7
 
-  integration:
-    name: Real backend integration
-    needs: [matrix, web-vitals, prepare-shared-browsers]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 25
-    environment: ci-integration
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
-        with:
-          node-version: '24.22.1'
-          cache: npm
-      - run: npm install --global npm@11.13.0
-      - run: npm ci --prefer-offline
-      - uses: ./.github/actions/setup-playwright
-        with:
-          browsers: chromium
-      - name: Run authenticated real-backend checks
-        env:
-          API_SERVICE_URL: ${{ vars.API_SERVICE_URL }}
-          API_SERVICE_TOKEN: ${{ secrets.API_SERVICE_TOKEN }}
-        run: |
-          test -n "$API_SERVICE_URL" && test -n "$API_SERVICE_TOKEN"
-          node scripts/run-playwright.ts --suite integration
-      - name: Upload integration execution results
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: shared-ui-integration
-          path: test-results/
-          retention-days: 7
-
   required-checks:
     name: Frontend required checks
-    needs: [matrix, web-vitals, prepare-shared-browsers, shared-ui, integration]
+    needs: [matrix, web-vitals, prepare-shared-browsers, shared-ui]
     if: ${{ always() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 1
@@ -140,8 +107,7 @@ jobs:
           QUALITY: ${{ needs.web-vitals.result }}
           BROWSERS: ${{ needs.prepare-shared-browsers.result }}
           TESTS: ${{ needs.shared-ui.result }}
-          INTEGRATION: ${{ needs.integration.result }}
         run: |
-          for result in "$MATRIX" "$QUALITY" "$BROWSERS" "$TESTS" "$INTEGRATION"; do
+          for result in "$MATRIX" "$QUALITY" "$BROWSERS" "$TESTS"; do
             test "$result" = success || exit 1
           done
