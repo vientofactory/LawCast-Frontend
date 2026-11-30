@@ -15,7 +15,9 @@ declare global {
 			responseFailureStatus?: number;
 		}
 		// interface PageData {}
-		// interface PageState {}
+		interface PageState {
+			noticeListReturnTo?: string;
+		}
 		// interface Platform {}
 	}
 }

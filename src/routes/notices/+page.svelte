@@ -1273,7 +1273,7 @@
 										<div class="min-w-0 flex-1">
 											<h3 id="notice-heading-{notice.num}" class="lc-list-title mb-3">
 												<a
-													href={`/notices/${notice.num}?page=${currentPage}&limit=${limit}&search=${encodeURIComponent(searchQuery)}&startDate=${encodeURIComponent(startDate)}&endDate=${encodeURIComponent(endDate)}&sortOrder=${sortOrder}`}
+													href={`/notices/${notice.num}`}
 													data-testid={`notice-detail-link-${notice.num}`}
 													class="lc-list-link"
 												>

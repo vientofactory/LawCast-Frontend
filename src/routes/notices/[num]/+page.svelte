@@ -1,4 +1,8 @@
 <script lang="ts">
+	import {
+		legacyNoticeListReturn,
+		resolveNoticeListReturn
+	} from '#lib/utils/notice-list-return.ts';
 	import { getNoticeConsultation } from '#lib/utils/notice-consultation.ts';
 	import NoticeConsultationStatus from '#lib/components/NoticeConsultationStatus.svelte';
 	import type { LoadErrorPayload } from '#lib/utils/request-failure.ts';
@@ -205,11 +209,27 @@
 	// query flags, revision links, back link) recomputes only when this updates
 	// after client-side navigation. A plain let stays stale forever in runes mode.
 	let currentUrl = $state<URL>(new URL(page.url.href));
+	let backLink = $state(legacyNoticeListReturn(new URL(page.url.href)));
 
-	afterNavigate(({ shallow, type }) => {
+	afterNavigate(({ shallow, type, from }) => {
 		if (shallow && type === 'goto') return;
 
 		currentUrl = new URL(page.url.href);
+		backLink = resolveNoticeListReturn(currentUrl, {
+			stored: page.state.noticeListReturnTo,
+			from: from?.url,
+			referrer: document.referrer,
+			previous: backLink
+		});
+		if (page.state.noticeListReturnTo !== backLink) {
+			// SvelteKit owns history metadata; persist only this entry's return destination.
+			void goto(currentUrl, {
+				shallow: true,
+				replace: true,
+				persistState: true,
+				state: { ...page.state, noticeListReturnTo: backLink }
+			});
+		}
 		const token = ++timelineScrollToken;
 		// Comparison controls explicitly preserve the user's current reading position.
 		if (!comparisonPending) void scrollToRequestedHistory(new URL(page.url.href), token);
@@ -427,12 +447,6 @@
 		].filter((item) => !!item.value)
 	);
 
-	let pageParam = $derived(currentUrl.searchParams.get('page'));
-	let limitParam = $derived(currentUrl.searchParams.get('limit'));
-	let searchParam = $derived(currentUrl.searchParams.get('search'));
-	let startDateParam = $derived(currentUrl.searchParams.get('startDate'));
-	let endDateParam = $derived(currentUrl.searchParams.get('endDate'));
-	let sortOrderParam = $derived(currentUrl.searchParams.get('sortOrder'));
 	let currentRevision = $derived(detail.revision);
 	let headRevision = $derived(currentRevision?.headRev ?? null);
 	let activeRevision = $derived(currentRevision?.resolvedRev ?? null);
@@ -440,20 +454,6 @@
 	let activeRevisionForUi = $derived(activeRevision ?? headRevision);
 	let hasLegacyGenesisBoundary = $derived(currentRevision?.hasLegacyGenesisBoundary ?? false);
 	let legacyGenesisBoundaryAt = $derived(currentRevision?.legacyGenesisBoundaryAt ?? null);
-
-	let backLink = $derived(
-		(() => {
-			const params = new SvelteURLSearchParams();
-			if (pageParam) params.set('page', pageParam);
-			if (limitParam) params.set('limit', limitParam);
-			if (searchParam) params.set('search', searchParam);
-			if (startDateParam) params.set('startDate', startDateParam);
-			if (endDateParam) params.set('endDate', endDateParam);
-			if (sortOrderParam) params.set('sortOrder', sortOrderParam);
-			const query = params.toString();
-			return query ? `/notices?${query}` : '/notices';
-		})()
-	);
 
 	let isArchiveMetaOpen = $state(false);
 	let isScreenshotModalOpen = $state(false);
@@ -723,7 +723,9 @@
 			const query = params.toString();
 			await goto(query ? `${currentUrl.pathname}?${query}` : currentUrl.pathname, {
 				replace: true,
-				reset: false
+				reset: false,
+				persistState: true,
+				state: page.state
 			});
 		} catch {
 			comparisonError = '비교할 기록을 선택하지 못했습니다. 잠시 후 다시 시도해주세요.';
