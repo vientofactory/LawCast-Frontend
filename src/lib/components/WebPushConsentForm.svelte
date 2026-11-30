@@ -59,7 +59,40 @@
 	let FullUnsubscribeConfirmModalComponent: Component<
 		ComponentProps<typeof FullUnsubscribeConfirmModal>
 	> | null = $state(null);
+	let pendingReplacement: { endpoint: string; p256dh: string; auth: string } | null = $state(null);
 	let powState = $state(createPowDisplayState());
+
+	const replacementStorageKey = 'lawcast-pending-push-replacement';
+
+	function clearPendingReplacement() {
+		pendingReplacement = null;
+		try {
+			localStorage.removeItem(replacementStorageKey);
+		} catch {
+			// Storage may be unavailable for an ordinary, non-replacement subscription.
+		}
+	}
+
+	function readPendingReplacement() {
+		try {
+			const value: unknown = JSON.parse(localStorage.getItem(replacementStorageKey) ?? 'null');
+			if (
+				value &&
+				typeof value === 'object' &&
+				'endpoint' in value &&
+				typeof value.endpoint === 'string' &&
+				'p256dh' in value &&
+				typeof value.p256dh === 'string' &&
+				'auth' in value &&
+				typeof value.auth === 'string'
+			) {
+				return { endpoint: value.endpoint, p256dh: value.p256dh, auth: value.auth };
+			}
+		} catch {
+			// Corrupt or unavailable persistent storage must not enable an invalid transfer.
+		}
+		return null;
+	}
 
 	function updatePowStatus(status: PowStatus) {
 		powState = applyPowStatus(powState, status);
@@ -199,9 +232,26 @@
 				throw new Error('브라우저 알림 권한이 허용되지 않았습니다.');
 			}
 
+			pendingReplacement ??= readPendingReplacement();
 			const registration = await navigator.serviceWorker.register('/sw.js');
 			let subscription = await registration.pushManager.getSubscription();
 			activeSubscription = subscription;
+
+			if (subscription) {
+				const status = await apiClient.getWebPushNoticeStatus(subscription.endpoint);
+				if (status.requiresResubscription) {
+					const previous = extractSubscriptionPayload(subscription);
+					// Persist before unsubscribing so closing the tab does not lose the binding identity.
+					localStorage.setItem(replacementStorageKey, JSON.stringify(previous));
+					if (!(await subscription.unsubscribe())) {
+						throw new Error('만료된 브라우저 구독을 해지하지 못했습니다. 다시 시도해주세요.');
+					}
+					// Retain the old identity across retries so discussion bindings can be recovered.
+					pendingReplacement = previous;
+					subscription = null;
+					activeSubscription = null;
+				}
+			}
 
 			if (!subscription) {
 				subscription = await registration.pushManager.subscribe({
@@ -216,9 +266,11 @@
 			await apiClient.registerWebPushSubscription({
 				...payload,
 				proof,
+				...(pendingReplacement ? { previousSubscription: pendingReplacement } : {}),
 				...(threadId === undefined ? {} : { threadId })
 			});
 
+			clearPendingReplacement();
 			isSubscribed = true;
 			if (threadId === undefined) {
 				isNoticeNotificationsEnabled = true;
@@ -227,7 +279,7 @@
 			await refreshDebugState(subscription);
 			showFeedback('success', '웹 푸시 알림이 활성화되었습니다.');
 		} catch (error) {
-			if (subscriptionCreatedInThisAttempt && activeSubscription) {
+			if (subscriptionCreatedInThisAttempt && activeSubscription && !pendingReplacement) {
 				try {
 					await activeSubscription.unsubscribe();
 				} catch {
@@ -316,6 +368,7 @@
 
 			await subscription.unsubscribe();
 			await apiClient.unregisterWebPushSubscription(subscription.endpoint);
+			clearPendingReplacement();
 			isSubscribed = false;
 			isNoticeNotificationsEnabled = false;
 			isDiscussionBound = false;
@@ -361,6 +414,7 @@
 <!-- Stay visible while loading: the VAPID config arrives after mount, and hiding
      until then would leave a blank gap with no title or spinner. -->
 <div
+	data-testid="web-push-consent"
 	class:hidden={!isPushEnabledByServer && !isLoading}
 	class={compact ? 'space-y-4' : 'lc-form-section'}
 >
@@ -394,14 +448,16 @@
 		</div>
 	{:else if !isSupported}
 		<div
-			class="lc-text-danger flex items-center gap-2 rounded-xl border border-red-200 px-3 py-2 text-sm"
+			class="lc-text-danger flex items-center gap-2 rounded-xl border border-(--lc-border-soft) px-3 py-2 text-sm"
 		>
 			<FontAwesomeIcon icon={faTriangleExclamation} class="h-4 w-4" />
 			현재 브라우저는 웹 푸시를 지원하지 않습니다.
 		</div>
 	{:else}
 		{#if isPermissionDenied}
-			<div class="lc-text-danger mb-4 rounded-xl border border-red-200 px-3 py-2 text-sm">
+			<div
+				class="lc-text-danger mb-4 rounded-xl border border-(--lc-border-soft) px-3 py-2 text-sm"
+			>
 				브라우저 알림 권한이 차단되어 있습니다. 브라우저 설정에서 이 사이트 알림을 허용한 뒤 다시
 				시도해주세요.
 			</div>
@@ -419,7 +475,7 @@
 					<span
 						class={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${
 							isNoticeNotificationsEnabled
-								? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+								? 'lc-chip-success'
 								: 'bg-(--lc-surface-primary) text-(--lc-text-muted)'
 						}`}
 					>
@@ -430,6 +486,7 @@
 					<span class="lc-text-muted text-xs">알림 수신</span>
 					<button
 						type="button"
+						data-testid="notice-push-toggle"
 						onclick={() => (isNoticeNotificationsEnabled ? disableWebPush() : enableWebPush())}
 						disabled={isSubmitting || isSolvingPoW}
 						class="lc-theme-switch inline-flex cursor-pointer items-center rounded-full transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50"
@@ -457,6 +514,7 @@
 					<button
 						type="button"
 						class="lc-disclosure-trigger lc-disclosure-trigger--compact text-sm font-semibold"
+						data-testid="push-advanced-toggle"
 						aria-expanded={isFullUnsubscribeOpen}
 						onclick={() => (isFullUnsubscribeOpen = !isFullUnsubscribeOpen)}
 					>
@@ -474,9 +532,10 @@
 							</p>
 							<button
 								type="button"
+								data-testid="push-unsubscribe-confirm-open"
 								onclick={openFullUnsubscribeConfirm}
 								disabled={isSubmitting || !isSubscribed}
-								class="mt-3 inline-flex cursor-pointer items-center rounded-lg border border-red-500/30 px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-50 dark:text-red-400"
+								class="lc-text-danger mt-3 inline-flex cursor-pointer items-center rounded-lg border border-(--lc-border-soft) px-3 py-2 text-xs font-semibold hover:bg-(--lc-surface-muted) disabled:cursor-not-allowed disabled:opacity-50"
 							>
 								<FontAwesomeIcon icon={faBellSlash} class="mr-2 h-3.5 w-3.5" />
 								모든 웹 푸시 구독 해지
@@ -497,7 +556,7 @@
 					<span
 						class={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${
 							isDiscussionBound
-								? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+								? 'lc-chip-success'
 								: 'bg-(--lc-surface-primary) text-(--lc-text-muted)'
 						}`}
 					>
@@ -508,6 +567,7 @@
 					<span class="lc-text-muted text-xs">이 스레드에서 수신</span>
 					<button
 						type="button"
+						data-testid="discussion-push-toggle"
 						onclick={() => (isDiscussionBound ? disableDiscussionWebPush() : enableWebPush())}
 						disabled={isSubmitting || isSolvingPoW}
 						class="lc-theme-switch inline-flex cursor-pointer items-center rounded-full transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50"

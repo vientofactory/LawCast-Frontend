@@ -1,5 +1,10 @@
 import { test, expect, type Page } from '@playwright/test';
-import { readModalTransitionSample, startModalTransitionSample } from './helpers/modal-transition';
+import AxeBuilder from '@axe-core/playwright';
+import { installHashguardMock } from './helpers/hashguard.ts';
+import {
+	readModalTransitionSample,
+	startModalTransitionSample
+} from './helpers/modal-transition.ts';
 
 const MOCK_PUSH_ENDPOINT = 'https://e2e.push.example.com/mock-endpoint';
 
@@ -204,4 +209,253 @@ test.describe('Full unsubscribe confirm modal', () => {
 		// isSubscribed is false afterwards, so the advanced section disappears.
 		await expect(advancedToggle).toHaveCount(0);
 	});
+});
+
+test.describe('Expired push subscription recovery', () => {
+	const replacementEndpoint = 'https://e2e.push.example.com/replacement';
+
+	async function setupRecovery(
+		page: Page,
+		options: {
+			requiresResubscription?: boolean;
+			statusFails?: boolean;
+			unsubscribeFails?: boolean;
+			failRegistrationOnce?: boolean;
+		} = {}
+	) {
+		await installHashguardMock(page.context());
+		await page.context().addInitScript(
+			({ oldEndpoint, newEndpoint, unsubscribeFails }) => {
+				if (!('PushManager' in window))
+					Object.defineProperty(window, 'PushManager', { value: class {} });
+				Object.defineProperty(Notification, 'permission', {
+					configurable: true,
+					get: () => 'granted'
+				});
+				Object.defineProperty(Notification, 'requestPermission', {
+					configurable: true,
+					value: async () => 'granted'
+				});
+				const identity = (endpoint: string) => ({
+					endpoint,
+					p256dh: endpoint === oldEndpoint ? 'old-key' : 'new-key',
+					auth: endpoint === oldEndpoint ? 'old-auth' : 'new-auth'
+				});
+				const subscription = (endpoint: string) => ({
+					endpoint,
+					toJSON: () => ({ endpoint, keys: identity(endpoint) }),
+					unsubscribe: async () => {
+						localStorage.setItem(
+							'stub-unsubscribes',
+							String(Number(localStorage.getItem('stub-unsubscribes')) + 1)
+						);
+						if (unsubscribeFails) return false;
+						localStorage.setItem('stub-subscription', 'none');
+						return true;
+					}
+				});
+				const manager = {
+					getSubscription: async () => {
+						const endpoint = localStorage.getItem('stub-subscription') ?? oldEndpoint;
+						return endpoint === 'none' ? null : subscription(endpoint);
+					},
+					subscribe: async () => {
+						localStorage.setItem(
+							'stub-subscribes',
+							String(Number(localStorage.getItem('stub-subscribes')) + 1)
+						);
+						localStorage.setItem('stub-subscription', newEndpoint);
+						return subscription(newEndpoint);
+					}
+				};
+				Object.defineProperty(ServiceWorkerRegistration.prototype, 'pushManager', {
+					configurable: true,
+					get: () => manager
+				});
+			},
+			{
+				oldEndpoint: MOCK_PUSH_ENDPOINT,
+				newEndpoint: replacementEndpoint,
+				unsubscribeFails: options.unsubscribeFails
+			}
+		);
+		await page
+			.context()
+			.route('**/api/push/public-key', (route) =>
+				route.fulfill({ json: { success: true, data: { enabled: true, publicKey: 'BAAAAAAA' } } })
+			);
+		await page.context().route('**/api/push/subscriptions/notice-status*', (route) =>
+			route.fulfill(
+				options.statusFails
+					? { status: 503, json: { success: false, message: '상태 확인 실패' } }
+					: {
+							json: {
+								success: true,
+								data: {
+									enabled: false,
+									requiresResubscription: options.requiresResubscription ?? true
+								}
+							}
+						}
+			)
+		);
+		const registrations: Record<string, unknown>[] = [];
+		await page.context().route('**/api/push/subscriptions', (route) => {
+			registrations.push(route.request().postDataJSON() as Record<string, unknown>);
+			return route.fulfill(
+				options.failRegistrationOnce && registrations.length === 1
+					? { status: 503, json: { success: false, message: '구독 등록 실패' } }
+					: { json: { success: true, data: { id: 7 } } }
+			);
+		});
+		await page.goto('/webhook');
+		await expect(page.getByRole('switch', { name: '입법예고 알림 켜기' })).toBeVisible();
+		return registrations;
+	}
+
+	test('renews a provider-invalid subscription and transfers its previous identity', async ({
+		page
+	}) => {
+		const registrations = await setupRecovery(page);
+		await page.getByRole('switch', { name: '입법예고 알림 켜기' }).click();
+		await expect(page.getByRole('switch', { name: '입법예고 알림 끄기' })).toHaveAttribute(
+			'aria-checked',
+			'true'
+		);
+		expect(registrations).toHaveLength(1);
+		expect(registrations[0]).toMatchObject({
+			endpoint: replacementEndpoint,
+			previousSubscription: { endpoint: MOCK_PUSH_ENDPOINT, p256dh: 'old-key', auth: 'old-auth' }
+		});
+		expect(await page.evaluate(() => localStorage.getItem('stub-unsubscribes'))).toBe('1');
+		expect(
+			await page.evaluate(() => localStorage.getItem('lawcast-pending-push-replacement'))
+		).toBeNull();
+	});
+
+	test('reuses a healthy subscription when only notice delivery was disabled', async ({ page }) => {
+		const registrations = await setupRecovery(page, { requiresResubscription: false });
+		await page.getByRole('switch', { name: '입법예고 알림 켜기' }).click();
+		await expect(page.getByRole('switch', { name: '입법예고 알림 끄기' })).toBeVisible();
+		expect(registrations[0]).toMatchObject({ endpoint: MOCK_PUSH_ENDPOINT });
+		expect(registrations[0]).not.toHaveProperty('previousSubscription');
+		expect(await page.evaluate(() => localStorage.getItem('stub-unsubscribes'))).toBeNull();
+	});
+
+	test('does not unsubscribe when subscription status is unavailable', async ({ page }) => {
+		const registrations = await setupRecovery(page, { statusFails: true });
+		await page.getByRole('switch', { name: '입법예고 알림 켜기' }).click();
+		await expect(
+			page.getByText('서버에 일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요.').first()
+		).toBeVisible();
+		await expect(page.getByRole('switch', { name: '입법예고 알림 켜기' })).toBeEnabled();
+		expect(registrations).toHaveLength(0);
+		expect(await page.evaluate(() => localStorage.getItem('stub-unsubscribes'))).toBeNull();
+	});
+
+	test('does not register or report success when browser unsubscription fails', async ({
+		page
+	}) => {
+		const registrations = await setupRecovery(page, { unsubscribeFails: true });
+		await page.getByRole('switch', { name: '입법예고 알림 켜기' }).click();
+		await expect(
+			page.getByText('만료된 브라우저 구독을 해지하지 못했습니다. 다시 시도해주세요.').first()
+		).toBeVisible();
+		expect(registrations).toHaveLength(0);
+		expect(await page.evaluate(() => localStorage.getItem('stub-subscribes'))).toBeNull();
+	});
+
+	test('retains recovery identity and the new subscription after closing and reopening the tab', async ({
+		page
+	}) => {
+		const registrations = await setupRecovery(page, { failRegistrationOnce: true });
+		await page.getByRole('switch', { name: '입법예고 알림 켜기' }).click();
+		await expect(
+			page.getByText('서버에 일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요.').first()
+		).toBeVisible();
+		expect(await page.evaluate(() => localStorage.getItem('stub-subscription'))).toBe(
+			replacementEndpoint
+		);
+		// The replacement has not been invalidated; retry the same registration.
+		await page.context().route('**/api/push/subscriptions/notice-status*', (route) =>
+			route.fulfill({
+				json: { success: true, data: { enabled: false, requiresResubscription: false } }
+			})
+		);
+		const context = page.context();
+		await page.close();
+		page = await context.newPage();
+		await page.goto('/webhook');
+		await page.getByRole('switch', { name: '입법예고 알림 켜기' }).click();
+		await expect(page.getByRole('switch', { name: '입법예고 알림 끄기' })).toBeVisible();
+		expect(registrations).toHaveLength(2);
+		expect(registrations[1]).toMatchObject({
+			endpoint: replacementEndpoint,
+			previousSubscription: { endpoint: MOCK_PUSH_ENDPOINT, auth: 'old-auth' }
+		});
+		expect(await page.evaluate(() => localStorage.getItem('stub-unsubscribes'))).toBe('1');
+		expect(await page.evaluate(() => localStorage.getItem('stub-subscribes'))).toBe('1');
+	});
+	test('does not destroy the old subscription when recovery storage is unavailable', async ({
+		page
+	}) => {
+		await setupRecovery(page);
+		await page.evaluate(() => {
+			const original = Storage.prototype.setItem;
+			Storage.prototype.setItem = function (key, value) {
+				if (key === 'lawcast-pending-push-replacement')
+					throw new Error('Recovery storage unavailable');
+				return original.call(this, key, value);
+			};
+		});
+		await page.getByTestId('notice-push-toggle').click();
+		await expect(page.getByText('Recovery storage unavailable').first()).toBeVisible();
+		expect(await page.evaluate(() => localStorage.getItem('stub-unsubscribes'))).toBeNull();
+	});
+
+	test('can enable an ordinary subscription when recovery storage cleanup is blocked', async ({
+		page
+	}) => {
+		await setupRecovery(page, { requiresResubscription: false });
+		await page.evaluate(() => {
+			const original = Storage.prototype.removeItem;
+			Storage.prototype.removeItem = function (key) {
+				if (key === 'lawcast-pending-push-replacement')
+					throw new Error('Recovery storage unavailable');
+				return original.call(this, key);
+			};
+		});
+		await page.getByTestId('notice-push-toggle').click();
+		await expect(page.getByTestId('notice-push-toggle')).toHaveAttribute('aria-checked', 'true');
+	});
+
+	for (const theme of ['light', 'dark']) {
+		for (const width of [320, 1280]) {
+			test(`keeps recovery controls accessible at ${width}px in ${theme} mode`, async ({
+				page
+			}, testInfo) => {
+				await page.setViewportSize({ width, height: 900 });
+				await page
+					.context()
+					.addInitScript((value) => localStorage.setItem('lawcast-theme', value), theme);
+				await setupRecovery(page);
+				await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+				const toggle = page.getByTestId('notice-push-toggle');
+				await toggle.focus();
+				await expect(toggle).toBeFocused();
+				await toggle.press('Space');
+				await expect(toggle).toHaveAttribute('aria-checked', 'true');
+				const result = await new AxeBuilder({ page })
+					.include('[data-testid="web-push-consent"]')
+					.analyze();
+				expect(result.violations).toEqual([]);
+				expect(
+					await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
+				).toBe(true);
+				await page
+					.getByTestId('web-push-consent')
+					.screenshot({ path: testInfo.outputPath('push-recovery.png') });
+			});
+		}
+	}
 });

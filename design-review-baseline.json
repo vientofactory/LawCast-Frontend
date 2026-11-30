@@ -1948,242 +1948,130 @@
 			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md."
 		},
 		"src/lib/components/WebPushConsentForm.svelte": {
-			"sha256": "73bc977bbe2aa3c48bbd8426fb92902b65f4cccfa59dabb4de2cfebdc65b6043",
+			"sha256": "f6012768aab1eeeff3736271cc0656a35abc031682d8daf01078ce122af5d8c0",
 			"findings": [
 				{
 					"rule": "dynamic-style",
 					"severity": "review",
-					"line": 365,
+					"line": 419,
 					"message": "Dynamic class expression requires runtime review.",
 					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
 				},
 				{
-					"rule": "raw-color",
-					"severity": "error",
-					"line": 397,
-					"message": "Hard-coded palette utility border-red-200.",
-					"fix": "Use var(--lc-text-primary), var(--lc-surface-primary), var(--lc-border-soft) or an appropriate semantic status token."
-				},
-				{
-					"rule": "raw-color",
-					"severity": "error",
-					"line": 404,
-					"message": "Hard-coded palette utility border-red-200.",
-					"fix": "Use var(--lc-text-primary), var(--lc-surface-primary), var(--lc-border-soft) or an appropriate semantic status token."
-				},
-				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 415,
+					"line": 471,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 420,
+					"line": 476,
 					"message": "Small text utility text-[11px] needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 420,
+					"line": 476,
 					"message": "Arbitrary utility text-[11px] needs review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "dynamic-style",
 					"severity": "review",
-					"line": 420,
+					"line": 476,
 					"message": "Dynamic class expression requires runtime review.",
 					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
 				},
 				{
-					"rule": "raw-color",
-					"severity": "error",
-					"line": 420,
-					"message": "Hard-coded palette utility bg-emerald-500/10.",
-					"fix": "Use var(--lc-text-primary), var(--lc-surface-primary), var(--lc-border-soft) or an appropriate semantic status token."
-				},
-				{
-					"rule": "raw-color",
-					"severity": "error",
-					"line": 420,
-					"message": "Hard-coded palette utility text-emerald-700.",
-					"fix": "Use var(--lc-text-primary), var(--lc-surface-primary), var(--lc-border-soft) or an appropriate semantic status token."
-				},
-				{
-					"rule": "raw-color",
-					"severity": "error",
-					"line": 420,
-					"message": "Hard-coded palette utility dark:text-emerald-300.",
-					"fix": "Use var(--lc-text-primary), var(--lc-surface-primary), var(--lc-border-soft) or an appropriate semantic status token."
-				},
-				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 430,
+					"line": 486,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
-					"rule": "missing-testid",
-					"severity": "error",
-					"line": 431,
-					"message": "<button> has no data-testid.",
-					"fix": "Add a stable data-testid to the primary region or interactive control."
-				},
-				{
 					"rule": "dynamic-style",
 					"severity": "review",
-					"line": 442,
+					"line": 499,
 					"message": "Dynamic class expression requires runtime review.",
 					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
 				},
 				{
 					"rule": "dynamic-style",
 					"severity": "review",
-					"line": 446,
+					"line": 503,
 					"message": "Dynamic class expression requires runtime review.",
 					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
 				},
 				{
-					"rule": "missing-testid",
-					"severity": "error",
-					"line": 457,
-					"message": "<button> has no data-testid.",
-					"fix": "Add a stable data-testid to the primary region or interactive control."
-				},
-				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 470,
-					"message": "Small text utility text-xs needs readability review.",
-					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
-				},
-				{
-					"rule": "missing-testid",
-					"severity": "error",
-					"line": 475,
-					"message": "<button> has no data-testid.",
-					"fix": "Add a stable data-testid to the primary region or interactive control."
-				},
-				{
-					"rule": "custom-style",
-					"severity": "review",
-					"line": 479,
-					"message": "Small text utility text-xs needs readability review.",
-					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
-				},
-				{
-					"rule": "raw-color",
-					"severity": "error",
-					"line": 479,
-					"message": "Hard-coded palette utility border-red-500/30.",
-					"fix": "Use var(--lc-text-primary), var(--lc-surface-primary), var(--lc-border-soft) or an appropriate semantic status token."
-				},
-				{
-					"rule": "raw-color",
-					"severity": "error",
-					"line": 479,
-					"message": "Hard-coded palette utility text-red-600.",
-					"fix": "Use var(--lc-text-primary), var(--lc-surface-primary), var(--lc-border-soft) or an appropriate semantic status token."
-				},
-				{
-					"rule": "raw-color",
-					"severity": "error",
-					"line": 479,
-					"message": "Hard-coded palette utility hover:bg-red-500/10.",
-					"fix": "Use var(--lc-text-primary), var(--lc-surface-primary), var(--lc-border-soft) or an appropriate semantic status token."
-				},
-				{
-					"rule": "raw-color",
-					"severity": "error",
-					"line": 479,
-					"message": "Hard-coded palette utility dark:text-red-400.",
-					"fix": "Use var(--lc-text-primary), var(--lc-surface-primary), var(--lc-border-soft) or an appropriate semantic status token."
-				},
-				{
-					"rule": "custom-style",
-					"severity": "review",
-					"line": 493,
+					"line": 528,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 498,
+					"line": 538,
+					"message": "Small text utility text-xs needs readability review.",
+					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
+				},
+				{
+					"rule": "custom-style",
+					"severity": "review",
+					"line": 552,
+					"message": "Small text utility text-xs needs readability review.",
+					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
+				},
+				{
+					"rule": "custom-style",
+					"severity": "review",
+					"line": 557,
 					"message": "Small text utility text-[11px] needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 498,
+					"line": 557,
 					"message": "Arbitrary utility text-[11px] needs review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "dynamic-style",
 					"severity": "review",
-					"line": 498,
+					"line": 557,
 					"message": "Dynamic class expression requires runtime review.",
 					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
-				},
-				{
-					"rule": "raw-color",
-					"severity": "error",
-					"line": 498,
-					"message": "Hard-coded palette utility bg-emerald-500/10.",
-					"fix": "Use var(--lc-text-primary), var(--lc-surface-primary), var(--lc-border-soft) or an appropriate semantic status token."
-				},
-				{
-					"rule": "raw-color",
-					"severity": "error",
-					"line": 498,
-					"message": "Hard-coded palette utility text-emerald-700.",
-					"fix": "Use var(--lc-text-primary), var(--lc-surface-primary), var(--lc-border-soft) or an appropriate semantic status token."
-				},
-				{
-					"rule": "raw-color",
-					"severity": "error",
-					"line": 498,
-					"message": "Hard-coded palette utility dark:text-emerald-300.",
-					"fix": "Use var(--lc-text-primary), var(--lc-surface-primary), var(--lc-border-soft) or an appropriate semantic status token."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 508,
+					"line": 567,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
-					"rule": "missing-testid",
-					"severity": "error",
-					"line": 509,
-					"message": "<button> has no data-testid.",
-					"fix": "Add a stable data-testid to the primary region or interactive control."
-				},
-				{
 					"rule": "dynamic-style",
 					"severity": "review",
-					"line": 520,
+					"line": 580,
 					"message": "Dynamic class expression requires runtime review.",
 					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
 				},
 				{
 					"rule": "dynamic-style",
 					"severity": "review",
-					"line": 523,
+					"line": 583,
 					"message": "Dynamic class expression requires runtime review.",
 					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
 				}
 			],
-			"reason": "Pre-existing static findings at gate adoption; valid only for this exact unchanged source and finding set.",
-			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md."
+			"reason": "Shared semantic status classes and stable controls preserve the existing compact push UI. Reviewed dynamic switches and compact labels; no new layout or modal implementation.",
+			"evidence": "e2e/webhook.spec.ts: renewal and opt-out reuse; status/unsubscribe/registration failures; close/reopen retry preserving origin-wide recovery identity; storage denial; light/dark 320px/1280px keyboard, axe and overflow assertions. Bugbot and Security Review findings addressed with endpoint-scoped writes, orphan-only cleanup and missing-record recovery. Root agent_memories/05-webpush-failure-cleanup-audit/push-subscription-recovery.md."
 		},
 		"src/lib/components/WebhookGuide.svelte": {
 			"sha256": "d9deb2744660025643c64ccd6454a3cd1f60cd4332c98e7edd5ab7f215b894c6",
