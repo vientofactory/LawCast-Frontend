@@ -520,9 +520,11 @@ export interface DiscussionWebPushStatus {
 
 export interface WebPushNoticeStatus {
 	enabled: boolean;
+	requiresResubscription?: boolean;
 }
 
 export interface WebPushSubscriptionRequest {
+	previousSubscription?: { endpoint: string; p256dh: string; auth: string };
 	endpoint: string;
 	p256dh: string;
 	auth: string;
