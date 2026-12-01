@@ -216,7 +216,7 @@
 
 		try {
 			if (!isPushEnabledByServer || !vapidPublicKey) {
-				throw new Error('서버 웹 푸시가 비활성화되어 있습니다. 관리자에게 문의해주세요.');
+				throw new Error('서버 웹 푸시가 비활성화되어 있습니다. 관리자에게 문의해 주세요.');
 			}
 
 			isSolvingPoW = true;
@@ -244,7 +244,7 @@
 					// Persist before unsubscribing so closing the tab does not lose the binding identity.
 					localStorage.setItem(replacementStorageKey, JSON.stringify(previous));
 					if (!(await subscription.unsubscribe())) {
-						throw new Error('만료된 브라우저 구독을 해지하지 못했습니다. 다시 시도해주세요.');
+						throw new Error('만료된 브라우저 구독을 해지하지 못했습니다. 다시 시도해 주세요.');
 					}
 					// Retain the old identity across retries so discussion bindings can be recovered.
 					pendingReplacement = previous;
@@ -428,11 +428,11 @@
 		<ul class="lc-text-secondary mb-6 space-y-2 text-sm">
 			<li class="flex items-start">
 				<span class="lc-loading-fill mt-1.5 mr-2 h-1.5 w-1.5 shrink-0 rounded-full"></span>
-				브라우저 알림 권한을 허용하면 새 법률안 및 변경 감지를 즉시 받을 수 있습니다.
+				브라우저 알림 권한을 허용하면 새 법률안과 감지된 변경 사항을 즉시 알림으로 받을 수 있습니다.
 			</li>
 			<li class="flex items-start">
 				<span class="lc-loading-fill mt-1.5 mr-2 h-1.5 w-1.5 shrink-0 rounded-full"></span>
-				로그인 없이 현재 브라우저 단위로 구독됩니다.
+				로그인 없이 구독할 수 있습니다. 구독은 현재 브라우저에만 적용됩니다.
 			</li>
 		</ul>
 	{/if}
@@ -459,7 +459,7 @@
 				class="lc-text-danger mb-4 rounded-xl border border-(--lc-border-soft) px-3 py-2 text-sm"
 			>
 				브라우저 알림 권한이 차단되어 있습니다. 브라우저 설정에서 이 사이트 알림을 허용한 뒤 다시
-				시도해주세요.
+				시도해 주세요.
 			</div>
 		{/if}
 

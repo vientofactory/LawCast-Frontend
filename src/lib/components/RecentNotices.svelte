@@ -71,7 +71,7 @@
 				<span
 					class="lc-ai-badge lc-ai-badge-hoverable inline-flex shrink-0 items-center rounded-full px-2.5 py-1 text-xs font-semibold transition-colors"
 				>
-					보러가기
+					보러 가기
 					<FontAwesomeIcon icon={faExternalLink} class="ml-1.5 h-3 w-3" />
 				</span>
 			</div>

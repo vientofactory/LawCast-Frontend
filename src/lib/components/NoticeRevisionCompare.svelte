@@ -87,7 +87,7 @@
 		</div>
 		{#if selectedFromRev > selectedToRev}
 			<p class="lc-banner-muted rounded-lg border p-3 text-sm" data-testid="comparison-reverse">
-				이전 시점으로 거슬러 비교하고 있습니다. 시간순으로 보려면 ‘기준·대상 바꾸기’를 눌러주세요.
+				이전 시점으로 거슬러 비교하고 있습니다. 시간순으로 보려면 ‘기준·대상 바꾸기’를 눌러 주세요.
 			</p>
 		{/if}
 		<p class="lc-text-secondary flex flex-wrap gap-3 text-xs">

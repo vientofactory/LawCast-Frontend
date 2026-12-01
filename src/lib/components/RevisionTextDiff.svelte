@@ -65,7 +65,7 @@
 	{/if}
 	{#if diff.coarse}
 		<p class="lc-text-secondary text-sm" data-testid="diff-coarse-notice">
-			변경량이 커서 일부 구간은 넓은 범위로 강조했습니다. 이전·이후 원문을 함께 확인해주세요.
+			변경량이 커서 일부 구간은 넓은 범위로 강조했습니다. 이전·이후 원문을 함께 확인해 주세요.
 		</p>
 	{/if}
 	{#each numberedBlocks as { block, changeNumber }, index (index)}

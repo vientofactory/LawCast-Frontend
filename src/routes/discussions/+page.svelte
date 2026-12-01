@@ -101,7 +101,7 @@
 
 <SeoHead
 	title="토론 모아보기"
-	description="법률안별로 흩어진 익명 토론 스레드를 한 곳에서 모아 찾아볼 수 있습니다."
+	description="법률안별로 흩어진 익명 토론 스레드를 한곳에서 모아 찾아볼 수 있습니다."
 	url={`${currentUrl.origin}/discussions`}
 	keywords="법률안 토론, 입법예고 토론, 국회 법안 토론, 익명 토론, 토론 스레드"
 />
@@ -121,7 +121,7 @@
 						토론 모아보기
 					</h1>
 					<p class="lc-text-secondary mt-1 text-sm leading-6">
-						여러 법률안에서 진행 중인 익명 토론 스레드를 한 곳에서 찾아보고 바로 참여할 수 있습니다.
+						여러 법률안에서 진행 중인 익명 토론 스레드를 한곳에서 찾아보고 바로 참여할 수 있습니다.
 					</p>
 				</div>
 				<span
@@ -167,7 +167,7 @@
 					<div class="lc-open-empty-state" data-testid="discussions-empty-state">
 						<p class="lc-text-primary text-sm font-semibold">아직 조건에 맞는 토론이 없습니다.</p>
 						<p class="lc-text-muted mt-1 text-xs">
-							법률안 상세 페이지에서 첫 번째 토론을 시작해보세요.
+							법률안 상세 페이지에서 첫 번째 토론을 시작해 보세요.
 						</p>
 					</div>
 				{:else}

@@ -67,7 +67,7 @@
 		try {
 			await onRetryHistory();
 		} catch {
-			historyRetryError = '다시 시도하지 못했습니다. 잠시 후 다시 시도해주세요.';
+			historyRetryError = '다시 시도하지 못했습니다. 잠시 후 다시 시도해 주세요.';
 		} finally {
 			historyRetrying = false;
 		}
@@ -387,11 +387,11 @@
 							{#if comparisonPending}비교할 기록을 적용하고 있습니다…
 							{:else if isCompareMode}기록 #{selectedFromRev}을 기준으로 기록 #{selectedToRev}에서
 								달라진 내용을 보여드립니다.
-							{:else if selectedFromRev !== null}기준 기록을 선택했습니다. 비교할 대상 기록을
-								선택해주세요.
+							{:else if selectedFromRev !== null}기준 기록을 선택했습니다. 비교할 대상 기록을 선택해
+								주세요.
 							{:else if selectedToRev !== null}대상 기록을 선택했습니다. 비교의 기준이 될 기록을
-								선택해주세요.
-							{:else}기준과 대상을 하나씩 선택하거나 ‘최근 변경 비교’를 눌러보세요.{/if}
+								선택해 주세요.
+							{:else}기준과 대상을 하나씩 선택하거나 ‘최근 변경 비교’를 눌러 보세요.{/if}
 						</p>
 						{#if hasSelection}
 							<div class="lc-history-actions flex flex-wrap gap-2">

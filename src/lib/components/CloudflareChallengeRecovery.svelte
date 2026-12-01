@@ -62,7 +62,7 @@
 		</div>
 
 		<h1 class="lc-text-primary text-2xl leading-tight font-bold sm:text-3xl">
-			보안 확인 챌린지를 처리하는 중입니다
+			보안 확인을 진행하고 있습니다
 		</h1>
 		<p class="lc-text-secondary mt-2 text-sm leading-relaxed sm:text-base">
 			{#if isAutoReloadPending}

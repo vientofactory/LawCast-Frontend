@@ -79,7 +79,7 @@
 
 		const retryAfter = getRateLimitRetryAfter(error);
 		startRateLimitCooldown(retryAfter);
-		return `요청이 너무 많습니다. ${retryAfter}초 후 다시 시도해주세요.`;
+		return `요청이 너무 많습니다. ${retryAfter}초 후 다시 시도해 주세요.`;
 	}
 
 	function startRateLimitCooldown(seconds: number): void {

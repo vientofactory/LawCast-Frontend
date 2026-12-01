@@ -162,7 +162,7 @@ test.describe('Cloudflare Under Attack challenge handling', () => {
 			const response = await page.goto('/cf-challenge-test');
 			expect(response?.status()).toBe(403);
 
-			await expect(page.getByText('보안 확인 챌린지를 처리하는 중입니다')).toBeVisible({
+			await expect(page.getByText('보안 확인을 진행하고 있습니다')).toBeVisible({
 				timeout: 10_000
 			});
 			await expect(page.getByRole('button', { name: '지금 새로고침' })).toBeVisible();
@@ -179,7 +179,7 @@ test.describe('Cloudflare Under Attack challenge handling', () => {
 
 			await page.goto('/cf-challenge-test');
 
-			await expect(page.getByText('보안 확인 챌린지를 처리하는 중입니다')).toBeVisible({
+			await expect(page.getByText('보안 확인을 진행하고 있습니다')).toBeVisible({
 				timeout: 10_000
 			});
 
@@ -192,7 +192,7 @@ test.describe('Cloudflare Under Attack challenge handling', () => {
 		test('does NOT show without sessionStorage mark', async ({ page }) => {
 			await page.goto('/cf-challenge-test');
 
-			await expect(page.getByText('보안 확인 챌린지를 처리하는 중입니다')).toBeHidden();
+			await expect(page.getByText('보안 확인을 진행하고 있습니다')).toBeHidden();
 
 			await expect(page.getByText('HTTP 403')).toBeVisible();
 		});

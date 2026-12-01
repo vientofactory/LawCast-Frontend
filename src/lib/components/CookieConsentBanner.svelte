@@ -137,7 +137,7 @@
 		data-testid="cookie-consent-banner"
 		role="dialog"
 		aria-live="polite"
-		aria-label="Cookie consent"
+		aria-label="쿠키 사용 동의"
 		class="lc-cookie-consent pointer-events-none fixed inset-x-0 bottom-0 z-[9990] flex justify-center px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:justify-end sm:px-6 sm:pb-6"
 	>
 		<div

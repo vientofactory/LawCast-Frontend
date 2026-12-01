@@ -227,7 +227,7 @@ export async function cachedSitemap(
 		}
 		console.error('sitemap: generation failed', { key, ...failureDetails(err) });
 		// Never cache a partial successful sitemap when an upstream page fails.
-		return new Response('사이트맵을 생성하지 못했습니다. 잠시 후 다시 시도해주세요.', {
+		return new Response('사이트맵을 생성하지 못했습니다. 잠시 후 다시 시도해 주세요.', {
 			status: 503,
 			headers: { 'Cache-Control': 'no-store', 'Retry-After': '60' }
 		});

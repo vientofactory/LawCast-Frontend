@@ -1109,9 +1109,7 @@
 						data-testid="notices-digest-custom-view"
 					>
 						<p class="lc-text-primary text-sm font-semibold">신규 감지 항목 모아보기</p>
-						<p class="lc-text-secondary mt-1 text-sm">
-							최근에 신규 감지된 법률안을 모아 보여드리고 있습니다.
-						</p>
+						<p class="lc-text-secondary mt-1 text-sm">최근에 감지된 법률안을 모아 보여드립니다.</p>
 						<div class="mt-3 flex flex-wrap items-center gap-2 text-xs">
 							<span
 								class="lc-chip-blue inline-flex items-center rounded-full px-2 py-1 font-semibold"
@@ -1180,7 +1178,7 @@
 					</p>
 				</section>
 				{#if aiSummaryEnabled}<p class="lc-text-muted lc-results-note">
-						AI 요약은 참고용입니다. 중요한 판단은 원문을 함께 확인해주세요.
+						AI 요약은 참고용입니다. 중요한 판단은 원문을 함께 확인해 주세요.
 					</p>{/if}
 				<section
 					class="relative"
@@ -1269,7 +1267,7 @@
 									{hasActiveFilters ? '검색 결과가 없습니다' : '입법예고가 없습니다'}
 								</h3>
 								{#if hasActiveFilters}
-									<p class="lc-text-secondary text-sm">다른 키워드로 다시 검색해보세요.</p>
+									<p class="lc-text-secondary text-sm">다른 키워드로 다시 검색해 보세요.</p>
 								{/if}
 								{#if hasNonKeywordFilters || (searchQuery.trim() && (SEMANTIC_SEARCH_ENABLED || archive?.appliedMode === 'semantic'))}
 									<div class="mt-4 flex flex-wrap items-center justify-center gap-2">

@@ -300,12 +300,12 @@ function getErrorMessage(error: unknown): string {
 
 	if (err?.message === CLOUDFLARE_CHALLENGE_ERROR_CODE) return err.message;
 	const kind = getFailureKind(error);
-	if (kind === 'rate-limit') return '요청이 너무 많습니다. 잠시 후 다시 시도해주세요.';
-	if (kind === 'timeout') return '요청 시간이 초과되었습니다. 잠시 후 다시 시도해주세요.';
-	if (kind === 'network') return '서버에 연결하지 못했습니다. 연결 상태를 확인해주세요.';
-	if (kind === 'server') return '서버에 일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요.';
+	if (kind === 'rate-limit') return '요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.';
+	if (kind === 'timeout') return '요청 시간이 초과되었습니다. 잠시 후 다시 시도해 주세요.';
+	if (kind === 'network') return '서버에 연결하지 못했습니다. 연결 상태를 확인해 주세요.';
+	if (kind === 'server') return '서버에 일시적인 문제가 발생했습니다. 잠시 후 다시 시도해 주세요.';
 	if (kind === 'invalid-response')
-		return '올바른 서버 응답을 받지 못했습니다. 잠시 후 다시 시도해주세요.';
+		return '올바른 서버 응답을 받지 못했습니다. 잠시 후 다시 시도해 주세요.';
 
 	if (err?.errors && Array.isArray(err.errors) && err.errors.length > 0)
 		return err.errors.join(' ');
@@ -323,20 +323,20 @@ function getErrorMessage(error: unknown): string {
 		case 409:
 			return '이미 존재하는 데이터입니다.';
 		case 429:
-			return '너무 많은 요청입니다. 잠시 후 다시 시도해주세요.';
+			return '너무 많은 요청입니다. 잠시 후 다시 시도해 주세요.';
 		case 500:
 		case 502:
 		case 503:
 		case 504:
-			return '서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요.';
+			return '서버 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.';
 		default:
 			// Network errors and similar
 			if (error instanceof Error) {
 				if (error.name === 'TimeoutError' || error.message.includes('timeout')) {
-					return '요청 시간이 초과되었습니다. 다시 시도해주세요.';
+					return '요청 시간이 초과되었습니다. 다시 시도해 주세요.';
 				}
 				if (error.message.includes('Network Error') || error.message.includes('fetch')) {
-					return '네트워크 오류가 발생했습니다. 인터넷 연결을 확인해주세요.';
+					return '네트워크 오류가 발생했습니다. 인터넷 연결을 확인해 주세요.';
 				}
 				return error.message;
 			}
@@ -368,9 +368,9 @@ export function getRateLimitRetryAfter(error: unknown, fallbackSeconds = 60): nu
 
 export function getRateLimitErrorMessage(retryAfter?: number): string {
 	if (retryAfter !== undefined && retryAfter > 0) {
-		return `요청이 너무 많습니다. ${retryAfter}초 후 다시 시도해주세요.`;
+		return `요청이 너무 많습니다. ${retryAfter}초 후 다시 시도해 주세요.`;
 	}
-	return '너무 많은 요청입니다. 잠시 후 다시 시도해주세요.';
+	return '너무 많은 요청입니다. 잠시 후 다시 시도해 주세요.';
 }
 
 /**

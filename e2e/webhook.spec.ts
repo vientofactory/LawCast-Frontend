@@ -70,6 +70,11 @@ test.describe('Webhook Settings Page', () => {
 		// Look for web push related content
 		const body = await page.textContent('body');
 		expect(body).toBeTruthy();
+		await expect(
+			page.getByText('로그인 없이 구독할 수 있습니다. 구독은 현재 브라우저에만 적용됩니다.', {
+				exact: true
+			})
+		).toBeVisible();
 	});
 
 	test('page loads without critical JavaScript errors', async ({ page }) => {
@@ -346,7 +351,7 @@ test.describe('Expired push subscription recovery', () => {
 		const registrations = await setupRecovery(page, { statusFails: true });
 		await page.getByRole('switch', { name: '입법예고 알림 켜기' }).click();
 		await expect(
-			page.getByText('서버에 일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요.').first()
+			page.getByText('서버에 일시적인 문제가 발생했습니다. 잠시 후 다시 시도해 주세요.').first()
 		).toBeVisible();
 		await expect(page.getByRole('switch', { name: '입법예고 알림 켜기' })).toBeEnabled();
 		expect(registrations).toHaveLength(0);
@@ -359,7 +364,7 @@ test.describe('Expired push subscription recovery', () => {
 		const registrations = await setupRecovery(page, { unsubscribeFails: true });
 		await page.getByRole('switch', { name: '입법예고 알림 켜기' }).click();
 		await expect(
-			page.getByText('만료된 브라우저 구독을 해지하지 못했습니다. 다시 시도해주세요.').first()
+			page.getByText('만료된 브라우저 구독을 해지하지 못했습니다. 다시 시도해 주세요.').first()
 		).toBeVisible();
 		expect(registrations).toHaveLength(0);
 		expect(await page.evaluate(() => localStorage.getItem('stub-subscribes'))).toBeNull();
@@ -371,7 +376,7 @@ test.describe('Expired push subscription recovery', () => {
 		const registrations = await setupRecovery(page, { failRegistrationOnce: true });
 		await page.getByRole('switch', { name: '입법예고 알림 켜기' }).click();
 		await expect(
-			page.getByText('서버에 일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요.').first()
+			page.getByText('서버에 일시적인 문제가 발생했습니다. 잠시 후 다시 시도해 주세요.').first()
 		).toBeVisible();
 		expect(await page.evaluate(() => localStorage.getItem('stub-subscription'))).toBe(
 			replacementEndpoint

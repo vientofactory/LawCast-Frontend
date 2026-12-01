@@ -45,7 +45,7 @@
 			</svelte:element>
 		</div>
 		<p class="lc-text-secondary max-w-prose text-sm leading-relaxed sm:text-base">
-			데이터 서버와 연결을 맺지 못했습니다. 서버 상태를 확인하거나 잠시 후 다시 시도해 주세요.
+			데이터 서버에 연결하지 못했습니다. 서버 상태를 확인하거나 잠시 후 다시 시도해 주세요.
 		</p>
 		<div class="lc-server-offline-actions mt-6 flex flex-wrap gap-3">
 			{#if onRetry}
