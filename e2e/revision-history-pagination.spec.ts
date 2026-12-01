@@ -28,6 +28,18 @@ test.describe('Progressive revision history (mock fixtures)', () => {
 		});
 		await page.getByTestId('revision-history-load-older').scrollIntoViewIfNeeded();
 		await expect(page.getByTestId('revision-history-skeleton')).toBeAttached();
+		await expect(page.getByTestId('revision-history-skeleton')).toHaveAttribute(
+			'data-loading-skeleton',
+			''
+		);
+		await expect(page.getByTestId('revision-history-skeleton')).toHaveAttribute(
+			'aria-hidden',
+			'true'
+		);
+		await expect(page.getByTestId('revision-history-loading-region')).toHaveAttribute(
+			'aria-busy',
+			'true'
+		);
 		await expect(page.getByTestId('revision-records').locator(':scope > li')).toHaveCount(20);
 		await expect(page.getByTestId('revision-records').locator(':scope > li')).toHaveCount(40);
 		await expect(page.getByTestId('revision-history-skeleton')).toHaveCount(0);
@@ -177,6 +189,9 @@ test.describe('Progressive revision history (mock fixtures)', () => {
 			await page.getByTestId('revision-history-load-older-top').click();
 			const skeleton = page.getByTestId('revision-history-skeleton');
 			await expect(skeleton).toBeAttached();
+			expect(await skeleton.evaluate((element) => getComputedStyle(element).animationName)).toBe(
+				'none'
+			);
 			expect(
 				await skeleton
 					.locator(':scope > div')

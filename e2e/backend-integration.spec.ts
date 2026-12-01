@@ -24,13 +24,23 @@ test('connects the isolated frontend to backend version and health endpoints', a
 	expect(process.env.DIFFCHAIN_UI_MOCK).toBe('0');
 	const version = await readApi<{ version: string }>(request, '/version');
 	expect(version.version).toMatch(/^\d+\.\d+\.\d+/);
-	const health = await readApi<{ version: string; status: string; dependencies: unknown }>(
-		request,
-		'/health'
-	);
+	const health = await readApi<{
+		version: string;
+		status: string;
+		dependencies?: { redis: string; ollama: string };
+		redis?: { connected: boolean };
+		ollama?: { health: { status: string } };
+	}>(request, '/health');
 	expect(health.version).toBe(version.version);
 	expect(health.status).toBeTruthy();
-	expect(health.dependencies).toBeDefined();
+	// Production returns redacted dependency states; development returns diagnostic objects.
+	if (health.dependencies !== undefined) {
+		expect(health.dependencies.redis).toMatch(/^(up|down)$/);
+		expect(health.dependencies.ollama).toBeTruthy();
+	} else {
+		expect(typeof health.redis?.connected).toBe('boolean');
+		expect(health.ollama?.health.status).toBeTruthy();
+	}
 });
 
 test('paginates the archive without relying on fixed fixture identifiers', async ({ request }) => {

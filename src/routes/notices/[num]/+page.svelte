@@ -47,7 +47,7 @@
 		faTriangleExclamation,
 		faUser
 	} from '@fortawesome/free-solid-svg-icons';
-	import type { NoticeDetail, NoticeChangeTimelineResponse } from '#lib/types/api.ts';
+	import type { NoticeDetailPage, NoticeChangeTimelineResponse } from '#lib/types/api.ts';
 	import { RetryCountdown } from '#lib/utils/retry-countdown.util.ts';
 	import { SvelteURLSearchParams } from 'svelte/reactivity';
 	import {
@@ -67,9 +67,7 @@
 		data
 	}: {
 		data: {
-			detail: NoticeDetail;
-			changes: NoticeChangeTimelineResponse;
-			changesLoadError?: string;
+			detail: NoticeDetailPage;
 			loadError?: LoadErrorPayload;
 		};
 	} = $props();
@@ -82,49 +80,79 @@
 	let historyBeforeHeight = $state<number | null>(null);
 	let historyLoading = $state(false);
 	let historyPageError = $state('');
+	let historyReady = $state(false);
+	let historyError = $state('');
+	let historyInitialPromise: Promise<void> | null = null;
 	let historyGeneration = 0;
 	let historyController: AbortController | null = null;
-	let changes = $derived(
-		historyOwner === detail.notice.num
-			? {
-					noticeNum: historyOwner,
-					items: historyItems,
-					count: historyItems.length,
-					hasMore: historyHasMore,
-					nextBeforeHeight: historyBeforeHeight
-				}
-			: data.changes
-	);
+	let changes = $derived({
+		noticeNum: detail.notice.num,
+		items: historyOwner === detail.notice.num ? historyItems : [],
+		count: historyOwner === detail.notice.num ? historyItems.length : 0,
+		hasMore: historyHasMore,
+		nextBeforeHeight: historyBeforeHeight
+	});
 
 	$effect(() => {
 		const noticeNum = detail.notice.num;
-		const initial = data.changes;
 		untrack(() => {
-			if (historyOwner !== noticeNum) {
-				historyGeneration++;
-				historyController?.abort();
-				historyOwner = noticeNum;
-				historyItems = mergeRevisionHistory([], initial.items);
-				historyLoading = false;
-				historyPageError = '';
-				const cursor = revisionHistoryCursor(initial);
-				historyHasMore = cursor.hasMore;
-				historyBeforeHeight = cursor.nextBeforeHeight;
-			} else {
-				const oldMinimum = historyItems.at(-1)?.eventHeight ?? Infinity;
-				const initialMinimum = initial.items.length
-					? Math.min(...initial.items.map((item) => item.eventHeight))
-					: Infinity;
-				historyItems = mergeRevisionHistory(historyItems, initial.items);
-				// Preserve older pages when a historical view or refresh reruns the SSR loader.
-				if (oldMinimum >= initialMinimum) {
-					const cursor = revisionHistoryCursor(initial);
-					historyHasMore = cursor.hasMore;
-					historyBeforeHeight = cursor.nextBeforeHeight;
-				}
-			}
+			if (historyOwner === noticeNum) return;
+			historyGeneration++;
+			historyController?.abort();
+			historyInitialPromise = null;
+			historyOwner = noticeNum;
+			historyItems = [];
+			historyLoading = false;
+			historyReady = false;
+			historyError = '';
+			historyPageError = '';
+			historyHasMore = false;
+			historyBeforeHeight = null;
 		});
 	});
+
+	$effect(() => {
+		if (
+			isChangeTimelineOpen &&
+			historyOwner === detail.notice.num &&
+			!historyReady &&
+			!historyError
+		)
+			untrack(() => void loadInitialHistory());
+	});
+
+	function loadInitialHistory(): Promise<void> {
+		if (historyReady || historyOwner !== detail.notice.num) return Promise.resolve();
+		if (historyInitialPromise) return historyInitialPromise;
+		const noticeNum = detail.notice.num;
+		const generation = historyGeneration;
+		const controller = new AbortController();
+		historyController = controller;
+		historyLoading = true;
+		historyError = '';
+		const pending = (async () => {
+			try {
+				const initial = await apiClient.getNoticeChanges(noticeNum, { signal: controller.signal });
+				if (generation !== historyGeneration || controller.signal.aborted) return;
+				const cursor = validateOlderRevisionPage(initial, noticeNum, Infinity);
+				historyItems = mergeRevisionHistory([], initial.items);
+				historyHasMore = cursor.hasMore;
+				historyBeforeHeight = cursor.nextBeforeHeight;
+				historyReady = true;
+			} catch {
+				if (generation === historyGeneration && !controller.signal.aborted)
+					historyError = '변경 기록을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.';
+			} finally {
+				if (generation === historyGeneration) {
+					historyLoading = false;
+					historyInitialPromise = null;
+				}
+				if (historyController === controller) historyController = null;
+			}
+		})();
+		historyInitialPromise = pending;
+		return pending;
+	}
 
 	onDestroy(() => historyController?.abort());
 
@@ -266,7 +294,7 @@
 		sourceDeletedAt: string | null;
 	};
 
-	function buildDisplayContentFromDetail(input: NoticeDetail): DisplayContent {
+	function buildDisplayContentFromDetail(input: NoticeDetailPage): DisplayContent {
 		return {
 			title: input.notice.subject,
 			proposalReason: input.originalContent.proposalReason,
@@ -473,12 +501,16 @@
 		);
 
 		if (
-			(!wantsComparison && parseBooleanParam(url.searchParams.get('timeline')) !== true) ||
+			(!wantsComparison &&
+				parseBooleanParam(url.searchParams.get('timeline')) !== true &&
+				!['#change-tracking-timeline', '#revision-comparison'].includes(url.hash)) ||
 			(url.hash && !['#change-tracking-timeline', '#revision-comparison'].includes(url.hash))
 		)
 			return;
 
 		isChangeTimelineOpen = true;
+		await tick();
+		await loadInitialHistory();
 		await tick();
 		const section = timelineSectionElement;
 		if (!section) return;
@@ -500,7 +532,14 @@
 		await new Promise<void>((resolve) =>
 			requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
 		);
-		if (token !== timelineScrollToken || page.url.href !== url.href || !section.isConnected) return;
+		// A reader who focused a history control owns the reading position now.
+		if (
+			token !== timelineScrollToken ||
+			page.url.href !== url.href ||
+			!section.isConnected ||
+			section.contains(document.activeElement)
+		)
+			return;
 		const target = wantsComparison
 			? (section.querySelector<HTMLElement>('#revision-comparison') ?? section)
 			: section;
@@ -685,6 +724,7 @@
 	let comparisonPending = $state(false);
 	let comparisonError = $state('');
 	let selectionIssue = $derived.by(() => {
+		if (!historyReady) return '';
 		for (const key of ['cmpFrom', 'cmpTo']) {
 			const raw = currentUrl.searchParams.get(key);
 			if (raw !== null) {
@@ -703,7 +743,7 @@
 			: '';
 	});
 	let isCompareMode = $derived(
-		!selectionIssue && selectedFromRev !== null && selectedToRev !== null
+		historyReady && !selectionIssue && selectedFromRev !== null && selectedToRev !== null
 	);
 	let revisionDiffItems = $derived(
 		isCompareMode
@@ -1179,8 +1219,10 @@
 				loadingMore={historyLoading}
 				loadMoreError={historyPageError}
 				onLoadMore={loadOlderHistory}
-				historyError={data.changesLoadError}
-				onRetryHistory={refreshAll}
+				{historyError}
+				{historyReady}
+				initialLoading={historyLoading && !historyReady}
+				onRetryHistory={loadInitialHistory}
 				{activeRevisionForUi}
 				{buildRevisionLink}
 				{isCompareMode}

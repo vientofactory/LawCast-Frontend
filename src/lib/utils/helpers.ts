@@ -1,6 +1,23 @@
-import type { WebhookValidationResult } from '../types/api';
+import type { WebhookValidationResult } from '../types/api.ts';
 
 export const KST_TIMEZONE = 'Asia/Seoul';
+
+// Reuse ICU formatters across SSR requests instead of rebuilding locale state per date.
+const dateTimeFormatter = new Intl.DateTimeFormat('ko-KR', {
+	timeZone: KST_TIMEZONE,
+	year: 'numeric',
+	month: 'numeric',
+	day: 'numeric',
+	hour: 'numeric',
+	minute: 'numeric',
+	second: 'numeric'
+});
+const dateOnlyFormatter = new Intl.DateTimeFormat('en-CA', {
+	timeZone: KST_TIMEZONE,
+	year: 'numeric',
+	month: '2-digit',
+	day: '2-digit'
+});
 
 /**
  * Validates a Discord webhook URL.
@@ -101,7 +118,7 @@ export function formatDateTimeKST(value: string | Date | null | undefined): stri
 	const parsed = value instanceof Date ? value : new Date(value);
 	if (Number.isNaN(parsed.getTime())) return 'N/A';
 
-	return parsed.toLocaleString('ko-KR', { timeZone: KST_TIMEZONE });
+	return dateTimeFormatter.format(parsed);
 }
 
 export function formatDateOnlyKST(value: string | Date | null | undefined): string {
@@ -110,14 +127,7 @@ export function formatDateOnlyKST(value: string | Date | null | undefined): stri
 	const parsed = value instanceof Date ? value : new Date(value);
 	if (Number.isNaN(parsed.getTime())) return 'N/A';
 
-	const formatter = new Intl.DateTimeFormat('en-CA', {
-		timeZone: KST_TIMEZONE,
-		year: 'numeric',
-		month: '2-digit',
-		day: '2-digit'
-	});
-
-	return formatter.format(parsed);
+	return dateOnlyFormatter.format(parsed);
 }
 
 /**

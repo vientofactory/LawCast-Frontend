@@ -3,6 +3,164 @@ const fixture = 'http://127.0.0.1:4327';
 test.beforeEach(async ({ request }) => {
 	await request.get(`${fixture}/control`);
 });
+
+for (const width of [320, 1280]) {
+	for (const theme of ['light', 'dark']) {
+		for (const reducedMotion of ['reduce', 'no-preference'] as const) {
+			test(`matches initial history loading hierarchy at ${width}px in ${theme} with ${reducedMotion} motion`, async ({
+				page,
+				request
+			}, testInfo) => {
+				await page.setViewportSize({ width, height: 900 });
+				await page.emulateMedia({ reducedMotion });
+				await page.addInitScript((value) => localStorage.setItem('lawcast-theme', value), theme);
+				await request.get(`${fixture}/control?historyCount=2`);
+				let release!: () => void;
+				const gate = new Promise<void>((resolve) => {
+					release = resolve;
+				});
+				await page.route('**/api/notices/2210001/changes', async (route) => {
+					await gate;
+					await route.continue().catch(() => {});
+				});
+				try {
+					await page.goto('/notices/2210001');
+					const toggle = page.getByTestId('revision-history-toggle');
+					await toggle.click();
+					const loading = page.getByTestId('revision-history-initial-loading');
+					await expect(loading).toBeVisible();
+					const skeleton = loading.getByTestId('revision-history-skeleton');
+					await expect(skeleton).toBeVisible();
+					await expect(skeleton).toHaveAttribute('aria-hidden', 'true');
+					await expect(skeleton).toHaveAttribute('data-loading-skeleton', '');
+					await expect(skeleton.locator(':scope > div')).toHaveCount(3);
+					await expect(skeleton.locator('button,a,input,select,[tabindex]')).toHaveCount(0);
+					await expect(loading.locator('[data-loading-region]')).toHaveAttribute(
+						'aria-busy',
+						'true'
+					);
+					await expect(loading.getByRole('status')).toContainText('변경 기록을 불러오는 중입니다.');
+					expect(
+						await loading
+							.getByRole('status')
+							.evaluate((node) => node.closest('[aria-busy="true"]') === null)
+					).toBe(true);
+					await expect(page.getByTestId('revision-records')).toHaveCount(0);
+					await expect(page.getByTestId('revision-history-error')).toHaveCount(0);
+					await expect(toggle).not.toContainText('0개');
+					await expect(page.getByTestId('revision-selection')).toHaveCount(0);
+					const headingSize = await toggle
+						.locator('h2')
+						.evaluate((node) => Number.parseFloat(getComputedStyle(node).fontSize));
+					const statusSize = await page
+						.getByTestId('revision-history-summary-status')
+						.evaluate((node) => Number.parseFloat(getComputedStyle(node).fontSize));
+					expect(headingSize).toBeGreaterThan(statusSize);
+					const animation = await skeleton.evaluate((node) => getComputedStyle(node).animationName);
+					expect(animation).toBe(reducedMotion === 'reduce' ? 'none' : 'pulse');
+					expect(
+						await skeleton
+							.locator(':scope > div')
+							.first()
+							.evaluate((node) => getComputedStyle(node).borderLeftWidth)
+					).toBe('0px');
+					if (width === 320)
+						await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
+					expect(
+						await page.evaluate(
+							() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1
+						)
+					).toBe(true);
+					await loading.screenshot({ path: testInfo.outputPath('initial-history-loading.png') });
+					release();
+					await expect(page.getByTestId('revision-records').locator(':scope > li')).toHaveCount(2);
+					await expect(loading).toHaveCount(0);
+					await expect(toggle).toContainText('2개');
+					await expect(toggle).toBeFocused();
+				} finally {
+					release();
+				}
+			});
+		}
+	}
+}
+
+test('SSR keeps primary content without requesting or serializing ancillary history', async ({
+	request
+}) => {
+	await request.get(`${fixture}/control?historyCount=45&failChanges=1`);
+	const response = await request.get('/notices/2210001?cmpFrom=44&cmpTo=45');
+	expect(response.status()).toBe(200);
+	const html = await response.text();
+	expect(html).toContain('제안이유 원문');
+	expect(html).toContain('<h1');
+	expect(html).toContain('rel="canonical"');
+	expect(html).toContain('application/ld+json');
+	expect(html).not.toContain('fixture-44');
+	expect(html).not.toContain('선택한 기록이 현재 목록에 없습니다');
+	const paths: string[] = await (await request.get(`${fixture}/requests`)).json();
+	expect(paths.filter((path) => path.includes('/changes'))).toEqual([]);
+});
+
+test('loads the initial history only on open and reuses it after closing', async ({
+	page,
+	request
+}) => {
+	await request.get(`${fixture}/control?historyCount=2`);
+	let historyRequests = 0;
+	await page.route('**/api/notices/2210001/changes', async (route) => {
+		historyRequests++;
+		await new Promise((resolve) => setTimeout(resolve, 250));
+		await route.continue();
+	});
+	await page.goto('/notices/2210001');
+	await expect(page.getByTestId('revision-history-toggle')).toContainText('펼쳐서 불러오기');
+	expect(historyRequests).toBe(0);
+	await page.getByTestId('revision-history-toggle').click();
+	await expect(page.getByTestId('revision-history-initial-loading')).toBeVisible();
+	await expect(page.getByTestId('revision-records').locator(':scope > li')).toHaveCount(2);
+	await page.getByTestId('revision-history-toggle').click();
+	await page.getByTestId('revision-history-toggle').click();
+	await expect(page.getByTestId('revision-records').locator(':scope > li')).toHaveCount(2);
+	expect(historyRequests).toBe(1);
+	const paths: string[] = await (await request.get(`${fixture}/requests`)).json();
+	expect(paths.filter((path) => path.includes('/changes'))).toHaveLength(1);
+});
+
+test('a history fragment loads records without requiring a timeline query', async ({
+	page,
+	request
+}) => {
+	await request.get(`${fixture}/control?historyCount=2`);
+	await page.goto('/notices/2210001#change-tracking-timeline');
+	await expect(page.getByTestId('revision-records').locator(':scope > li')).toHaveCount(2);
+});
+
+test('discards an initial history response after changing notices without eagerly loading the new owner', async ({
+	page,
+	request
+}) => {
+	await request.get(`${fixture}/control?historyCount=2`);
+	let release!: () => void;
+	const gate = new Promise<void>((resolve) => {
+		release = resolve;
+	});
+	let started = false;
+	await page.route('**/api/notices/2210001/changes', async (route) => {
+		started = true;
+		await gate;
+		await route.continue().catch(() => {});
+	});
+	await page.goto('/notices/2210001');
+	await page.getByTestId('revision-history-toggle').click();
+	await expect.poll(() => started).toBe(true);
+	await page.goto('/notices/2210002');
+	release();
+	await expect(page.getByTestId('revision-history-toggle')).toContainText('펼쳐서 불러오기');
+	await expect(page.getByTestId('revision-records')).toHaveCount(0);
+	const paths: string[] = await (await request.get(`${fixture}/requests`)).json();
+	expect(paths.filter((path) => path.includes('/2210002/changes'))).toEqual([]);
+});
 test('home SSR consumes only the home statistics view', async ({ page, request }) => {
 	await page.goto('/');
 	await expect(
@@ -50,15 +208,20 @@ test('distinguishes unavailable history from empty history and retries without r
 	await request.get(`${fixture}/control?failChanges=1`);
 	await page.goto('/notices/2210001?timeline=open');
 	await expect(page.getByTestId('revision-history-error')).toBeVisible();
+	await expect(page.getByTestId('revision-history-skeleton')).toHaveCount(0);
+	await expect(page.getByTestId('revision-history-summary-status')).toHaveText('불러오기 실패');
 	await expect(page.getByTestId('revision-history')).not.toContainText(
 		'아직 보존된 변경 기록이 없습니다.'
 	);
-	await request.get(`${fixture}/control`);
+	await request.get(`${fixture}/control?delayChanges=500`);
 	await page.getByTestId('revision-history-retry').click();
+	await expect(page.getByTestId('revision-history-initial-loading')).toBeVisible();
+	await expect(page.getByTestId('revision-history-skeleton')).toBeVisible();
 	await expect(page.getByTestId('revision-history-error')).toHaveCount(0);
 	await expect(page.getByTestId('revision-history')).toContainText(
 		'아직 보존된 변경 기록이 없습니다.'
 	);
+	await expect(page.getByTestId('revision-history-skeleton')).toHaveCount(0);
 	await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
 });
 
@@ -295,7 +458,6 @@ test('retains genuine discussion cooldowns and recovers through a non-rate failu
 
 for (const [path, mode, status] of [
 	['/', 'failHome=1', 503],
-	['/notices/2210001', 'failChanges=1', 503],
 	['/notices/2210001', 'failDetail=429', 429],
 	['/notices/2210001', 'failDetail=404', 404]
 ] as const) {
@@ -311,11 +473,11 @@ for (const [path, mode, status] of [
 test('keeps SvelteKit data recovery protocol successful but explicitly unstorable', async ({
 	request
 }) => {
-	await request.get(`${fixture}/control?failChanges=1`);
+	await request.get(`${fixture}/control?failDetail=429`);
 	const response = await request.get('/notices/2210001/__data.json?x-sveltekit-invalidated=11');
 	expect(response.status()).toBe(200);
 	expect(response.headers()['cache-control']).toContain('no-store');
-	expect(await response.text()).toContain('changesLoadError');
+	expect(await response.text()).toContain('loadError');
 });
 
 test('marks realtime and personal proxy responses as private no-store', async ({ request }) => {

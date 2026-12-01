@@ -2,12 +2,9 @@ import { markResponseFailure } from '#lib/server/response-cache.ts';
 import { error } from '@sveltejs/kit';
 import { apiClient } from '#lib/api/client.ts';
 import type { PageServerLoad } from './$types';
-import {
-	isDiffchainUiMockEnabled,
-	getMockNoticeChanges,
-	getMockNoticeDetail
-} from '#lib/server/diffchain-ui-mock.ts';
+import { isDiffchainUiMockEnabled, getMockNoticeDetail } from '#lib/server/diffchain-ui-mock.ts';
 import { toLoadErrorPayload } from '#lib/server/load-error.ts';
+import { toNoticeDetailPage } from '#lib/server/ssr-cards.ts';
 
 function parseRevisionQuery(revRaw: string | null): number | undefined {
 	if (revRaw === null || revRaw.trim() === '') {
@@ -44,34 +41,13 @@ export const load: PageServerLoad = async ({ params, url, fetch, locals }) => {
 	try {
 		if (isDiffchainUiMockEnabled()) {
 			return {
-				detail: getMockNoticeDetail(noticeNum, resolvedRev),
-				changes: getMockNoticeChanges(noticeNum)
+				detail: toNoticeDetailPage(getMockNoticeDetail(noticeNum, resolvedRev))
 			};
 		}
 
-		// The two reads are independent, so they are issued together and the
-		// page waits for the slowest instead of the sum. Error semantics are
-		// unchanged: a detail failure still takes the catch path below (the
-		// tolerated changes fallbacks are simply ignored), while
-		// changes failures keep their own fallbacks.
-		const detailPromise = apiClient.getNoticeDetail(noticeNum, { rev: resolvedRev }, fetch);
-		const changesPromise = apiClient
-			.getNoticeChanges(noticeNum, {}, fetch)
-			.then((changes) => ({ changes, changesLoadError: undefined as string | undefined }))
-			.catch((err) => {
-				markResponseFailure(locals, err);
-				return {
-					changes: { noticeNum, items: [], count: 0 },
-					changesLoadError: '변경 기록을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.'
-				};
-			});
-		const detail = await detailPromise;
-		const { changes, changesLoadError } = await changesPromise;
-		return {
-			detail,
-			changes,
-			changesLoadError
-		};
+		// Ancillary history is fetched on first open, not on every document cache miss.
+		const detail = await apiClient.getNoticeDetail(noticeNum, { rev: resolvedRev }, fetch);
+		return { detail: toNoticeDetailPage(detail) };
 	} catch (err) {
 		markResponseFailure(locals, err);
 		console.error(`Failed to load notice detail (${noticeNum}):`, err);
@@ -134,11 +110,6 @@ export const load: PageServerLoad = async ({ params, url, fetch, locals }) => {
 						captureStatus: null,
 						captureError: null
 					}
-				},
-				changes: {
-					noticeNum,
-					items: [],
-					count: 0
 				},
 				loadError
 			};

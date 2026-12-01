@@ -226,11 +226,11 @@ test.describe('Notice Detail Page', () => {
 			await expect(timelineBody).toBeVisible({ timeout: 2000 });
 		}).toPass({ timeout: 20000 });
 
+		// An open disclosure can still contain the first-page CSR skeleton.
+		// The mock notice has comparable records; missing controls must fail, not skip.
+		await expect(page.getByTestId('revision-records')).toBeVisible();
 		const baseButton = page.getByRole('button', { name: '기준으로 선택' }).first();
-		if (!(await baseButton.isVisible().catch(() => false))) {
-			test.skip(true, 'Notice has no comparable revisions');
-			return;
-		}
+		await expect(baseButton).toBeVisible();
 
 		// Selecting the base must reactively update the UI, not just the URL.
 		await baseButton.click();
