@@ -97,7 +97,9 @@ test('shows consistent status on the home and board without relying on color', a
 });
 
 for (const theme of ['light', 'dark']) {
-	test(`keeps consultation states readable at 320px in ${theme} theme`, async ({ page }) => {
+	test(`keeps consultation states readable at 320px in ${theme} theme`, async ({
+		page
+	}, testInfo) => {
 		await page.setViewportSize({ width: 320, height: 800 });
 		await page.addInitScript((value) => localStorage.setItem('lawcast-theme', value), theme);
 		await page.goto('/notices/2210013');
@@ -107,14 +109,17 @@ for (const theme of ['light', 'dark']) {
 		expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
 			true
 		);
-		await page.screenshot({ path: `/tmp/lawcast-notice-status/${theme}-320.png`, fullPage: true });
+		await page.screenshot({
+			path: testInfo.outputPath(`consultation-status-${theme}-320.png`),
+			fullPage: true
+		});
 	});
 }
 
 for (const theme of ['light', 'dark']) {
 	test(`filters consultation before pagination and preserves navigation in ${theme}`, async ({
 		page
-	}) => {
+	}, testInfo) => {
 		await page.setViewportSize({ width: 320, height: 800 });
 		await page.addInitScript((value) => localStorage.setItem('lawcast-theme', value), theme);
 		await page.goto('/notices?limit=10&sortOrder=asc');
@@ -132,7 +137,7 @@ for (const theme of ['light', 'dark']) {
 			.poll(async () => (await filter.boundingBox())?.height ?? 0)
 			.toBeGreaterThanOrEqual(44);
 		await page.screenshot({
-			path: `/private/tmp/lawcast-consultation-dialog/filter-${theme}.png`,
+			path: testInfo.outputPath(`consultation-filter-${theme}.png`),
 			fullPage: true
 		});
 		await page.getByTestId('notices-filters-apply').click();
@@ -241,6 +246,7 @@ for (const closing of ['cancel', 'escape', 'close']) {
 			searchMode: 'keyword'
 		});
 		await page.goto(`/notices?${params}`);
+		const hasSearchModeControls = (await page.getByTestId('notices-search-mode').count()) > 0;
 		await openNoticeFilters(page);
 		const dialog = page.getByTestId('notices-filter-dialog');
 		await page.getByTestId('notices-consultation-filter').selectOption('open');
@@ -263,8 +269,10 @@ for (const closing of ['cancel', 'escape', 'close']) {
 		await page.getByTestId('notices-consultation-clear').click();
 		await expect(page).not.toHaveURL(/consultationStatus=/);
 		for (const [key, value] of params) {
-			if (key !== 'consultationStatus')
-				expect(new URL(page.url()).searchParams.get(key)).toBe(value);
+			if (key === 'consultationStatus') continue;
+			// Disabled semantic navigation intentionally removes the inert mode parameter.
+			const expected = key === 'searchMode' && !hasSearchModeControls ? null : value;
+			expect(new URL(page.url()).searchParams.get(key)).toBe(expected);
 		}
 		expect(await noticeNumbers(page)).toEqual([2210001, 2210002]);
 		await page.goBack();
