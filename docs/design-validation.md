@@ -4,7 +4,7 @@
 
 ## 고정된 검사 도구
 
-디자인 CLI는 `vendor/lawcast-frontend-mcp-0.1.4.tgz`로 고정한 개발 의존성이다. frontend만 checkout한 CI에서도 같은 코드와 스냅샷을 사용한다. 소유 소스는 별도 `frontend-mcp` 저장소이며, 이 파일은 생성된 배포 산출물이지 별도 구현이 아니다. 런타임 의존성이 아니며 프로덕션 앱에서 import하지 않는다.
+디자인 CLI는 `vendor/lawcast-frontend-mcp-0.1.7.tgz`로 고정한 개발 의존성이다. frontend만 checkout한 CI에서도 같은 코드와 스냅샷을 사용한다. 소유 소스는 별도 `frontend-mcp` 저장소이며, 이 파일은 생성된 배포 산출물이지 별도 구현이 아니다. 런타임 의존성이 아니며 프로덕션 앱에서 import하지 않는다.
 
 MCP 소스나 frontend 참조 소스를 바꾸면 MCP에서 다음을 실행하고 패키지 및 lockfile 변경을 함께 검토한다.
 
