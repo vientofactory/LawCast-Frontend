@@ -103,7 +103,7 @@ export const load: PageServerLoad = async ({ fetch, depends }) => {
 			fetchedAt: new Date().toISOString(),
 			loadError: toLoadErrorPayload(
 				err,
-				'상태 정보를 불러오지 못했습니다. 잠시 후 다시 시도해주세요.'
+				'상태 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.'
 			)
 		};
 	}

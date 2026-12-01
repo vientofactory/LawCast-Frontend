@@ -334,8 +334,8 @@
 								의미 검색
 							</h1>
 							<p class="lc-text-secondary mt-1 text-sm">
-								키워드가 아니어도 괜찮습니다. "세입자 보호"처럼 일상 언어로 질문하면 제안이유와
-								주요내용에서 의미가 비슷한 법률안을 찾아드립니다.
+								정확한 키워드를 몰라도 검색할 수 있습니다. "세입자 보호"처럼 일상 언어로 질문하면
+								제안이유와 주요내용에서 의미가 비슷한 법률안을 찾아드립니다.
 							</p>
 						</div>
 					</div>
@@ -452,7 +452,7 @@
 								</button>
 							{:else}
 								<h3 class="lc-text-primary mb-3 text-2xl font-bold">검색 결과가 없습니다</h3>
-								<p class="lc-text-secondary text-sm">다른 표현으로 다시 검색해보세요.</p>
+								<p class="lc-text-secondary text-sm">다른 표현으로 다시 검색해 보세요.</p>
 							{/if}
 						</div>
 					{:else if hasQuery && response && displayedResults.length > 0}

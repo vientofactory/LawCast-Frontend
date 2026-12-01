@@ -2,7 +2,7 @@
 	"schemaVersion": 1,
 	"files": {
 		"src/lib/components/AIBriefingCard.svelte": {
-			"sha256": "f5e19b4c2716f8e749c8da7e5e8f45e9da8dcff3397d619958ea4f7cdb13eec2",
+			"sha256": "75f2c56e1b27de68eefd0e5b21dd24a50fcc3a36012aeebf713c082d23f2d0de",
 			"findings": [
 				{
 					"rule": "decoration",
@@ -42,13 +42,13 @@
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 45,
+					"line": 44,
 					"message": "Component-local CSS requires cascade, layout and theme review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				}
 			],
 			"reason": "Pre-existing static findings at gate adoption; valid only for this exact unchanged source and finding set.",
-			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md."
+			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md. Copy-only wording update reviewed against the prior source; rule, severity, message and fix are unchanged (only source hashes/line positions refreshed)."
 		},
 		"src/lib/components/BrandLogo.svelte": {
 			"sha256": "8ee7d168ed4619d1fc73db020cc3bbaef08727797f5a3feada7d960bdea4bc04",
@@ -79,7 +79,7 @@
 			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md."
 		},
 		"src/lib/components/CloudflareChallengeRecovery.svelte": {
-			"sha256": "c22d31b825e042f2fd372e399cf89292e9b4097c82c8f4039807a8779ba670b4",
+			"sha256": "21e8ef4de18956d537ed39ce820f7a07348dab850a78004bc711ff2af49b5e6a",
 			"findings": [
 				{
 					"rule": "decoration",
@@ -111,10 +111,10 @@
 				}
 			],
 			"reason": "Pre-existing static findings at gate adoption; valid only for this exact unchanged source and finding set.",
-			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md."
+			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md. Copy-only wording update reviewed against the prior source; rule, severity, message and fix are unchanged (only source hashes/line positions refreshed)."
 		},
 		"src/lib/components/CookieConsentBanner.svelte": {
-			"sha256": "a4bf58c5b37e4ea0b6424f0d5ca51958e865bcca8b7b2c5553479466f8eb4620",
+			"sha256": "81859b5df994a197758ac441f76755cf5efb5b69d8bbfcc9c94788ab39ede28b",
 			"findings": [
 				{
 					"rule": "custom-modal",
@@ -216,7 +216,7 @@
 				}
 			],
 			"reason": "Pre-existing static findings at gate adoption; valid only for this exact unchanged source and finding set.",
-			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md."
+			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md. Copy-only wording update reviewed against the prior source; rule, severity, message and fix are unchanged (only source hashes/line positions refreshed)."
 		},
 		"src/lib/components/DevDebugPanel.svelte": {
 			"sha256": "4b24099344587d26bc42632d319b377b49a21b92824661ef1427a1c93e08ad7d",
@@ -289,7 +289,7 @@
 			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md."
 		},
 		"src/lib/components/Footer.svelte": {
-			"sha256": "217210a86754a46f84639b029bbfb93b6f43a4b0fef1ec93ac37b139e435d293",
+			"sha256": "8c8724df65a7c283587eb93dfada7ebf1803d6a62af6e15ab5179378ff286a56",
 			"findings": [
 				{
 					"rule": "dynamic-style",
@@ -314,7 +314,7 @@
 				}
 			],
 			"reason": "Pre-existing static findings at gate adoption; valid only for this exact unchanged source and finding set.",
-			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md."
+			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md. Copy-only wording update reviewed against the prior source; rule, severity, message and fix are unchanged (only source hashes/line positions refreshed)."
 		},
 		"src/lib/components/FullUnsubscribeConfirmModal.svelte": {
 			"sha256": "b60334080037317a7cdd28f1d7abd4c14c29d4586a39f9a94f24c81c7171cdc4",
@@ -772,7 +772,7 @@
 			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md."
 		},
 		"src/lib/components/NoticeChangeTimeline.svelte": {
-			"sha256": "fa28886daa33fafab7e1c1eeac359b6bd14eb72a6647957549cb47e1fd1491bc",
+			"sha256": "62fc73a95ba2c565afe329a7ed619e2656c5063cded504ae82cdcadd572e04c9",
 			"findings": [
 				{
 					"rule": "dynamic-style",
@@ -937,10 +937,10 @@
 				}
 			],
 			"reason": "Pre-existing static findings at gate adoption; valid only for this exact unchanged source and finding set.",
-			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md.; 2026-12-01: first-open history/loading/error/cancellation and 125-record comparison regressions; Chrome Computer Use verifies actual 15-record open, comparison and archive diagnostics. Existing local CSS variables remain explicitly declared and unchanged.; 2026-12-01 CSR loading follow-up: shared flat skeleton, title/status hierarchy, polite status outside busy subtree, 320px enlarged text, light/dark and both motion preferences verified in consumer Playwright matrix and actual Chrome Computer Use."
+			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md.; 2026-12-01: first-open history/loading/error/cancellation and 125-record comparison regressions; Chrome Computer Use verifies actual 15-record open, comparison and archive diagnostics. Existing local CSS variables remain explicitly declared and unchanged.; 2026-12-01 CSR loading follow-up: shared flat skeleton, title/status hierarchy, polite status outside busy subtree, 320px enlarged text, light/dark and both motion preferences verified in consumer Playwright matrix and actual Chrome Computer Use. Copy-only wording update reviewed against the prior source; rule, severity, message and fix are unchanged (only source hashes/line positions refreshed)."
 		},
 		"src/lib/components/NoticeRevisionCompare.svelte": {
-			"sha256": "1a42b0a09ba51dc6ff8ee061ace00c54b769d3e59ea5b231835fc902c56be626",
+			"sha256": "9e6619c5b0d77f7ee62dc0dd30ac632c40e7d6af5ed726df225b3958de914dcf",
 			"findings": [
 				{
 					"rule": "custom-style",
@@ -993,7 +993,7 @@
 				}
 			],
 			"reason": "Pre-existing static findings at gate adoption; valid only for this exact unchanged source and finding set.",
-			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md."
+			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md. Copy-only wording update reviewed against the prior source; rule, severity, message and fix are unchanged (only source hashes/line positions refreshed)."
 		},
 		"src/lib/components/NoticeScreenshot.svelte": {
 			"sha256": "9b73da48dd53a18feb29bc2c5368436f3ad0f67b7850f9a57558c1a21cb0439b",
@@ -1248,7 +1248,7 @@
 			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md."
 		},
 		"src/lib/components/PoWChallengeStatus.svelte": {
-			"sha256": "23e138e29771cf11ff5df3bfaa8973c9d2b85c86a3799ca6228a87dabf1bf37a",
+			"sha256": "b78ffe99485e7a84d13584013bc0bca68aee7f5bc353074bb71170fd6bb85a15",
 			"findings": [
 				{
 					"rule": "custom-style",
@@ -1287,7 +1287,7 @@
 				}
 			],
 			"reason": "Pre-existing static findings at gate adoption; valid only for this exact unchanged source and finding set.",
-			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md."
+			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md. Copy-only wording update reviewed against the prior source; rule, severity, message and fix are unchanged (only source hashes/line positions refreshed)."
 		},
 		"src/lib/components/PwaInstallPrompt.svelte": {
 			"sha256": "fb6544d1441461a01836f006605cd0644b0fd2b8d19270a93075c120dfe13eaa",
@@ -1374,7 +1374,7 @@
 			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md."
 		},
 		"src/lib/components/RateLimitOverlay.svelte": {
-			"sha256": "1175fbb35c79d472948134cbc0197d26f1a6d80e7d4e8c045587efbfcb73fd81",
+			"sha256": "27dce979b1e33cec952bcec178e04aafc5d45048044aa031f74d88d7583a8f9f",
 			"findings": [
 				{
 					"rule": "missing-testid",
@@ -1413,7 +1413,7 @@
 				}
 			],
 			"reason": "Pre-existing static findings at gate adoption; valid only for this exact unchanged source and finding set.",
-			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md."
+			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md. Copy-only wording update reviewed against the prior source; rule, severity, message and fix are unchanged (only source hashes/line positions refreshed)."
 		},
 		"src/lib/components/RecentDiscussions.svelte": {
 			"sha256": "4a51cbde93cb7c8a018420dbe5e45cd31471442764a9f8158eb58674fe55e423",
@@ -1472,7 +1472,7 @@
 			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md."
 		},
 		"src/lib/components/RecentNotices.svelte": {
-			"sha256": "509a79190e8fe3c5e94b905f5133401feee1e99101a7d02f5cf6a8e220e1d3e6",
+			"sha256": "e68e2b28f37120ff568725a4e5530a64080d109f435cfaabd36033cc78d20ae3",
 			"findings": [
 				{
 					"rule": "missing-testid",
@@ -1574,10 +1574,10 @@
 				}
 			],
 			"reason": "Pre-existing static findings at gate adoption; valid only for this exact unchanged source and finding set.",
-			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md."
+			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md. Copy-only wording update reviewed against the prior source; rule, severity, message and fix are unchanged (only source hashes/line positions refreshed)."
 		},
 		"src/lib/components/RevisionTextDiff.svelte": {
-			"sha256": "807a0bb3308d00414cccd30618b817f8c52e0ed5d34355c6a730de42f032256b",
+			"sha256": "87f8c2d114e17f7c99a4a0ef3e915893b99be98f9bfe97b2f39e239e968c6256",
 			"findings": [
 				{
 					"rule": "missing-testid",
@@ -1623,7 +1623,7 @@
 				}
 			],
 			"reason": "Pre-existing static findings at gate adoption; valid only for this exact unchanged source and finding set.",
-			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md."
+			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md. Copy-only wording update reviewed against the prior source; rule, severity, message and fix are unchanged (only source hashes/line positions refreshed)."
 		},
 		"src/lib/components/SearchTiming.svelte": {
 			"sha256": "0082ddcbf05026a7f08f9af075e6d1f4f12b742de1ec74102d54a76e80850c96",
@@ -1885,7 +1885,7 @@
 			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md."
 		},
 		"src/lib/components/ServerOfflineState.svelte": {
-			"sha256": "874605399bcdb461b6725666dd72f83579dfcfafa0d086cae540425d90d201c2",
+			"sha256": "62c13a75e2ee00a226b1f3af0b409aa81dbdb91913945f8eb73aba137e04dd9b",
 			"findings": [
 				{
 					"rule": "dynamic-style",
@@ -1910,7 +1910,7 @@
 				}
 			],
 			"reason": "Pre-existing static findings at gate adoption; valid only for this exact unchanged source and finding set.",
-			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md."
+			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md. Copy-only wording update reviewed against the prior source; rule, severity, message and fix are unchanged (only source hashes/line positions refreshed)."
 		},
 		"src/lib/components/UrgentNoticeBanner.svelte": {
 			"sha256": "feb70bb2eec11d185eafedef41e3d3339859a9a41f4978d5158a63b1f36171ef",
@@ -1941,7 +1941,7 @@
 			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md."
 		},
 		"src/lib/components/WebPushConsentForm.svelte": {
-			"sha256": "f6012768aab1eeeff3736271cc0656a35abc031682d8daf01078ce122af5d8c0",
+			"sha256": "9bec586bb6e3f8e2122ca0d871f68473fa5033bbf0f3576f6ab149f2e589a7f3",
 			"findings": [
 				{
 					"rule": "dynamic-style",
@@ -2064,7 +2064,7 @@
 				}
 			],
 			"reason": "Shared semantic status classes and stable controls preserve the existing compact push UI. Reviewed dynamic switches and compact labels; no new layout or modal implementation.",
-			"evidence": "e2e/webhook.spec.ts: renewal and opt-out reuse; status/unsubscribe/registration failures; close/reopen retry preserving origin-wide recovery identity; storage denial; light/dark 320px/1280px keyboard, axe and overflow assertions. Bugbot and Security Review findings addressed with endpoint-scoped writes, orphan-only cleanup and missing-record recovery. Root agent_memories/05-webpush-failure-cleanup-audit/push-subscription-recovery.md."
+			"evidence": "e2e/webhook.spec.ts: renewal and opt-out reuse; status/unsubscribe/registration failures; close/reopen retry preserving origin-wide recovery identity; storage denial; light/dark 320px/1280px keyboard, axe and overflow assertions. Bugbot and Security Review findings addressed with endpoint-scoped writes, orphan-only cleanup and missing-record recovery. Root agent_memories/05-webpush-failure-cleanup-audit/push-subscription-recovery.md. Copy-only wording update reviewed against the prior source; rule, severity, message and fix are unchanged (only source hashes/line positions refreshed)."
 		},
 		"src/lib/components/WebhookGuide.svelte": {
 			"sha256": "d9deb2744660025643c64ccd6454a3cd1f60cd4332c98e7edd5ab7f215b894c6",
@@ -2123,7 +2123,7 @@
 			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md."
 		},
 		"src/lib/components/discussions/CommentActionModal.svelte": {
-			"sha256": "8948446a1134d0b7b37d0292c2957b116150ab9fb4022c42dffd1959a41eee38",
+			"sha256": "73f2bd59c0fd44b9a2ea244da8644d4c509f6edd7fbe4e9d0928cbe3e90e114e",
 			"findings": [
 				{
 					"rule": "dynamic-style",
@@ -2198,104 +2198,104 @@
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 221,
+					"line": 222,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 233,
+					"line": 234,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "raw-color",
 					"severity": "error",
-					"line": 235,
+					"line": 236,
 					"message": "Hard-coded palette utility text-red-500.",
 					"fix": "Use var(--lc-text-primary), var(--lc-surface-primary), var(--lc-border-soft) or an appropriate semantic status token."
 				},
 				{
 					"rule": "missing-testid",
 					"severity": "error",
-					"line": 237,
+					"line": 238,
 					"message": "<input> has no data-testid.",
 					"fix": "Add a stable data-testid to the primary region or interactive control."
 				},
 				{
 					"rule": "focus-hidden",
 					"severity": "error",
-					"line": 248,
+					"line": 249,
 					"message": "Focus-suppressing utility focus:outline-none.",
 					"fix": "Keep the shared focus-visible outline; do not suppress it."
 				},
 				{
 					"rule": "raw-color",
 					"severity": "error",
-					"line": 248,
+					"line": 249,
 					"message": "Hard-coded palette utility focus:border-blue-500.",
 					"fix": "Use var(--lc-text-primary), var(--lc-surface-primary), var(--lc-border-soft) or an appropriate semantic status token."
 				},
 				{
 					"rule": "missing-testid",
 					"severity": "error",
-					"line": 253,
+					"line": 254,
 					"message": "<button> has no data-testid.",
 					"fix": "Add a stable data-testid to the primary region or interactive control."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 257,
+					"line": 258,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "missing-testid",
 					"severity": "error",
-					"line": 261,
+					"line": 262,
 					"message": "<button> has no data-testid.",
 					"fix": "Add a stable data-testid to the primary region or interactive control."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 264,
+					"line": 265,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "dynamic-style",
 					"severity": "review",
-					"line": 264,
+					"line": 265,
 					"message": "Dynamic class expression requires runtime review.",
 					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
 				},
 				{
 					"rule": "raw-color",
 					"severity": "error",
-					"line": 264,
+					"line": 265,
 					"message": "Hard-coded palette utility bg-red-600.",
 					"fix": "Use var(--lc-text-primary), var(--lc-surface-primary), var(--lc-border-soft) or an appropriate semantic status token."
 				},
 				{
 					"rule": "raw-color",
 					"severity": "error",
-					"line": 264,
+					"line": 265,
 					"message": "Hard-coded palette utility text-white.",
 					"fix": "Use var(--lc-text-primary), var(--lc-surface-primary), var(--lc-border-soft) or an appropriate semantic status token."
 				},
 				{
 					"rule": "raw-color",
 					"severity": "error",
-					"line": 264,
+					"line": 265,
 					"message": "Hard-coded palette utility hover:bg-red-700.",
 					"fix": "Use var(--lc-text-primary), var(--lc-surface-primary), var(--lc-border-soft) or an appropriate semantic status token."
 				}
 			],
 			"reason": "Pre-existing static findings at gate adoption; valid only for this exact unchanged source and finding set.",
-			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md."
+			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md. Copy-only wording update reviewed against the prior source; rule, severity, message and fix are unchanged (only source hashes/line positions refreshed)."
 		},
 		"src/lib/components/discussions/CommentItem.svelte": {
 			"sha256": "b4cc312339449ac20c4c2e945b29e189f98776c91e60b987d7075d8c38f4cf6e",
@@ -2340,7 +2340,7 @@
 			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md."
 		},
 		"src/lib/components/discussions/NewThreadModal.svelte": {
-			"sha256": "8bc24c4f2aae835e05ce6e4dbd4edcbd94c58e31ec8686ad68af7e8aebb7e0ce",
+			"sha256": "5a858ad2a3dbac56d21b5e38b03f86a55e2887fd36b3fbcc73787d06bc8abd24",
 			"findings": [
 				{
 					"rule": "missing-testid",
@@ -2491,10 +2491,10 @@
 				}
 			],
 			"reason": "Pre-existing static findings at gate adoption; valid only for this exact unchanged source and finding set.",
-			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md."
+			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md. Copy-only wording update reviewed against the prior source; rule, severity, message and fix are unchanged (only source hashes/line positions refreshed)."
 		},
 		"src/lib/components/discussions/NoticeDiscussions.svelte": {
-			"sha256": "611164e9e3c4417dbe643a2a07cc521be5087611d8f5788b52f26514907fb302",
+			"sha256": "12b54a19b4d97856f2e7b43de210fa078e8f4f5c63a4b3ff9732bc38f20d93ce",
 			"findings": [
 				{
 					"rule": "custom-style",
@@ -2519,7 +2519,7 @@
 				}
 			],
 			"reason": "Pre-existing static findings at gate adoption; valid only for this exact unchanged source and finding set.",
-			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md."
+			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md. Copy-only wording update reviewed against the prior source; rule, severity, message and fix are unchanged (only source hashes/line positions refreshed)."
 		},
 		"src/lib/components/discussions/ThreadDetailSkeleton.svelte": {
 			"sha256": "b21c4b7ef54fb4a7bc77853694f903abe0ad575491376672485c30a0c3ee3adf",
@@ -2536,7 +2536,7 @@
 			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md."
 		},
 		"src/lib/components/discussions/ThreadDetailView.svelte": {
-			"sha256": "442fd0449f5a7ea8d7708ae2e91e7747919b1b60dab3f6e80ac7197ed8650fe7",
+			"sha256": "9905c7806c21c8206c5a38be58f3cca3271a10fb98c99b2cb1a4a909b40ab023",
 			"findings": [
 				{
 					"rule": "missing-testid",
@@ -2708,10 +2708,10 @@
 				}
 			],
 			"reason": "Pre-existing static findings at gate adoption; valid only for this exact unchanged source and finding set.",
-			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md."
+			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md. Copy-only wording update reviewed against the prior source; rule, severity, message and fix are unchanged (only source hashes/line positions refreshed)."
 		},
 		"src/lib/components/discussions/ThreadListView.svelte": {
-			"sha256": "5160ff5aa35294327f0690cc870998d0b88cca975fe312fb0e3a29c14d95f093",
+			"sha256": "93c136c2d01e3904dcc78983584f6c86883d49eb31d6265147a6357f4cb40d34",
 			"findings": [
 				{
 					"rule": "custom-style",
@@ -2827,7 +2827,7 @@
 				}
 			],
 			"reason": "Pre-existing static findings at gate adoption; valid only for this exact unchanged source and finding set.",
-			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md."
+			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md. Copy-only wording update reviewed against the prior source; rule, severity, message and fix are unchanged (only source hashes/line positions refreshed)."
 		},
 		"src/routes/+error.svelte": {
 			"sha256": "c0bb05cf34d9bd52732d172fe78121866a2586f3627307db622d12a89f6d8ae1",
@@ -2942,7 +2942,7 @@
 			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md."
 		},
 		"src/routes/+page.svelte": {
-			"sha256": "336627835cab48d76959743c13e45b697baf5d47f224c9084bb02bc2e4ae3563",
+			"sha256": "431c922522bf099a10fde9fcfe586145f7b12e6c4a67c9cada372e27d70e66f0",
 			"findings": [
 				{
 					"rule": "dynamic-style",
@@ -3163,7 +3163,7 @@
 				}
 			],
 			"reason": "Pre-existing static findings at gate adoption; valid only for this exact unchanged source and finding set.",
-			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md."
+			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md. Copy-only wording update reviewed against the prior source; rule, severity, message and fix are unchanged (only source hashes/line positions refreshed)."
 		},
 		"src/routes/announcements/+page.svelte": {
 			"sha256": "3448bcaac6e1877562d2118bb20dba0a56738d96bd6c3dd8d214ddc9bf9a73c1",
@@ -3439,7 +3439,7 @@
 			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md."
 		},
 		"src/routes/discussions/+page.svelte": {
-			"sha256": "222e6214ea3476f830aa8d59dd2f6957edb2ecf0f2dc84f2e6fbb32264c33e4e",
+			"sha256": "49339526a4ac789c97d3fbb0430383b306ccd5f5fa44c099f5b6d755d8a60c68",
 			"findings": [
 				{
 					"rule": "missing-testid",
@@ -3541,7 +3541,7 @@
 				}
 			],
 			"reason": "Pre-existing static findings at gate adoption; valid only for this exact unchanged source and finding set.",
-			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md."
+			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md. Copy-only wording update reviewed against the prior source; rule, severity, message and fix are unchanged (only source hashes/line positions refreshed)."
 		},
 		"src/routes/license/+page.svelte": {
 			"sha256": "cbcef40cc9ab81be70015d7c3d7e3a5dcd8ba4c1caf965ff24eda0e148ce3b40",
@@ -3684,7 +3684,7 @@
 			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md."
 		},
 		"src/routes/notices/+page.svelte": {
-			"sha256": "8f49dcfaeae6b12c005f17c72fba4e7dfbf43401a91f83bdebfb0be6851a2493",
+			"sha256": "3fb28af0fac33ae85162a417fbdcbe3dacf08f92ff33b37a62b3d7ddd1604c93",
 			"findings": [
 				{
 					"rule": "custom-style",
@@ -3990,114 +3990,114 @@
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 1115,
+					"line": 1113,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "missing-testid",
 					"severity": "error",
-					"line": 1121,
+					"line": 1119,
 					"message": "<a> has no data-testid.",
 					"fix": "Add a stable data-testid to the primary region or interactive control."
 				},
 				{
 					"rule": "decoration",
 					"severity": "error",
-					"line": 1133,
+					"line": 1131,
 					"message": "Decorative utility shadow-sm.",
 					"fix": "Remove decorative shadow/blur/gradient; use a neutral surface and structural separator."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 1198,
+					"line": 1196,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "dynamic-style",
 					"severity": "review",
-					"line": 1331,
+					"line": 1329,
 					"message": "Dynamic class expression requires runtime review.",
 					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 1351,
+					"line": 1349,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 1361,
+					"line": 1359,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "dynamic-style",
 					"severity": "review",
-					"line": 1361,
+					"line": 1359,
 					"message": "Dynamic class expression requires runtime review.",
 					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 1369,
+					"line": 1367,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 1376,
+					"line": 1374,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 1384,
+					"line": 1382,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 1391,
+					"line": 1389,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 1400,
+					"line": 1398,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 1431,
+					"line": 1429,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 1551,
+					"line": 1549,
 					"message": "Component-local CSS requires cascade, layout and theme review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				}
 			],
 			"reason": "Pre-existing static findings at gate adoption; valid only for this exact unchanged source and finding set. Notice return-history change retains the existing reviewed markup, controls and styling; only the detail href and script-owned return state change. Consultation state/filter placement and action guards reviewed; inherited findings retain the same severity/rule counts.",
-			"evidence": "e2e/notice-consultation-status.spec.ts; e2e/notices.spec.ts; e2e/open-layout.spec.ts; full test:e2e:all required before this release commit."
+			"evidence": "e2e/notice-consultation-status.spec.ts; e2e/notices.spec.ts; e2e/open-layout.spec.ts; full test:e2e:all required before this release commit. Copy-only wording update reviewed against the prior source; rule, severity, message and fix are unchanged (only source hashes/line positions refreshed)."
 		},
 		"src/routes/notices/[num]/+page.svelte": {
-			"sha256": "5b7a000b70ab09493dadb8aebaf52e03e52983baaf2e2752583fe756665110e6",
+			"sha256": "0ac7e8b84aa20d28328f9a68dbf0c3a9237b692ffbeb5bbb62e0984bf897fdff",
 			"findings": [
 				{
 					"rule": "dynamic-style",
@@ -4276,10 +4276,10 @@
 				}
 			],
 			"reason": "Pre-existing static findings at gate adoption; valid only for this exact unchanged source and finding set. Notice return-history change retains the existing reviewed markup, controls and styling; only the detail href and script-owned return state change. Consultation state/filter placement and action guards reviewed; inherited findings retain the same severity/rule counts.",
-			"evidence": "e2e/notice-consultation-status.spec.ts; e2e/notices.spec.ts; e2e/open-layout.spec.ts; full test:e2e:all required before this release commit."
+			"evidence": "e2e/notice-consultation-status.spec.ts; e2e/notices.spec.ts; e2e/open-layout.spec.ts; full test:e2e:all required before this release commit. Copy-only wording update reviewed against the prior source; rule, severity, message and fix are unchanged (only source hashes/line positions refreshed)."
 		},
 		"src/routes/notices/[num]/discussions/[threadId]/+page.svelte": {
-			"sha256": "1d55adb96db439894939bc3e494c26ba47f862496e06bcafebe4e5a9b65ac7fc",
+			"sha256": "f596adea8a00aeda94292a572b24c934f5f2d452196c1a10e9328b7dbacf9708",
 			"findings": [
 				{
 					"rule": "missing-testid",
@@ -4402,7 +4402,7 @@
 				}
 			],
 			"reason": "Pre-existing static findings at gate adoption; valid only for this exact unchanged source and finding set.",
-			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md."
+			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md. Copy-only wording update reviewed against the prior source; rule, severity, message and fix are unchanged (only source hashes/line positions refreshed)."
 		},
 		"src/routes/notices/changes/+page.svelte": {
 			"sha256": "b14eee819eab7ffd0f292b53b58e5d3edabe68fe010539d1b017558a504ba7fb",
@@ -4461,7 +4461,7 @@
 			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md."
 		},
 		"src/routes/notices/semantic-search/+page.svelte": {
-			"sha256": "c92e0b8d1c95c027aede29797fba10f5d16252de8692054e707871abdfc76cea",
+			"sha256": "cea04b5e4ca5f1f75182ff353d434da7fbb639ca66039ff83668a7d082eebaa5",
 			"findings": [
 				{
 					"rule": "custom-style",
@@ -4500,7 +4500,7 @@
 				}
 			],
 			"reason": "Pre-existing static findings at gate adoption; valid only for this exact unchanged source and finding set.",
-			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md."
+			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md. Copy-only wording update reviewed against the prior source; rule, severity, message and fix are unchanged (only source hashes/line positions refreshed)."
 		},
 		"src/routes/notification-test/+page.svelte": {
 			"sha256": "dd6f911fe128fc9b33deab4d2de2bf0e16760e4a8de56fd8b2d41a9c0c03ac9b",
@@ -4566,7 +4566,7 @@
 			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md."
 		},
 		"src/routes/proposals/+page.svelte": {
-			"sha256": "1d1e07abd36151a7313f8b13ff037dde5d1ac0a6205f36604f3d074d2344afa5",
+			"sha256": "d3d4c33980d75ecef691f5037875b601b88815c71a39f3a46c67a0e8acc76c09",
 			"findings": [
 				{
 					"rule": "missing-testid",
@@ -4857,7 +4857,7 @@
 				}
 			],
 			"reason": "Pre-existing static findings at gate adoption; valid only for this exact unchanged source and finding set.",
-			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md."
+			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md. Copy-only wording update reviewed against the prior source; rule, severity, message and fix are unchanged (only source hashes/line positions refreshed)."
 		},
 		"src/routes/status/+page.svelte": {
 			"sha256": "48b331b404485ea6094c795b7cf0b8661dd22522f1fbcbf96fea4d0de795d030",

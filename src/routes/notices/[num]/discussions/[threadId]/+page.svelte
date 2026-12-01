@@ -191,7 +191,7 @@
 				rateLimitTimer = null;
 			}
 		}, 1000);
-		return `요청이 너무 많습니다. ${rateLimitRemaining}초 후 다시 시도해주세요.`;
+		return `요청이 너무 많습니다. ${rateLimitRemaining}초 후 다시 시도해 주세요.`;
 	}
 
 	async function reloadThread() {
@@ -260,7 +260,7 @@
 		powState = createPowDisplayState('보안 검증을 준비하고 있어요...');
 		errorMessage = '';
 		if (!discussionData) {
-			errorMessage = '토론 내용을 불러온 후 다시 시도해주세요.';
+			errorMessage = '토론 내용을 불러온 후 다시 시도해 주세요.';
 			isSubmittingComment = false;
 			powState = createPowDisplayState();
 			return;
@@ -340,7 +340,7 @@
 		isSubmittingAction = true;
 		actionErrorMessage = '';
 		if (!discussionData) {
-			actionErrorMessage = '토론 내용을 불러온 후 다시 시도해주세요.';
+			actionErrorMessage = '토론 내용을 불러온 후 다시 시도해 주세요.';
 			isSubmittingAction = false;
 			return;
 		}
@@ -367,7 +367,7 @@
 		isSubmittingAction = true;
 		actionErrorMessage = '';
 		if (!discussionData) {
-			actionErrorMessage = '토론 내용을 불러온 후 다시 시도해주세요.';
+			actionErrorMessage = '토론 내용을 불러온 후 다시 시도해 주세요.';
 			isSubmittingAction = false;
 			return;
 		}
@@ -399,7 +399,7 @@
 		isSubmittingAction = true;
 		actionErrorMessage = '';
 		if (!discussionData) {
-			actionErrorMessage = '토론 내용을 불러온 후 다시 시도해주세요.';
+			actionErrorMessage = '토론 내용을 불러온 후 다시 시도해 주세요.';
 			isSubmittingAction = false;
 			return;
 		}

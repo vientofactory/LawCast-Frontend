@@ -73,7 +73,7 @@
 	{:else if threads.length === 0}
 		<div data-testid="discussion-empty-state" class="lc-open-empty-state">
 			<p class="lc-text-primary text-sm font-semibold">아직 등록된 토론이 없습니다.</p>
-			<p class="lc-text-muted mt-1 text-xs">이 법률안에 대한 첫 번째 토론을 시작해보세요.</p>
+			<p class="lc-text-muted mt-1 text-xs">이 법률안에 대한 첫 번째 토론을 시작해 보세요.</p>
 			<button
 				type="button"
 				onclick={() => onOpenNewThreadModal?.()}
@@ -118,7 +118,7 @@
 							{#if thread.isLocked}
 								<span
 									class="lc-chip-muted inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold"
-									title="관리자에 의해 잠긴 토론"
+									title="관리자가 잠근 토론"
 								>
 									<FontAwesomeIcon icon={faLock} class="h-2.5 w-2.5" />
 									잠김

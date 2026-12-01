@@ -24,7 +24,7 @@ const dateOnlyFormatter = new Intl.DateTimeFormat('en-CA', {
  */
 export function validateDiscordWebhookUrl(url: string): WebhookValidationResult {
 	if (!url || !url.trim()) {
-		return { isValid: false, message: '웹훅 URL을 입력해주세요.' };
+		return { isValid: false, message: '웹훅 URL을 입력해 주세요.' };
 	}
 
 	// URL length check

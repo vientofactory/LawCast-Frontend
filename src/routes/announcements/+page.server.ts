@@ -15,8 +15,8 @@ export const load: PageServerLoad = async ({ fetch }) => {
 		// Notion fetch answers 503/429 at once instead of holding SSR open.
 		const status = (err as { status?: number } | null)?.status;
 		if (status === 429) {
-			throw error(429, '요청이 너무 많습니다. 잠시 후 다시 시도해주세요.');
+			throw error(429, '요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.');
 		}
-		throw error(503, '공지사항을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.');
+		throw error(503, '공지사항을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.');
 	}
 };

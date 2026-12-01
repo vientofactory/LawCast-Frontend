@@ -35,7 +35,7 @@
 						{retryAfter}초 후 다시 시도할 수 있습니다
 					</p>
 				{:else}
-					<p class="lc-rate-limit-overlay-ready">잠시 후 다시 시도해주세요</p>
+					<p class="lc-rate-limit-overlay-ready">잠시 후 다시 시도해 주세요</p>
 				{/if}
 				{#if onRetry}
 					<button

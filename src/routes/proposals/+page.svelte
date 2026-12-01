@@ -204,7 +204,7 @@
 			});
 			downloadBlob(blob, buildExportFileName('json'));
 		} catch {
-			exportError = '데이터 내보내기에 실패했습니다. 잠시 후 다시 시도해주세요.';
+			exportError = '데이터 내보내기에 실패했습니다. 잠시 후 다시 시도해 주세요.';
 		} finally {
 			isExporting = false;
 		}
@@ -229,7 +229,7 @@
 			utils.book_append_sheet(workbook, worksheet, '발의통계');
 			writeFileXLSX(workbook, buildExportFileName('xlsx'));
 		} catch {
-			exportError = '데이터 내보내기에 실패했습니다. 잠시 후 다시 시도해주세요.';
+			exportError = '데이터 내보내기에 실패했습니다. 잠시 후 다시 시도해 주세요.';
 		} finally {
 			isExporting = false;
 		}

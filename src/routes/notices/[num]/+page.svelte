@@ -141,7 +141,7 @@
 				historyReady = true;
 			} catch {
 				if (generation === historyGeneration && !controller.signal.aborted)
-					historyError = '변경 기록을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.';
+					historyError = '변경 기록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.';
 			} finally {
 				if (generation === historyGeneration) {
 					historyLoading = false;
@@ -197,7 +197,7 @@
 				!controller.signal.aborted
 			) {
 				historyPageError =
-					'이전 기록을 불러오지 못했습니다. 기존 기록은 그대로 유지됩니다. 다시 시도해주세요.';
+					'이전 기록을 불러오지 못했습니다. 기존 기록은 그대로 유지됩니다. 다시 시도해 주세요.';
 			}
 		} finally {
 			if (generation === historyGeneration) {
@@ -453,7 +453,7 @@
 			: integrityStatus === 'failed'
 				? '검증 실패'
 				: integrityStatus === 'skipped'
-					? '검증 스킵'
+					? '검증 건너뜀'
 					: '검증 대기'
 	);
 	let lifecycleStatus = $derived(displayContent.lifecycleStatus ?? 'active');
@@ -630,7 +630,7 @@
 			downloadLink.remove();
 			URL.revokeObjectURL(blobUrl);
 		} catch {
-			exportArchiveError = '자료 반출 다운로드에 실패했습니다. 잠시 후 다시 시도해주세요.';
+			exportArchiveError = '자료 반출 다운로드에 실패했습니다. 잠시 후 다시 시도해 주세요.';
 		} finally {
 			isExportingArchive = false;
 		}
@@ -639,7 +639,7 @@
 	async function shareNotice(): Promise<void> {
 		const text = [
 			detail.notice.aiSummary,
-			'LawCast에서 법률안 상세 내용을 확인하고 토론에 참여해보세요.'
+			'LawCast에서 법률안 상세 내용을 확인하고 토론에 참여해 보세요.'
 		].join('\n');
 		const shareData = {
 			title: pageTitle,
@@ -736,12 +736,12 @@
 						revision < (changes.items.at(-1)?.eventHeight ?? 0) &&
 						historyHasMore
 						? '선택한 기록은 아직 불러오지 않았습니다. 이전 기록을 더 불러오면 비교할 수 있습니다.'
-						: '선택한 기록이 현재 목록에 없습니다. 아래 목록에서 비교할 기록을 다시 선택해주세요.';
+						: '선택한 기록이 현재 목록에 없습니다. 아래 목록에서 비교할 기록을 다시 선택해 주세요.';
 				}
 			}
 		}
 		return selectedFromRev !== null && selectedFromRev === selectedToRev
-			? '서로 다른 두 기록을 선택해주세요.'
+			? '서로 다른 두 기록을 선택해 주세요.'
 			: '';
 	});
 	let isCompareMode = $derived(
@@ -771,7 +771,7 @@
 				state: page.state
 			});
 		} catch {
-			comparisonError = '비교할 기록을 선택하지 못했습니다. 잠시 후 다시 시도해주세요.';
+			comparisonError = '비교할 기록을 선택하지 못했습니다. 잠시 후 다시 시도해 주세요.';
 		} finally {
 			comparisonPending = false;
 			await tick();
@@ -1062,7 +1062,7 @@
 					</div>
 
 					{#if aiSummaryEnabled}<p class="lc-text-muted mt-4 text-xs">
-							AI 요약은 참고용이며 오류가 있을 수 있습니다. 아래 원문을 최종 기준으로 확인해주세요.
+							AI 요약은 참고용이며 오류가 있을 수 있습니다. 아래 원문을 최종 기준으로 확인해 주세요.
 						</p>{/if}
 					{#if shouldShowAIBriefing}
 						<AIBriefingCard
@@ -1333,7 +1333,7 @@
 									</p>
 									{#if detail.archiveMetadata.integrity.skipReason}
 										<p class="lc-text-secondary mt-1 text-xs">
-											스킵 사유: {detail.archiveMetadata.integrity.skipReason}
+											검증을 건너뛴 이유: {detail.archiveMetadata.integrity.skipReason}
 										</p>
 									{/if}
 								</dd>
@@ -1367,7 +1367,7 @@
 		</details>
 
 		<p class="lc-text-muted mt-4 text-sm leading-relaxed" data-testid="notice-legal-guidance">
-			법률안은 현행 법령과 다르며, 수집된 정보는 최신 원문과 다를 수 있습니다. 기한과 진행 상태는
+			법률안은 현행 법령과 다르며 수집된 정보는 최신 원문과 다를 수 있습니다. 기한과 진행 상태는
 			국회 페이지에서 확인해 주세요.
 			<a
 				href="/legal#legal-rights"

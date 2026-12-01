@@ -139,7 +139,7 @@ export const load: PageServerLoad = async ({ fetch, url, setHeaders }) => {
 		};
 	} catch (err) {
 		console.error('Failed to load notices:', err);
-		const loadError = toLoadErrorPayload(err, '입법예고 데이터를 불러오는데 실패했습니다.');
+		const loadError = toLoadErrorPayload(err, '입법예고 데이터를 불러오지 못했습니다.');
 		return {
 			archive: {
 				items: [],

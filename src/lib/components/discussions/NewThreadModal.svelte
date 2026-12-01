@@ -73,17 +73,17 @@
 		errorMessage = '';
 		if (!threadTitle.trim() || threadTitle.trim().length < 2) {
 			invalidField = 'title';
-			errorMessage = '토론 주제를 2자 이상 입력해주세요.';
+			errorMessage = '토론 주제를 2자 이상 입력해 주세요.';
 			return;
 		}
 		if (!password || password.length < 4) {
 			invalidField = 'password';
-			errorMessage = '비밀번호를 4자 이상 입력해주세요 (수정/삭제 시 필요).';
+			errorMessage = '비밀번호를 4자 이상 입력해 주세요 (수정/삭제 시 필요).';
 			return;
 		}
 		if (!content.trim() || content.trim().length < 2) {
 			invalidField = 'content';
-			errorMessage = '첫 발언 내용을 2자 이상 입력해주세요.';
+			errorMessage = '첫 발언 내용을 2자 이상 입력해 주세요.';
 			return;
 		}
 
@@ -216,7 +216,7 @@
 				disabled={isSubmitting}
 				rows="5"
 				maxlength="5000"
-				placeholder="토론을 시작하는 이유와 의견을 작성해주세요."
+				placeholder="토론을 시작하는 이유와 의견을 작성해 주세요."
 				class="w-full rounded-lg border border-[var(--lc-border-soft)] bg-[var(--lc-surface-primary)] p-3 text-sm text-[var(--lc-text-primary)] placeholder-[var(--lc-text-dim)] focus:border-blue-500 focus:outline-none"
 			></textarea>
 			<div class="lc-text-dim mt-1 flex justify-between gap-2 text-xs">

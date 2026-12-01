@@ -117,7 +117,7 @@
 					</p>
 				{/if}
 				<p class="lc-text-muted text-sm">
-					v{frontendVersion} / API v{backendVersion}
+					Frontend: v{frontendVersion} / Backend: v{backendVersion}
 				</p>
 			</div>
 		</div>

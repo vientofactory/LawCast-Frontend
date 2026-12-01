@@ -107,12 +107,12 @@
 		replyErrorMessage = '';
 		if (!replyPassword || replyPassword.length < 4) {
 			invalidField = 'password';
-			replyErrorMessage = '비밀번호를 4자 이상 입력해주세요 (수정/삭제 시 필요).';
+			replyErrorMessage = '비밀번호를 4자 이상 입력해 주세요 (수정/삭제 시 필요).';
 			return;
 		}
 		if (!replyContent.trim() || replyContent.trim().length < 2) {
 			invalidField = 'content';
-			replyErrorMessage = '의견 본문을 2자 이상 입력해주세요.';
+			replyErrorMessage = '의견 본문을 2자 이상 입력해 주세요.';
 			return;
 		}
 
@@ -171,7 +171,7 @@
 					title="관리자가 잠근 토론은 발제자가 직접 상태를 변경할 수 없습니다."
 				>
 					<FontAwesomeIcon icon={faLock} class="h-3 w-3" />
-					관리자에 의해 잠김
+					관리자가 잠금
 				</span>
 			{:else}
 				<button
@@ -406,7 +406,7 @@
 						disabled={isSubmittingComment || isRateLimited}
 						rows="5"
 						maxlength="5000"
-						placeholder="이 토론에 대한 의견을 작성해주세요."
+						placeholder="이 토론에 대한 의견을 작성해 주세요."
 						class="w-full rounded-lg border border-[var(--lc-border-soft)] bg-[var(--lc-surface-primary)] p-3 text-base text-[var(--lc-text-primary)] placeholder-[var(--lc-text-dim)] focus:border-blue-500 focus:outline-none"
 					></textarea>
 					<div

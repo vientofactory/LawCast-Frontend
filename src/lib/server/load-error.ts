@@ -19,8 +19,8 @@ export function toLoadErrorPayload(error: unknown, fallbackMessage: string): Loa
 			kind: 'rate-limit',
 			message:
 				retryAfter > 0
-					? `요청이 너무 많습니다. ${retryAfter}초 후 다시 시도해주세요.`
-					: '너무 많은 요청입니다. 잠시 후 다시 시도해주세요.',
+					? `요청이 너무 많습니다. ${retryAfter}초 후 다시 시도해 주세요.`
+					: '너무 많은 요청입니다. 잠시 후 다시 시도해 주세요.',
 			retryAfter
 		};
 	}

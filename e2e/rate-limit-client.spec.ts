@@ -61,7 +61,7 @@ test.describe('Client-side rate-limit handling', () => {
 		// The modal surfaces the Korean rate-limit message with the server-provided
 		// retry-after countdown (not the backend's English message).
 		await expect(page.locator('#thread-validation-error')).toHaveText(
-			'요청이 너무 많습니다. 5초 후 다시 시도해주세요.'
+			'요청이 너무 많습니다. 5초 후 다시 시도해 주세요.'
 		);
 		await expect(page.getByRole('button', { name: /토론 개설/ })).toBeDisabled();
 		expect(submittedProof).toBe('assertion-discussion-thread-1');
@@ -93,7 +93,7 @@ test.describe('Client-side rate-limit handling', () => {
 		}).toPass({ timeout: 20_000 });
 
 		// The error banner shows the Korean message with the countdown.
-		await expect(page.getByText('요청이 너무 많습니다. 4초 후 다시 시도해주세요.')).toBeVisible();
+		await expect(page.getByText('요청이 너무 많습니다. 4초 후 다시 시도해 주세요.')).toBeVisible();
 
 		// The refresh button stays disabled while the cooldown is active.
 		await expect(page.getByRole('button', { name: '새로고침' })).toBeDisabled();

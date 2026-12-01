@@ -84,14 +84,14 @@
 		errorMessage = '';
 		if (!password || password.length < 4) {
 			invalidField = 'password';
-			errorMessage = '비밀번호를 입력해주세요.';
+			errorMessage = '비밀번호를 입력해 주세요.';
 			return;
 		}
 
 		if (mode === 'edit-comment' && targetComment) {
 			if (!editContent.trim() || editContent.trim().length < 2) {
 				invalidField = 'content';
-				errorMessage = '수정할 내용을 2자 이상 입력해주세요.';
+				errorMessage = '수정할 내용을 2자 이상 입력해 주세요.';
 				return;
 			}
 			onSubmitEdit?.({
@@ -161,7 +161,7 @@
 		</span>
 	{/snippet}
 	{#snippet subtitle()}
-		<span>작성할 때 등록한 비밀번호를 입력해주세요.</span>
+		<span>작성할 때 등록한 비밀번호를 입력해 주세요.</span>
 	{/snippet}
 
 	{#if errorMessage}
@@ -213,7 +213,8 @@
 			>
 				<p class="font-semibold text-red-500">안내</p>
 				<p class="mt-1">
-					토론 맥락 유지를 위해 의견 삭제 시 본문이 삭제된 상태로 보존(소프트 삭제)됩니다.
+					토론 맥락을 유지하기 위해 의견을 삭제하면 본문 대신 삭제 안내가 표시되고 의견의 자리는
+					남습니다(소프트 삭제).
 				</p>
 			</div>
 		{:else if mode === 'toggle-thread-status'}

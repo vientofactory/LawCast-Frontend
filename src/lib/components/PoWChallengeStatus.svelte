@@ -19,7 +19,7 @@
 </script>
 
 <p class={`lc-text-muted animate-pulse text-center text-xs ${messageSpacingClass}`.trim()}>
-	{message || '잠시만 기다려주세요. 페이지를 새로고침하면 처음부터 다시 시작해야 합니다.'}
+	{message || '잠시만 기다려 주세요. 페이지를 새로고침하면 처음부터 다시 시작해야 합니다.'}
 </p>
 {#if estimatedRemainingMs !== null || hashRate !== null || difficultyBits !== null}
 	<div

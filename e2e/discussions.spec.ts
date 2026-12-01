@@ -221,14 +221,14 @@ test.describe('Discussion UI', () => {
 		await page.getByTestId('discussion-new-thread-submit').click();
 		await expect(
 			page.locator('[data-testid="discussion-new-thread-error"]:not([inert])')
-		).toContainText('토론 주제를 2자 이상 입력해주세요.');
+		).toContainText('토론 주제를 2자 이상 입력해 주세요.');
 
 		// Whitespace-only title must be rejected too (trim happens before the length check).
 		await page.getByTestId('discussion-new-thread-title').fill('   ');
 		await page.getByTestId('discussion-new-thread-submit').click();
 		await expect(
 			page.locator('[data-testid="discussion-new-thread-error"]:not([inert])')
-		).toContainText('토론 주제를 2자 이상 입력해주세요.');
+		).toContainText('토론 주제를 2자 이상 입력해 주세요.');
 
 		expect(postCount).toBe(0);
 	});
@@ -296,7 +296,7 @@ test.describe('Discussion UI', () => {
 		const banner = page.getByTestId('discussion-error-banner');
 		await expect(banner).toBeVisible();
 		await expect(banner).toContainText('의견 등록 중 오류가 발생했습니다.');
-		await expect(banner).toContainText('잠시 후 다시 시도해주세요');
+		await expect(banner).toContainText('잠시 후 다시 시도해 주세요');
 		await expect(banner).not.toContainText('Bad Gateway');
 		// The draft stays in the form so the user can retry.
 		await expect(page.getByTestId('discussion-reply-content')).toHaveValue('재시도할 의견입니다.');
@@ -317,7 +317,7 @@ test.describe('Discussion UI', () => {
 
 		const banner = page.getByTestId('discussion-error-banner');
 		await expect(banner).toBeVisible();
-		await expect(banner).toContainText('네트워크 연결을 확인한 후 다시 시도해주세요');
+		await expect(banner).toContainText('네트워크 연결을 확인한 후 다시 시도해 주세요');
 		await expect(banner).not.toContainText('Failed to fetch');
 	});
 
@@ -341,7 +341,7 @@ test.describe('Discussion UI', () => {
 		const modalError = page.getByTestId('discussion-new-thread-error');
 		await expect(modalError).toBeVisible();
 		await expect(modalError).toContainText('토론 개설 중 오류가 발생했습니다.');
-		await expect(modalError).toContainText('잠시 후 다시 시도해주세요');
+		await expect(modalError).toContainText('잠시 후 다시 시도해 주세요');
 		await expect(modalError).not.toContainText('Bad Gateway');
 	});
 });
@@ -435,7 +435,7 @@ test.describe('Discussion modal behavior', () => {
 		// A short password must fail client-side without any network call.
 		await page.locator('#action-password-input').fill('123');
 		await dialog.getByRole('button', { name: '수정 완료' }).click();
-		await expect(dialog).toContainText('비밀번호를 입력해주세요.');
+		await expect(dialog).toContainText('비밀번호를 입력해 주세요.');
 		expect(patchedPayload).toBeNull();
 
 		await page.locator('#action-password-input').fill('1234');
@@ -489,7 +489,9 @@ test.describe('Discussion modal behavior', () => {
 
 		const dialog = page.getByRole('dialog').filter({ has: page.locator('[id$="title"]') });
 		await expect(dialog).toContainText('의견 삭제 (#2)');
-		await expect(dialog).toContainText('본문이 삭제된 상태로 보존');
+		await expect(dialog).toContainText(
+			'본문 대신 삭제 안내가 표시되고 의견의 자리는 남습니다(소프트 삭제).'
+		);
 
 		// Cancelling must not send a delete request.
 		await dialog.getByRole('button', { name: '취소' }).click();

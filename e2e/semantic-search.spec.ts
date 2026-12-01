@@ -1101,7 +1101,7 @@ test.describe('Semantic Search UI', () => {
 
 		await expect(page.getByText('요청이 너무 많습니다')).toBeVisible({ timeout: 10000 });
 		// The countdown must tick down to zero instead of freezing at "N초 후...".
-		await expect(page.getByText('잠시 후 다시 시도해주세요')).toBeVisible({ timeout: 15000 });
+		await expect(page.getByText('잠시 후 다시 시도해 주세요')).toBeVisible({ timeout: 15000 });
 		const retryButton = page.getByRole('button', { name: /다시 시도/ });
 		await expect(retryButton).toBeEnabled();
 
