@@ -5,9 +5,39 @@ import type {
 	DiscussionThreadWithNotice,
 	Notice,
 	NoticeCard,
+	NoticeDetail,
+	NoticeDetailPage,
 	NoticeChangeCard,
 	RecentNoticeChangeItem
 } from '#lib/types/api.ts';
+
+/** Preserve all page consumers without serializing export-only diagnostics. */
+export function toNoticeDetailPage(detail: NoticeDetail): NoticeDetailPage {
+	const { archivedAt, sourceHtmlSha256, sourceHtmlSize, integrity, http } = detail.archiveMetadata;
+	return {
+		notice: detail.notice,
+		originalContent: detail.originalContent,
+		aiSummaryEnabled: detail.aiSummaryEnabled,
+		revision: detail.revision,
+		archiveMetadata: {
+			archivedAt,
+			sourceHtmlSha256,
+			sourceHtmlSize,
+			integrity: {
+				status: integrity.status,
+				checkedAt: integrity.checkedAt,
+				passed: integrity.passed,
+				skipReason: integrity.skipReason
+			},
+			http: { fetchedAt: http.fetchedAt, statusCode: http.statusCode }
+		},
+		screenshotMeta: {
+			hasScreenshot: detail.screenshotMeta.hasScreenshot,
+			format: detail.screenshotMeta.format,
+			captureError: detail.screenshotMeta.captureError
+		}
+	};
+}
 
 /**
  * Loader-side mappers for the SSR minimal-view contract: a route's load()

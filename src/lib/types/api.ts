@@ -111,6 +111,18 @@ export interface NoticeDetail {
 }
 
 export type ChangeEventType = 'created' | 'updated' | 'invalidated';
+
+/** Fields consumed by the detail page; full API/export contracts remain unchanged. */
+export type NoticeDetailPage = Omit<
+	NoticeDetail,
+	'archiveMetadata' | 'screenshotMeta' | 'changes'
+> & {
+	archiveMetadata: Omit<NoticeArchiveMetadata, 'integrity' | 'http'> & {
+		integrity: Omit<NoticeArchiveMetadata['integrity'], 'calculatedSha256'>;
+		http: Pick<NoticeArchiveMetadata['http'], 'fetchedAt' | 'statusCode'>;
+	};
+	screenshotMeta: Omit<NoticeDetail['screenshotMeta'], 'captureStatus'>;
+};
 export type ChangeDetailType = 'added' | 'removed' | 'modified';
 
 export interface NoticeChangeDetail {

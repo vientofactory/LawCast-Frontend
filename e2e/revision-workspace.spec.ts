@@ -97,10 +97,27 @@ test('starts a mobile comparison from a record and returns to the same action on
 }) => {
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.emulateMedia({ reducedMotion: 'reduce' });
+	// Hold the deep-link scroll until the reader has deliberately focused a record.
+	await page.addInitScript(() => {
+		const ready = document.fonts.ready;
+		let release!: (fonts: FontFaceSet) => void;
+		const held = new Promise<FontFaceSet>((resolve) => (release = resolve));
+		Object.defineProperty(document.fonts, 'ready', { get: () => held });
+		Reflect.set(window, 'releaseHistoryFonts', async () => release(await ready));
+	});
 	await page.goto('/notices/2210001?timeline=true');
 	const action = page.getByTestId('revision-previous-2');
 	await action.focus();
 	const before = await page.evaluate(() => scrollY);
+	await page.evaluate(async () => {
+		await Reflect.get(window, 'releaseHistoryFonts')();
+		await new Promise<void>((resolve) =>
+			requestAnimationFrame(() =>
+				requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+			)
+		);
+	});
+	expect(Math.abs((await page.evaluate(() => scrollY)) - before)).toBeLessThan(3);
 	await page.keyboard.press('Enter');
 	await expect(page.getByTestId('revision-comparison')).toBeVisible();
 	await expect(page.getByTestId('revision-records')).toBeHidden();

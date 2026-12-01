@@ -6,6 +6,7 @@
 	import { FontAwesomeIcon } from '@fortawesome/svelte-fontawesome';
 	import { faCodeCompare, faRightLeft } from '@fortawesome/free-solid-svg-icons';
 	import NoticeRevisionCompare from '#lib/components/NoticeRevisionCompare.svelte';
+	import RevisionHistorySkeleton from '#lib/components/RevisionHistorySkeleton.svelte';
 	import type { NoticeChangeTimelineResponse } from '#lib/types/api.ts';
 	import { NoticeChangeSource } from '#lib/types/change-source.ts';
 	import { formatDateTimeKST } from '#lib/utils/helpers.ts';
@@ -26,6 +27,8 @@
 		comparisonPending,
 		comparisonError,
 		historyError,
+		historyReady = true,
+		initialLoading = false,
 		onRetryHistory,
 		hasMore,
 		loadingMore,
@@ -46,6 +49,8 @@
 		comparisonPending: boolean;
 		comparisonError: string;
 		historyError?: string;
+		historyReady?: boolean;
+		initialLoading?: boolean;
 		onRetryHistory: () => Promise<void>;
 		hasMore: boolean;
 		loadingMore: boolean;
@@ -254,11 +259,17 @@
 	data-testid="revision-history"
 >
 	<summary class="lc-disclosure-trigger" data-testid="revision-history-toggle">
-		<span class="flex min-w-0 items-center gap-2">
-			<FontAwesomeIcon icon={faCodeCompare} class="lc-text-accent h-5 w-5 shrink-0" />
-			<h2 class="lc-text-primary text-lg font-bold">변경 기록</h2>
-			<span class="lc-text-muted text-sm"
-				>{historyError ? '불러오기 실패' : `${records.length}개`}</span
+		<span class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+			<FontAwesomeIcon icon={faCodeCompare} class="lc-text-muted h-5 w-5 shrink-0" />
+			<h2 class="lc-section-heading lc-text-primary">변경 기록</h2>
+			<span class="lc-text-muted text-sm font-normal" data-testid="revision-history-summary-status"
+				>{historyError
+					? '불러오기 실패'
+					: !historyReady
+						? initialLoading
+							? '불러오는 중…'
+							: '펼쳐서 불러오기'
+						: `${records.length}개`}</span
 			>
 		</span>
 		<DisclosureIndicator />
@@ -267,13 +278,15 @@
 	{#if isOpen}
 		<div>
 			<div class="mt-4 space-y-5">
-				<p class="lc-text-secondary text-sm leading-relaxed">
-					LawCast가 보존한 기록을 최신순으로 보여드립니다. 기록을 열어 당시 내용을 보거나 두 기록
-					사이에 바뀐 내용을 비교할 수 있습니다.
-					<span class="lc-text-muted mt-1 block"
-						>국회 정보의 수집·보완도 기록에 포함되며 법률안 자체가 수정되었다는 의미는 아닙니다.</span
-					>
-				</p>
+				{#if historyReady}
+					<p class="lc-text-secondary text-sm leading-relaxed">
+						LawCast가 보존한 기록을 최신순으로 보여드립니다. 기록을 열어 당시 내용을 보거나 두 기록
+						사이에 바뀐 내용을 비교할 수 있습니다.
+						<span class="lc-text-muted mt-1 block"
+							>국회 정보의 수집·보완도 기록에 포함되며 법률안 자체가 수정되었다는 의미는 아닙니다.</span
+						>
+					</p>
+				{/if}
 
 				{#if hasMore}
 					<p
@@ -465,6 +478,24 @@
 							>{historyRetrying ? '불러오는 중…' : '변경 기록 다시 불러오기'}</button
 						>
 					</div>
+				{:else if !historyReady}
+					<div class="space-y-3" data-testid="revision-history-initial-loading">
+						<p
+							class="lc-text-secondary text-sm font-medium"
+							role="status"
+							aria-live="polite"
+							data-testid="revision-history-initial-status"
+						>
+							변경 기록을 불러오는 중입니다.
+						</p>
+						<div
+							data-loading-region
+							aria-busy={initialLoading}
+							data-testid="revision-history-initial-region"
+						>
+							<RevisionHistorySkeleton />
+						</div>
+					</div>
 				{:else if records.length === 0}
 					<p class="lc-panel-inset rounded-lg border p-4 text-sm">
 						아직 보존된 변경 기록이 없습니다.
@@ -582,6 +613,7 @@
 												data-testid={`revision-metadata-${record.eventHeight}`}
 											>
 												<summary
+													data-testid={`revision-metadata-toggle-${record.eventHeight}`}
 													class="lc-disclosure-trigger lc-disclosure-trigger--compact text-sm"
 													><span class="lc-disclosure-label">수집·검증 정보</span
 													><DisclosureIndicator /></summary
@@ -612,30 +644,13 @@
 							<p class="sr-only" role="status" data-testid="revision-history-loading-status">
 								{loadingMore ? '이전 변경 기록을 불러오는 중입니다.' : ''}
 							</p>
-							<div aria-busy={loadingMore} data-testid="revision-history-loading-region">
+							<div
+								data-loading-region
+								aria-busy={loadingMore}
+								data-testid="revision-history-loading-region"
+							>
 								{#if loadingMore}
-									<div
-										class="lc-timeline space-y-4"
-										aria-hidden="true"
-										data-testid="revision-history-skeleton"
-									>
-										{#each [0, 1, 2] as index (index)}
-											<div
-												class="lc-panel-inset space-y-3 rounded-xl border p-4 motion-safe:animate-pulse"
-											>
-												<div class="flex gap-2">
-													<div class="h-5 w-24 rounded bg-(--lc-border-soft)"></div>
-													<div class="h-5 w-16 rounded bg-(--lc-border-soft)"></div>
-												</div>
-												<div class="h-4 w-40 rounded bg-(--lc-border-soft)"></div>
-												<div class="h-4 w-3/4 rounded bg-(--lc-border-soft)"></div>
-												<div class="flex gap-2">
-													<div class="h-9 w-24 rounded bg-(--lc-border-soft)"></div>
-													<div class="h-9 w-32 rounded bg-(--lc-border-soft)"></div>
-												</div>
-											</div>
-										{/each}
-									</div>
+									<RevisionHistorySkeleton />
 								{:else if loadMoreError}
 									<Alert
 										type="warning"

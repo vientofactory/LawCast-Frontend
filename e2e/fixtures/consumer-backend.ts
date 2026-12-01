@@ -4,6 +4,7 @@ const backendContract = process.env.E2E_BACKEND_CONTRACT === '1';
 let requests: string[] = [];
 let failHome = false;
 let failChanges = false;
+let delayChanges = 0;
 let historyCount = 0;
 let historyWindow = false;
 let noFields = false;
@@ -22,6 +23,7 @@ createServer((request, response) => {
 		requests = [];
 		failHome = url.searchParams.get('failHome') === '1';
 		failChanges = url.searchParams.get('failChanges') === '1';
+		delayChanges = Number(url.searchParams.get('delayChanges') || 0);
 		historyCount = Number(url.searchParams.get('historyCount') || 0);
 		historyWindow = url.searchParams.get('historyWindow') === '1';
 		noFields = url.searchParams.get('noFields') === '1';
@@ -244,13 +246,23 @@ createServer((request, response) => {
 	else if (url.pathname === '/api/version')
 		data = { version: backendContract ? '0.0.0-fixture' : 'fixture' };
 	else if (url.pathname === '/api/health' && backendContract)
-		data = { version: '0.0.0-fixture', status: 'ok', dependencies: { database: 'fixture' } };
+		data = {
+			version: '0.0.0-fixture',
+			status: 'ok',
+			dependencies: { redis: 'up', ollama: 'disabled' }
+		};
 	else {
 		response.statusCode = 404;
 		data = null;
 	}
 	const payload = JSON.stringify({ success: response.statusCode === 200, data });
-	const delay = isDiscussion ? delayDiscussions : isUrgent ? delayUrgent : 0;
+	const delay = isDiscussion
+		? delayDiscussions
+		: isUrgent
+			? delayUrgent
+			: /\/changes$/.test(url.pathname)
+				? delayChanges
+				: 0;
 	if (delay) setTimeout(() => response.end(payload), delay);
 	else response.end(payload);
 }).listen(4327, '127.0.0.1');
