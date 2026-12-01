@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { waitForHydratedThemeSwitch } from './helpers/hydration.ts';
 
 for (const theme of ['light', 'dark']) {
 	for (const touch of [false, true]) {
@@ -21,6 +22,7 @@ for (const theme of ['light', 'dark']) {
 			}
 			const control = page.getByRole('switch');
 			await expect(control).toHaveAttribute('aria-checked', String(theme === 'dark'));
+			await waitForHydratedThemeSwitch(control);
 			await page.mouse.move(0, 899);
 			await expect(control).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
 			await expect(control).toHaveCSS('box-shadow', 'none');

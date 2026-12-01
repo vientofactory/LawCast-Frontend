@@ -1,18 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 
-async function waitForHydration(page: Page) {
-	// Confirm a client handler is active before testing SPA history navigation.
-	const themeSwitch = page.getByRole('switch', { name: /테마로 전환/ }).first();
-	const initialChecked = await themeSwitch.getAttribute('aria-checked');
-	await expect(async () => {
-		if ((await themeSwitch.getAttribute('aria-checked')) === initialChecked) {
-			await themeSwitch.click();
-		}
-		await expect(themeSwitch).not.toHaveAttribute('aria-checked', initialChecked!, {
-			timeout: 1000
-		});
-	}).toPass();
-}
+import { waitForHydratedThemeSwitch } from './helpers/hydration.ts';
 
 async function expectScrollOrigin(page: Page) {
 	await expect.poll(() => page.evaluate(() => [window.scrollX, window.scrollY])).toEqual([0, 0]);
@@ -23,7 +11,7 @@ async function expectScrollOrigin(page: Page) {
 
 test('resets scroll when following a link from the footer', async ({ page }) => {
 	await page.goto('/notices');
-	await waitForHydration(page);
+	await waitForHydratedThemeSwitch(page.getByRole('switch', { name: /테마로 전환/ }).first());
 	const link = page.locator('footer a[href="/announcements"]');
 	await link.scrollIntoViewIfNeeded();
 	expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
@@ -34,7 +22,7 @@ test('resets scroll when following a link from the footer', async ({ page }) => 
 
 test('resets pagination and history navigation to the origin', async ({ page }) => {
 	await page.goto('/notices?limit=10');
-	await waitForHydration(page);
+	await waitForHydratedThemeSwitch(page.getByRole('switch', { name: /테마로 전환/ }).first());
 	const nextPage = page.getByTestId('notices-pagination').getByRole('link', {
 		name: '다음 페이지로 이동',
 		exact: true
@@ -58,7 +46,7 @@ test('resets pagination and history navigation to the origin', async ({ page }) 
 
 test('preserves in-page anchor destinations', async ({ page }) => {
 	await page.goto('/');
-	await waitForHydration(page);
+	await waitForHydratedThemeSwitch(page.getByRole('switch', { name: /테마로 전환/ }).first());
 	await page.getByRole('link', { name: '최근 입법예고 보기' }).click();
 	await expect(page).toHaveURL(/#recent-notices$/);
 	await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);

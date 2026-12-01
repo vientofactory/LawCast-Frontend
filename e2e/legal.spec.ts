@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { waitForHydratedThemeSwitch } from './helpers/hydration.ts';
 import { expectHeadMetadata } from './helpers/head-metadata';
 
 // Consent UI has its own suite; these flows model a visitor who declined analytics.
@@ -29,6 +30,7 @@ test('history preserves the initial body and navigates back to the reinforced cu
 	page
 }, testInfo) => {
 	await page.goto('/legal');
+	await waitForHydratedThemeSwitch(page.getByRole('switch', { name: /테마로 전환/ }).first());
 	await expect(page.getByTestId('legal-version')).toContainText('2026-11-27.1');
 	await expect(page.getByTestId('legal-body')).toContainText(
 		'입법정보의 접근성과 탐색 편의를 높이는 것'
