@@ -1,3 +1,4 @@
+import { parseConsultationKind } from '#lib/utils/notice-consultation.ts';
 import type { RequestHandler } from './$types';
 import { getFailureKind, PROXY_CONNECTION_FAILURE_HEADER } from '#lib/utils/request-failure.ts';
 import {
@@ -89,6 +90,7 @@ async function getMockResponse(path: string, url: URL): Promise<Response | null>
 				endDate: url.searchParams.get('endDate') ?? '',
 				sortOrder: url.searchParams.get('sortOrder') === 'asc' ? 'asc' : 'desc',
 				isDone: isDoneParam === 'true' ? true : isDoneParam === 'false' ? false : undefined,
+				consultationStatus: parseConsultationKind(url.searchParams.get('consultationStatus')),
 				// Lenient like the API: only the two switching values pick a semantic path.
 				searchMode: rawMode === 'semantic' || rawMode === 'auto' ? rawMode : 'keyword'
 			})

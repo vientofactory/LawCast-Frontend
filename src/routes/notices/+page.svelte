@@ -12,7 +12,13 @@
 	import SemanticEngineStatus from '#lib/components/SemanticEngineStatus.svelte';
 	import { openExternalLink, downloadFile, isDownloadable } from '#lib/utils/helpers.ts';
 	import { extractProposerFromSubject } from '#lib/utils/proposer.ts';
-	import { getNoticeConsultation } from '#lib/utils/notice-consultation.ts';
+	import {
+		getNoticeConsultation,
+		parseConsultationKind,
+		CONSULTATION_KINDS,
+		CONSULTATION_LABELS,
+		type ConsultationKind
+	} from '#lib/utils/notice-consultation.ts';
 	import { buildNoticeDeadline } from '#lib/utils/notice-deadline.util.ts';
 	import { RetryCountdown } from '#lib/utils/retry-countdown.util.ts';
 	import { dismissTouchKeyboard } from '#lib/utils/keyboard.ts';
@@ -131,6 +137,9 @@
 	// Annotated: a mutable `let` widens the literal union to `string`, which then no
 	// longer matches the API client's `'asc' | 'desc'` parameter.
 	let sortOrder: 'asc' | 'desc' = $derived(archive?.sortOrder === 'asc' ? 'asc' : 'desc');
+	let consultationFilter = $derived(
+		parseConsultationKind(currentUrl.searchParams.get('consultationStatus'))
+	);
 	let isDoneFilter = $derived(
 		(() => {
 			const v = currentUrl.searchParams.get('isDone');
@@ -185,7 +194,15 @@
 	let keywordCountValue = $state<number | null>(null);
 	let keywordCountFailed = $state(false);
 	let filterSignature = $derived(
-		[searchQuery, proposerQuery, startDate, endDate, sortOrder, String(isDoneFilter)].join('|')
+		[
+			searchQuery,
+			proposerQuery,
+			startDate,
+			endDate,
+			sortOrder,
+			String(isDoneFilter),
+			consultationFilter
+		].join('|')
 	);
 	// A stored count is only fresh while the filters it was fetched for still apply,
 	// so changing the query or a filter can never display a stale number.
@@ -220,6 +237,7 @@
 				endDate,
 				sortOrder,
 				isDone: isDoneFilter,
+				consultationStatus: consultationFilter,
 				searchMode: 'keyword'
 			});
 			keywordCountValue = response.total;
@@ -237,6 +255,7 @@
 			proposerQuery.trim().length > 0 ||
 			startDate.trim().length > 0 ||
 			endDate.trim().length > 0 ||
+			consultationFilter !== undefined ||
 			isDoneFilter !== undefined
 	);
 	let archiveCount = $derived(
@@ -248,6 +267,7 @@
 		proposerQuery.trim().length > 0 ||
 			startDate.trim().length > 0 ||
 			endDate.trim().length > 0 ||
+			consultationFilter !== undefined ||
 			isDoneFilter !== undefined
 	);
 	// Example queries come from the loader (flag-gated); see +page.server.ts.
@@ -361,6 +381,7 @@
 		endDate?: string;
 		sortOrder?: 'asc' | 'desc';
 		isDone?: boolean | null;
+		consultationStatus?: ConsultationKind | null;
 		searchMode?: BoardSearchMode;
 	};
 
@@ -373,6 +394,8 @@
 		const ed = (overrides.endDate !== undefined ? overrides.endDate : endDate).trim();
 		const so = overrides.sortOrder !== undefined ? overrides.sortOrder : sortOrder;
 		const id = 'isDone' in overrides ? overrides.isDone : isDoneFilter;
+		const cs =
+			'consultationStatus' in overrides ? overrides.consultationStatus : consultationFilter;
 		const sm = overrides.searchMode !== undefined ? overrides.searchMode : searchMode;
 
 		const params = new SvelteURLSearchParams(currentUrl.searchParams.toString());
@@ -389,6 +412,8 @@
 		params.set('sortOrder', so);
 		if (id !== null && id !== undefined) params.set('isDone', String(id));
 		else params.delete('isDone');
+		if (cs) params.set('consultationStatus', cs);
+		else params.delete('consultationStatus');
 		// Leftover `fullText` params from old bookmarks/crawled links are dropped:
 		// proposal-reason search is the default now, so the flag has no meaning.
 		params.delete('fullText');
@@ -408,7 +433,7 @@
 
 	let buildFilterLink = $derived(
 		(
-			(_id: boolean | undefined) =>
+			(_id: boolean | undefined, _cs: ConsultationKind | undefined) =>
 			(overrides: {
 				search?: string;
 				proposer?: string;
@@ -416,17 +441,18 @@
 				endDate?: string;
 				sortOrder?: 'asc' | 'desc';
 				isDone?: boolean | null;
+				consultationStatus?: ConsultationKind | null;
 				searchMode?: BoardSearchMode;
 			}) =>
 				buildQueryLink({ page: 1, ...overrides })
-		)(isDoneFilter)
+		)(isDoneFilter, consultationFilter)
 	);
 
 	let buildPageLink = $derived(
 		(
-			(_id: boolean | undefined) => (pg: number) =>
+			(_id: boolean | undefined, _cs: ConsultationKind | undefined) => (pg: number) =>
 				buildQueryLink({ page: pg })
-		)(isDoneFilter)
+		)(isDoneFilter, consultationFilter)
 	);
 
 	function shouldShowAIBriefing(notice: (typeof notices)[number]) {
@@ -498,6 +524,11 @@
 		const isDoneRaw = (formData.get('isDone') || '').toString().trim();
 		if (isDoneRaw === 'true' || isDoneRaw === 'false') {
 			params.set('isDone', isDoneRaw);
+		}
+		const cs = parseConsultationKind(formData.get('consultationStatus')?.toString());
+		if (cs) {
+			params.set('consultationStatus', cs);
+			params.delete('isDone');
 		}
 		const proposerRaw = (formData.get('proposer') || '').toString().trim();
 		if (proposerRaw) params.set('proposer', proposerRaw);
@@ -715,6 +746,7 @@
 									{/each}
 								</div>
 							{/if}
+
 							<div class="lc-toolbar-row">
 								<div
 									class="lc-chip-group inline-flex items-center rounded-full border p-0.5 text-xs font-semibold"
@@ -723,7 +755,7 @@
 									data-testid="notices-status-filter"
 								>
 									<a
-										href={buildFilterLink({ isDone: null })}
+										href={buildFilterLink({ isDone: null, consultationStatus: null })}
 										data-testid="notices-status-filter-all"
 										class={`rounded-full px-3 py-1 transition-colors ${
 											isDoneFilter === undefined
@@ -734,7 +766,7 @@
 										전체
 									</a>
 									<a
-										href={buildFilterLink({ isDone: false })}
+										href={buildFilterLink({ isDone: false, consultationStatus: null })}
 										data-testid="notices-status-filter-active"
 										class={`rounded-full px-3 py-1 transition-colors ${
 											isDoneFilter === false
@@ -745,7 +777,10 @@
 										미종료
 									</a>
 									<a
-										href={buildFilterLink({ isDone: isDoneFilter === true ? null : true })}
+										href={buildFilterLink({
+											isDone: isDoneFilter === true ? null : true,
+											consultationStatus: null
+										})}
 										data-testid="notices-status-filter-done"
 										class={`rounded-full px-3 py-1 transition-colors ${
 											isDoneFilter === true
@@ -829,6 +864,21 @@
 										</a>
 									</div>
 									<div class="lc-filter-grid">
+										<label for="consultation-status" class="sr-only">의견수렴 상태</label>
+										<select
+											id="consultation-status"
+											name="consultationStatus"
+											class="lc-input lc-input-focus min-h-11 rounded-lg border px-3 py-2 text-sm"
+											data-testid="notices-consultation-filter"
+											title="의견수렴 상태"
+											value={consultationFilter ?? ''}
+										>
+											<option value="">의견수렴 상태: 전체</option>
+											{#each CONSULTATION_KINDS as kind (kind)}
+												<option value={kind}>{CONSULTATION_LABELS[kind]}</option>
+											{/each}
+										</select>
+
 										<label for="archive-start-date" class="sr-only">시작일</label>
 										<input
 											id="archive-start-date"
@@ -989,6 +1039,21 @@
 											>
 												해제
 											</a>
+										</span>
+									{/if}
+
+									{#if consultationFilter}
+										<span
+											class="lc-chip-muted inline-flex items-center gap-2 rounded-md px-2 py-1"
+											data-testid="notices-consultation-chip"
+										>
+											{CONSULTATION_LABELS[consultationFilter]}
+											<a
+												href={buildFilterLink({ consultationStatus: null })}
+												class="lc-link inline-flex min-h-11 items-center"
+												aria-label="의견수렴 상태 필터 해제"
+												data-testid="notices-consultation-clear">해제</a
+											>
 										</span>
 									{/if}
 									{#if isDoneFilter !== undefined}
@@ -1236,7 +1301,8 @@
 													proposer: '',
 													startDate: '',
 													endDate: '',
-													isDone: null
+													isDone: null,
+													consultationStatus: null
 												})}
 												data-testid="notices-empty-reset-filters"
 												class="lc-button-neutral inline-flex items-center justify-center rounded-lg border px-4 py-2 text-sm font-semibold transition-colors"

@@ -331,11 +331,13 @@
 			? '입법예고 의견 제출 기간이 종료되어 더 이상 의견을 제출할 수 없습니다. 법률안의 계류·의결 여부와는 별개입니다.'
 			: isPreTransfer
 				? '아직 입법예고 전입니다. 의안정보시스템에는 시민 의견 수렴 페이지가 없어 의견을 제출할 수 없습니다. 입법예고로 이관되면 의견 제출이 가능합니다.'
-				: consultation.kind === 'open'
-					? `입법예고 의견수렴 중입니다. ${displayContent.noticePeriod ? `의견 제출 가능 기간: ${displayContent.noticePeriod}. ` : ''}누구나 국회 홈페이지에서 의견을 제출할 수 있습니다.`
-					: consultation.kind === 'scheduled'
-						? `아직 의견 제출 기간이 시작되지 않았습니다. 입법예고 기간: ${displayContent.noticePeriod}`
-						: '현재 의견수렴 상태를 확인하지 못했습니다. 국회 페이지에서 최신 상태를 확인해 주세요.'
+				: consultation.kind === 'open' && !opinionContentId
+					? '입법예고 기간은 확인되었지만 의견 제출 페이지 주소를 확인하지 못했습니다. 국회 페이지에서 최신 정보를 확인해 주세요.'
+					: consultation.kind === 'open'
+						? `입법예고 의견수렴 중입니다. ${displayContent.noticePeriod ? `의견 제출 가능 기간: ${displayContent.noticePeriod}. ` : ''}누구나 국회 홈페이지에서 의견을 제출할 수 있습니다.`
+						: consultation.kind === 'scheduled'
+							? `아직 의견 제출 기간이 시작되지 않았습니다. 입법예고 기간: ${displayContent.noticePeriod}`
+							: '현재 의견수렴 상태를 확인하지 못했습니다. 국회 페이지에서 최신 상태를 확인해 주세요.'
 	);
 
 	/** "2026-06-14 ~ 2026-06-28 · 2026-06-28 마감 (D-3)" combined display style for the facts row. */
@@ -1094,7 +1096,7 @@
 								<FontAwesomeIcon icon={faLock} class="mr-2 h-4 w-4" />
 								제출 기간 종료
 							</button>
-						{:else if consultation.kind !== 'open'}
+						{:else if consultation.kind !== 'open' || !opinionContentId}
 							<button
 								type="button"
 								disabled
