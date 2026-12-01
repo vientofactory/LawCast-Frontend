@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { expectHeadMetadata } from './helpers/head-metadata';
+import { expectHeadMetadata } from './helpers/head-metadata.ts';
 
 /**
  * Semantic search UI tests (flag-gated).
@@ -909,15 +909,21 @@ test.describe('Semantic Search UI', () => {
 	});
 
 	test('shows a loading state until the engine status resolves', async ({ page }) => {
+		let release!: () => void;
+		const gate = new Promise<void>((resolve) => (release = resolve));
 		await page.route(HEALTH_API, async (route) => {
-			await new Promise((resolve) => setTimeout(resolve, 2500));
+			await gate;
 			await route.fulfill({ json: healthEnvelope() });
 		});
 		const hydrated = watchEngineHealth(page);
 		await page.goto('/notices/semantic-search');
-		await openEngineStatus(page, hydrated);
-
-		await expect(page.getByTestId('semantic-search-engine-status-loading')).toBeVisible();
+		try {
+			await openEngineStatus(page, hydrated);
+			await expect(page.getByTestId('semantic-search-engine-status-loading')).toBeVisible();
+		} finally {
+			// Hold the response until the loading assertion, regardless of renderer speed.
+			release();
+		}
 		await expect(page.getByTestId('semantic-search-engine-status-values')).toBeVisible({
 			timeout: 10000
 		});

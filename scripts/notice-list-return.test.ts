@@ -67,3 +67,20 @@ test('keeps legacy list returns separate from revision and comparison flags', ()
 	);
 	assert.equal(resolveNoticeListReturn(old, {}), legacyNoticeListReturn(old));
 });
+
+test('restores the destination entry instead of the board being left on popstate', () => {
+	const from = new URL('/notices', detail);
+	assert.equal(
+		resolveNoticeListReturn(detail, { from, stored: expected, restoreHistory: true }),
+		expected
+	);
+	assert.equal(resolveNoticeListReturn(detail, { from, stored: expected }), '/notices');
+	assert.equal(
+		resolveNoticeListReturn(detail, {
+			from,
+			stored: '//evil.example/notices',
+			restoreHistory: true
+		}),
+		'/notices'
+	);
+});

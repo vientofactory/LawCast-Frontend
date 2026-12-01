@@ -217,6 +217,7 @@
 		currentUrl = new URL(page.url.href);
 		backLink = resolveNoticeListReturn(currentUrl, {
 			stored: page.state.noticeListReturnTo,
+			restoreHistory: type === 'popstate',
 			from: from?.url,
 			referrer: document.referrer,
 			previous: backLink

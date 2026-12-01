@@ -126,3 +126,19 @@ test('retains the list return across revision links and comparison navigation', 
 	await page.reload();
 	await expect(page.getByTestId('notice-detail-back-link')).toHaveAttribute('href', listPath);
 });
+
+test('restores the saved entry after visiting the board through the header', async ({ page }) => {
+	await page.goto(listPath);
+	await page.getByTestId('notice-detail-link-2210003').click();
+	const back = page.getByTestId('notice-detail-back-link');
+	await expect(back).toHaveAttribute('href', listPath);
+	await page
+		.getByRole('navigation', { name: '주요 메뉴' })
+		.getByRole('link', { name: '입법예고', exact: true })
+		.click();
+	await expect(page).toHaveURL(/\/notices$/);
+	await page.goBack();
+	await expect(back).toHaveAttribute('href', listPath);
+	await back.click();
+	await expect.poll(() => new URL(page.url()).pathname + new URL(page.url()).search).toBe(listPath);
+});

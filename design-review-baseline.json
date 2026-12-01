@@ -4104,145 +4104,138 @@
 			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md. Notice navigation regression: e2e/notice-return-navigation.spec.ts plus notices.spec.ts and notice-detail.spec.ts (132 local mock Chromium cases passed before packaging); SSR anchors, native new tabs, history entries, reload and revision/comparison returns verified. No new static finding or class hook was authorized."
 		},
 		"src/routes/notices/[num]/+page.svelte": {
-			"sha256": "1ff3da98033b76c167d44097541e44985710be69aec0fa07e2f7a1278198d76f",
+			"sha256": "c2bee6387489f622f1f77edd2ab536cb0a459df1c4856f17ceae242338d7aa0e",
 			"findings": [
 				{
 					"rule": "dynamic-style",
 					"severity": "review",
-					"line": 820,
+					"line": 821,
 					"message": "Raw HTML requires content and design review.",
 					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 925,
+					"line": 926,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 936,
-					"message": "Small text utility text-xs needs readability review.",
-					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
-				},
-				{
-					"rule": "dynamic-style",
-					"severity": "review",
-					"line": 936,
-					"message": "Dynamic class expression requires runtime review.",
-					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
-				},
-				{
-					"rule": "custom-style",
-					"severity": "review",
-					"line": 945,
-					"message": "Small text utility text-xs needs readability review.",
-					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
-				},
-				{
-					"rule": "custom-style",
-					"severity": "review",
-					"line": 951,
+					"line": 937,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "dynamic-style",
 					"severity": "review",
-					"line": 959,
+					"line": 937,
 					"message": "Dynamic class expression requires runtime review.",
 					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 991,
+					"line": 946,
+					"message": "Small text utility text-xs needs readability review.",
+					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
+				},
+				{
+					"rule": "custom-style",
+					"severity": "review",
+					"line": 952,
+					"message": "Small text utility text-xs needs readability review.",
+					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
+				},
+				{
+					"rule": "dynamic-style",
+					"severity": "review",
+					"line": 960,
+					"message": "Dynamic class expression requires runtime review.",
+					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
+				},
+				{
+					"rule": "custom-style",
+					"severity": "review",
+					"line": 992,
 					"message": "Small text utility text-[11px] needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 991,
+					"line": 992,
 					"message": "Arbitrary utility text-[11px] needs review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 1021,
+					"line": 1022,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 1141,
+					"line": 1142,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 1224,
+					"line": 1225,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 1236,
+					"line": 1237,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 1253,
+					"line": 1254,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 1266,
+					"line": 1267,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 1276,
+					"line": 1277,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 1283,
+					"line": 1284,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 1286,
+					"line": 1287,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 1290,
-					"message": "Small text utility text-xs needs readability review.",
-					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
-				},
-				{
-					"rule": "custom-style",
-					"severity": "review",
-					"line": 1297,
+					"line": 1291,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
@@ -4256,34 +4249,41 @@
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 1301,
+					"line": 1299,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 1307,
+					"line": 1302,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 1313,
+					"line": 1308,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 1351,
+					"line": 1314,
+					"message": "Small text utility text-xs needs readability review.",
+					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
+				},
+				{
+					"rule": "custom-style",
+					"severity": "review",
+					"line": 1352,
 					"message": "Component-local CSS requires cascade, layout and theme review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				}
 			],
 			"reason": "Pre-existing static findings at gate adoption; valid only for this exact unchanged source and finding set. Notice return-history change retains the existing reviewed markup, controls and styling; only the detail href and script-owned return state change.",
-			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md. Notice navigation regression: e2e/notice-return-navigation.spec.ts plus notices.spec.ts and notice-detail.spec.ts (132 local mock Chromium cases passed before packaging); SSR anchors, native new tabs, history entries, reload and revision/comparison returns verified. No new static finding or class hook was authorized."
+			"evidence": "Frontend 3.3.5 adoption inventory; not an assertion of visual or accessibility approval. See docs/design-validation.md. Notice navigation regression: e2e/notice-return-navigation.spec.ts plus notices.spec.ts and notice-detail.spec.ts (132 local mock Chromium cases passed before packaging); SSR anchors, native new tabs, history entries, reload and revision/comparison returns verified. No new static finding or class hook was authorized. Final pre-merge Bugbot P2 corrected: popstate restores the destination history entry before considering the board being left. Unit and native SPA header/back regression reproduce failure then pass; markup and styles remain unchanged."
 		},
 		"src/routes/notices/[num]/discussions/[threadId]/+page.svelte": {
 			"sha256": "1d55adb96db439894939bc3e494c26ba47f862496e06bcafebe4e5a9b65ac7fc",

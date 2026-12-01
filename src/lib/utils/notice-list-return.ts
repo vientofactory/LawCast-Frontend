@@ -31,10 +31,18 @@ export function legacyNoticeListReturn(current: URL): string {
 
 export function resolveNoticeListReturn(
 	current: URL,
-	context: { stored?: unknown; from?: URL | null; referrer?: string; previous?: string }
+	context: {
+		stored?: unknown;
+		from?: URL | null;
+		referrer?: string;
+		previous?: string;
+		restoreHistory?: boolean;
+	}
 ): string {
-	const source = context.from && listHref(context.from.href, current);
 	const stored = listHref(context.stored, current);
+	// Popstate restores the destination entry, not the page the user is leaving.
+	if (context.restoreHistory && stored) return stored;
+	const source = context.from && listHref(context.from.href, current);
 	// Preserve return state across revision links, but not across unrelated detail pages.
 	const previous =
 		context.from?.origin === current.origin && context.from.pathname === current.pathname
