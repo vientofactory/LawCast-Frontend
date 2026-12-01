@@ -1,3 +1,4 @@
+import { getNoticeConsultation, type ConsultationKind } from '#lib/utils/notice-consultation.ts';
 import * as env from '$app/env/private';
 import {
 	DiscussionMessageType,
@@ -283,7 +284,10 @@ function buildMockNoticeRecord(noticeNum: number): MockNoticeRecord {
 		// Mirrors production, where the contentId is the PAL notice id carried
 		// as the link's `lgsltPaId` value, so contentId-derived opinion URLs
 		// agree with link-derived ones.
-		contentId: noticeNum === PRE_TRANSFER_MOCK_NOTICE_NUM ? null : `PRC_MOCK${noticeNum}`,
+		contentId:
+			noticeNum === PRE_TRANSFER_MOCK_NOTICE_NUM || noticeNum === 2210016
+				? null
+				: `PRC_MOCK${noticeNum}`,
 		isDone: isDoneFixture,
 		archiveStartedAt: daysAgo(6),
 		lastUpdatedAt: hoursAgo(1),
@@ -320,7 +324,7 @@ function buildMockNoticeRecord(noticeNum: number): MockNoticeRecord {
 			proposalDate: '2026-06-14',
 			committee: notice.committee,
 			referralDate: '2026-06-18',
-			noticePeriod: mockNoticePeriod(isDoneFixture),
+			noticePeriod: isPreTransferFixture ? null : mockNoticePeriod(isDoneFixture),
 			proposalSession: '제22대 국회 제1회 정기회'
 		},
 		archiveMetadata: {
@@ -615,6 +619,7 @@ export function getMockArchiveNoticesResponse(params: {
 	endDate?: string;
 	sortOrder?: 'asc' | 'desc';
 	isDone?: boolean;
+	consultationStatus?: ConsultationKind;
 	searchMode?: BoardSearchMode;
 }): ArchiveNoticeListResponse {
 	const allNotices = buildMockArchiveNotices();
@@ -675,6 +680,11 @@ export function getMockArchiveNoticesResponse(params: {
 		});
 	}
 
+	if (params.consultationStatus) {
+		filtered = filtered.filter(
+			(notice) => getNoticeConsultation(notice).kind === params.consultationStatus
+		);
+	}
 	if (params.isDone !== undefined) {
 		filtered = filtered.filter((notice) => notice.isDone === params.isDone);
 	}

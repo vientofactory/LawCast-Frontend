@@ -1,3 +1,4 @@
+import { parseConsultationKind } from '#lib/utils/notice-consultation.ts';
 import * as env from '$app/env/public';
 import { apiClient, type SearchTiming } from '#lib/api/client.ts';
 import {
@@ -64,6 +65,7 @@ export const load: PageServerLoad = async ({ fetch, url, setHeaders }) => {
 	const startDate = (url.searchParams.get('startDate') || '').trim();
 	const endDate = (url.searchParams.get('endDate') || '').trim();
 	const sortOrder = url.searchParams.get('sortOrder') === 'asc' ? 'asc' : 'desc';
+	const consultationStatus = parseConsultationKind(url.searchParams.get('consultationStatus'));
 	const isDoneParam = url.searchParams.get('isDone');
 	const isDone = isDoneParam === 'true' ? true : isDoneParam === 'false' ? false : undefined;
 	const noticeNums = parseNoticeNums(url.searchParams.get('noticeNums'));
@@ -94,6 +96,7 @@ export const load: PageServerLoad = async ({ fetch, url, setHeaders }) => {
 					endDate,
 					sortOrder,
 					isDone,
+					consultationStatus,
 					searchMode
 				})
 			),
@@ -117,6 +120,7 @@ export const load: PageServerLoad = async ({ fetch, url, setHeaders }) => {
 				endDate,
 				sortOrder,
 				isDone,
+				consultationStatus,
 				noticeNums,
 				searchMode
 			},

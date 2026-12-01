@@ -1,3 +1,4 @@
+import type { ConsultationKind } from '#lib/utils/notice-consultation.ts';
 import { browser } from '$app/env';
 import { isSemanticSearchKValid, SEMANTIC_SEARCH_K_ERROR } from '#lib/utils/semantic-search.ts';
 import {
@@ -418,6 +419,7 @@ export async function getArchivedNotices(
 		endDate?: string;
 		sortOrder?: 'asc' | 'desc';
 		isDone?: boolean;
+		consultationStatus?: ConsultationKind;
 		noticeNums?: number[];
 		/** Board search mode; omitted keeps the keyword path. */
 		searchMode?: BoardSearchMode;
@@ -455,6 +457,8 @@ export async function getArchivedNotices(
 		if (params.sortOrder === 'asc' || params.sortOrder === 'desc') {
 			query.set('sortOrder', params.sortOrder);
 		}
+
+		if (params.consultationStatus) query.set('consultationStatus', params.consultationStatus);
 
 		if (params.isDone !== undefined) {
 			query.set('isDone', String(params.isDone));
