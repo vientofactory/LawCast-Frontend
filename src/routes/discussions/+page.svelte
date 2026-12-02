@@ -109,7 +109,7 @@
 <div class="lc-page-shell">
 	<Header />
 
-	<main id="main-content" class="lc-main">
+	<main data-testid="routes-discussions-page-main-112" id="main-content" class="lc-main">
 		<div class="lc-page-heading">
 			<div class="flex flex-wrap items-start justify-between gap-3">
 				<div>

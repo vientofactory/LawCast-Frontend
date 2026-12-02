@@ -46,7 +46,11 @@
 			최근 입법예고
 		</h2>
 		{#if notices.length > 0}
-			<a href="./notices" class="lc-link flex items-center text-sm font-medium">
+			<a
+				data-testid="lib-components-recentnotices-a-49"
+				href="./notices"
+				class="lc-link flex items-center text-sm font-medium"
+			>
 				전체 입법예고 보기
 				<FontAwesomeIcon icon={faExternalLink} class="ml-1 h-4 w-4" />
 			</a>
@@ -55,6 +59,7 @@
 
 	{#if notices.length > 0 && aiSummaryEnabled}
 		<a
+			data-testid="lib-components-recentnotices-a-57"
 			href="./notices"
 			class="lc-ai-panel group/ai mb-4 block rounded-md border p-3 transition-all duration-200"
 		>
@@ -108,6 +113,7 @@
 								<div class="flex gap-1">
 									{#if isDownloadable(notice.attachments.pdfFile)}
 										<button
+											data-testid="lib-components-recentnotices-button-110"
 											onclick={() => downloadFile(notice.attachments.pdfFile, `${notice.num}.pdf`)}
 											aria-label="PDF 다운로드"
 											class="lc-result-action-secondary transition-colors"
@@ -117,6 +123,7 @@
 									{/if}
 									{#if isDownloadable(notice.attachments.hwpFile)}
 										<button
+											data-testid="lib-components-recentnotices-button-119"
 											onclick={() => downloadFile(notice.attachments.hwpFile, `${notice.num}.hwp`)}
 											aria-label="HWP 다운로드"
 											class="lc-result-action-secondary transition-colors"
@@ -128,6 +135,7 @@
 							{/if}
 							<!-- View details button -->
 							<button
+								data-testid="lib-components-recentnotices-button-130"
 								onclick={() => openExternalLink(notice.link)}
 								aria-label="국회 원문 보기 (새 탭)"
 								class="lc-result-action-secondary transition-colors"
@@ -166,7 +174,11 @@
 
 		{#if notices.length > 5}
 			<div class="mt-4 text-center">
-				<a href="./notices" class="lc-link inline-flex items-center text-sm">
+				<a
+					data-testid="lib-components-recentnotices-a-169"
+					href="./notices"
+					class="lc-link inline-flex items-center text-sm"
+				>
 					<FontAwesomeIcon icon={faPlus} class="mr-1 h-4 w-4" />
 					더 보기
 				</a>

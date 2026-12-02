@@ -23,7 +23,7 @@
 <div class="lc-page-shell">
 	<Header />
 
-	<main id="main-content" class="lc-main">
+	<main data-testid="routes-announcements-page-main-26" id="main-content" class="lc-main">
 		<header class="lc-page-heading space-y-2">
 			<h1 class="lc-text-primary text-xl font-bold sm:text-2xl">공지사항</h1>
 			<p class="lc-text-secondary text-sm leading-6">

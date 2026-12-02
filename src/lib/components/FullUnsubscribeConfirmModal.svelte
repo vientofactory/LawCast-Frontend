@@ -26,7 +26,7 @@
 	onClose={() => onClose?.()}
 >
 	{#snippet icon()}
-		<FontAwesomeIcon icon={faBellSlash} class="h-4 w-4 text-red-500" />
+		<FontAwesomeIcon icon={faBellSlash} class="lc-text-danger h-4 w-4" />
 	{/snippet}
 	{#snippet title()}
 		<span>모든 웹 푸시 구독을 해지할까요?</span>
@@ -39,6 +39,7 @@
 
 		<div class="flex justify-end gap-2">
 			<button
+				data-testid="lib-components-fullunsubscribeconfirmmodal-button-41"
 				type="button"
 				class="lc-button-neutral cursor-pointer rounded-lg border px-4 py-2 text-xs font-semibold"
 				onclick={() => onClose?.()}
@@ -46,8 +47,9 @@
 				취소
 			</button>
 			<button
+				data-testid="lib-components-fullunsubscribeconfirmmodal-button-48"
 				type="button"
-				class="inline-flex cursor-pointer items-center rounded-lg bg-red-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+				class="lc-button-danger inline-flex cursor-pointer items-center rounded-lg px-4 py-2 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50"
 				disabled={isSubmitting || !isSubscribed}
 				onclick={() => onConfirm?.()}
 			>

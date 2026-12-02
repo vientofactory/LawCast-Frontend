@@ -43,7 +43,7 @@
 	onClose={close}
 >
 	{#snippet icon()}
-		<FontAwesomeIcon icon={faBell} class="h-4 w-4 text-blue-500" />
+		<FontAwesomeIcon icon={faBell} class="lc-text-accent h-4 w-4" />
 	{/snippet}
 	{#snippet title()}
 		<span>인용 알림을 받아보시겠어요?</span>
@@ -66,6 +66,7 @@
 	/>
 
 	<button
+		data-testid="lib-components-discussions-discussionpushconsentmodal-button-68"
 		type="button"
 		class="lc-button-secondary mt-3 w-full cursor-pointer rounded-xl border px-4 py-2 text-sm"
 		onclick={close}

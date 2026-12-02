@@ -39,6 +39,7 @@
 				{/if}
 				{#if onRetry}
 					<button
+						data-testid="lib-components-ratelimitoverlay-button-41"
 						type="button"
 						onclick={onRetry}
 						disabled={retryAfter > 0 || isRetrying}
@@ -72,7 +73,7 @@
 
 	.lc-rate-limit-overlay-backdrop {
 		background: var(--lc-loading-backdrop);
-		backdrop-filter: blur(6px);
+		backdrop-filter: none;
 	}
 
 	.lc-rate-limit-overlay-content {
@@ -92,7 +93,7 @@
 		border-radius: 0.5rem;
 		background: var(--lc-surface-elevated);
 		border: 1px solid var(--lc-border-soft);
-		box-shadow: var(--lc-shadow-card);
+		box-shadow: none;
 		text-align: center;
 		max-width: 20rem;
 		width: 100%;

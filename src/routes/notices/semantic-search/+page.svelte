@@ -306,8 +306,13 @@
 		aria-labelledby="semantic-search-page-title"
 		data-testid="semantic-search-main"
 	>
-		<nav class="mb-4 flex flex-wrap items-center gap-2 text-sm" aria-label="이동 경로">
+		<nav
+			data-testid="routes-notices-semantic-search-page-nav-309"
+			class="mb-4 flex flex-wrap items-center gap-2 text-sm"
+			aria-label="이동 경로"
+		>
 			<a
+				data-testid="routes-notices-semantic-search-page-a-310"
 				href="/notices"
 				class="lc-button-neutral inline-flex items-center rounded-lg border px-3 py-2 transition-all duration-200"
 			>
@@ -358,7 +363,7 @@
 									placeholder="예: 임대차 계약에서 세입자 보호"
 									data-testid="semantic-search-input"
 									disabled={isLoading}
-									class="lc-input lc-input-focus w-full rounded-lg border py-2 pr-3 pl-10 text-sm shadow-sm disabled:cursor-not-allowed disabled:opacity-50"
+									class="lc-input lc-input-focus w-full rounded-lg border py-2 pr-3 pl-10 text-sm disabled:cursor-not-allowed disabled:opacity-50"
 								/>
 							</div>
 							<button

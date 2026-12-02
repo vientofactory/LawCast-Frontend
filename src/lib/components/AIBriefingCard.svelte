@@ -14,9 +14,7 @@
 </script>
 
 {#if isReady}
-	<div
-		class="agent-summary-card lc-ai-panel relative mt-4 overflow-hidden rounded-xl border p-4 shadow-md"
-	>
+	<div class="agent-summary-card lc-ai-panel relative mt-4 overflow-hidden rounded-xl border p-4">
 		<div class="relative z-10 flex items-center justify-between gap-2">
 			<div
 				class="lc-ai-badge inline-flex items-center rounded-full border px-2.5 py-1 text-[11px] font-semibold tracking-wide"

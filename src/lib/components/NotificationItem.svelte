@@ -84,6 +84,7 @@
 		{#if entry.content}{@render entry.content()}{/if}
 		{#if entry.action}
 			<button
+				data-testid="lib-components-notificationitem-button-86"
 				type="button"
 				class="lc-button-neutral mt-2 min-h-11 rounded-lg border px-3 text-sm font-semibold"
 				onclick={() => entry.action?.handler()}>{entry.action.label}</button
@@ -91,6 +92,7 @@
 		{/if}
 	</div>
 	<button
+		data-testid="lib-components-notificationitem-button-93"
 		type="button"
 		class="lc-button-neutral lc-notification-close"
 		aria-label="알림 닫기"
@@ -100,16 +102,16 @@
 
 <style>
 	.lc-notification {
-		--notification-color: var(--lc-text-accent);
+		--lc-notification-color: var(--lc-text-accent);
 	}
 	.lc-notification[data-notification-type='success'] {
-		--notification-color: var(--lc-status-success);
+		--lc-notification-color: var(--lc-status-success);
 	}
 	.lc-notification[data-notification-type='warning'] {
-		--notification-color: var(--lc-status-warning);
+		--lc-notification-color: var(--lc-status-warning);
 	}
 	.lc-notification[data-notification-type='error'] {
-		--notification-color: var(--lc-status-error);
+		--lc-notification-color: var(--lc-status-error);
 	}
 	.lc-notification {
 		pointer-events: auto;
@@ -118,17 +120,17 @@
 		gap: 0.625rem;
 		padding: 0.75rem;
 		border: 1px solid var(--lc-border-soft);
-		border-inline-start: 4px solid var(--notification-color);
+		border-inline-start: 4px solid var(--lc-notification-color);
 		border-radius: 0.5rem;
 		background: var(--lc-surface-elevated);
-		box-shadow: var(--lc-shadow-soft);
+		box-shadow: none;
 	}
 	:global(.lc-notification-icon) {
 		flex-shrink: 0;
 		width: 1.25rem;
 		height: 1.25rem;
 		margin-top: 0.25rem;
-		color: var(--notification-color);
+		color: var(--lc-notification-color);
 	}
 	.lc-notification-content {
 		flex: 1;

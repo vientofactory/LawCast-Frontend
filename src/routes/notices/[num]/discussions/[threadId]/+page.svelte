@@ -468,10 +468,20 @@
 <div class="lc-page-shell">
 	<Header />
 
-	<main id="main-content" class="lc-main" aria-labelledby="discussion-thread-title">
+	<main
+		data-testid="routes-notices-num-discussions-threadid-page-main-471"
+		id="main-content"
+		class="lc-main"
+		aria-labelledby="discussion-thread-title"
+	>
 		<!-- Breadcrumbs Navigation -->
-		<nav class="mb-6 flex flex-wrap items-center gap-2 text-sm" aria-label="이동 경로">
+		<nav
+			data-testid="routes-notices-num-discussions-threadid-page-nav-473"
+			class="mb-6 flex flex-wrap items-center gap-2 text-sm"
+			aria-label="이동 경로"
+		>
 			<a
+				data-testid="routes-notices-num-discussions-threadid-page-a-474"
 				href={`/notices/${data.noticeNum}#notice-discussions`}
 				class="lc-button-neutral inline-flex items-center rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors"
 			>
@@ -480,6 +490,7 @@
 			</a>
 			<span class="lc-text-dim" aria-hidden="true">/</span>
 			<a
+				data-testid="routes-notices-num-discussions-threadid-page-a-482"
 				href={`/notices/${data.noticeNum}`}
 				class="lc-text-secondary hover:lc-text-primary max-w-xs truncate text-xs font-medium sm:max-w-md"
 			>
@@ -522,12 +533,14 @@
 
 				<div class="flex items-center gap-2">
 					<a
+						data-testid="routes-notices-num-discussions-threadid-page-a-524"
 						href={`/notices/${data.noticeNum}`}
 						class="lc-button-neutral inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold"
 					>
 						법률안 원문 보기
 					</a>
 					<button
+						data-testid="routes-notices-num-discussions-threadid-page-button-530"
 						type="button"
 						onclick={reloadThread}
 						disabled={isLoading || rateLimitRemaining > 0}

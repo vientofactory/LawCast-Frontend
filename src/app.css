@@ -68,6 +68,12 @@
 }
 
 :root {
+	--lc-consent-banner-height: 0px;
+	--lc-install-prompt-space: 0px;
+	--lc-search-timing-width: 432px;
+	--lc-modal-backdrop: rgb(0 0 0 / 60%);
+	--lc-brand-color: #1d4ed8;
+	--lc-text-on-danger: #fff;
 	--lc-body-bg: #ffffff;
 	--lc-content-card-bg: var(--lc-surface-muted);
 	--lc-content-card-chip-bg: var(--lc-surface-primary);
@@ -113,6 +119,8 @@
 }
 
 html[data-theme='dark'] {
+	--lc-brand-color: #60a5fa;
+	--lc-text-on-danger: #242624;
 	--lc-content-card-bg: var(--lc-surface-primary);
 	--lc-content-card-chip-bg: var(--lc-surface-muted);
 	--lc-semantic-result-bg: var(--lc-surface-primary);
@@ -801,6 +809,12 @@ html[data-theme='dark'] .lc-diff-added {
 	background: var(--lc-surface-hover);
 	border-color: color-mix(in srgb, var(--lc-border-soft) 72%, var(--lc-text-accent) 28%);
 	color: var(--lc-text-primary);
+}
+
+.lc-button-danger {
+	background: var(--lc-status-error);
+	color: var(--lc-text-on-danger);
+	border-radius: 0.5rem;
 }
 
 .lc-button-primary {

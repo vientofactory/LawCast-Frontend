@@ -164,7 +164,7 @@
 		width: calc(2.5rem * 259 / 64);
 		height: 2.5rem;
 		vertical-align: middle;
-		color: #1d4ed8;
+		color: var(--lc-brand-color);
 	}
 
 	.compact {
@@ -198,7 +198,7 @@
 	}
 
 	:global(html[data-theme='dark']) .lc-brand-logo {
-		color: #60a5fa;
+		color: var(--lc-brand-color);
 	}
 
 	:global(html[data-theme='dark']) .lc-brand-light {

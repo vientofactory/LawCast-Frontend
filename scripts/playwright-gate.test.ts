@@ -329,3 +329,37 @@ test('CI uses the local backend contract while the commit gate retains live inte
 	assert.match(config, /API_SERVICE_TOKEN: ''/);
 	assert.match(config, /reuseExistingServer: false/);
 });
+
+test('isolates the default mock backend and preserves the explicit live opt-out', () => {
+	for (const mode of ['1', '0']) {
+		const result = spawnSync(
+			process.execPath,
+			[
+				'--input-type=module',
+				'-e',
+				"import config from './playwright-configs/playwright.config.ts'; process.stdout.write(JSON.stringify(config.webServer));"
+			],
+			{
+				encoding: 'utf8',
+				env: { ...fixtureEnv, DIFFCHAIN_UI_MOCK: mode, API_BASE_URL: 'http://127.0.0.1:1/api' }
+			}
+		);
+		assert.equal(result.status, 0, result.stderr);
+		const servers = JSON.parse(result.stdout) as {
+			command: string;
+			env?: Record<string, string>;
+		}[];
+		const frontend = servers.at(-1)!;
+		assert.equal(servers.length, mode === '1' ? 2 : 1);
+		if (mode === '1') {
+			assert.match(servers[0].command, /consumer-backend\.ts/);
+			assert.equal(frontend.env?.API_BASE_URL, 'http://127.0.0.1:4327/api');
+			assert.equal(frontend.env?.API_SERVICE_URL, '');
+			assert.equal(frontend.env?.API_SERVICE_TOKEN, '');
+			assert.equal(frontend.env?.PUBLIC_SEMANTIC_SEARCH_ENABLED, '0');
+		} else {
+			assert.equal(frontend.env?.API_BASE_URL, undefined);
+			assert.equal(frontend.env?.PUBLIC_SEMANTIC_SEARCH_ENABLED, undefined);
+		}
+	}
+});

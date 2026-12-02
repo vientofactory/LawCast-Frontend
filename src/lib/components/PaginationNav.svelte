@@ -80,6 +80,7 @@
 
 {#snippet pageNumber(item: number)}
 	<a
+		data-testid="lib-components-paginationnav-a-82"
 		href={buildHref(item)}
 		onclick={(event) => onPageClick(event, item)}
 		aria-label={`${item}페이지로 이동`}
@@ -102,6 +103,7 @@
 	>
 		{#if currentPage > 1}
 			<a
+				data-testid="lib-components-paginationnav-a-104"
 				href={buildHref(1)}
 				onclick={(event) => onPageClick(event, 1)}
 				aria-label="첫 페이지로 이동"
@@ -122,6 +124,7 @@
 
 		{#if currentPage > 1}
 			<a
+				data-testid="lib-components-paginationnav-a-124"
 				href={buildHref(currentPage - 1)}
 				onclick={(event) => onPageClick(event, currentPage - 1)}
 				aria-label="이전 페이지로 이동"
@@ -155,6 +158,7 @@
 
 		{#if currentPage < totalPages}
 			<a
+				data-testid="lib-components-paginationnav-a-157"
 				href={buildHref(currentPage + 1)}
 				onclick={(event) => onPageClick(event, currentPage + 1)}
 				aria-label="다음 페이지로 이동"
@@ -175,6 +179,7 @@
 
 		{#if currentPage < totalPages}
 			<a
+				data-testid="lib-components-paginationnav-a-177"
 				href={buildHref(totalPages)}
 				onclick={(event) => onPageClick(event, totalPages)}
 				aria-label="마지막 페이지로 이동"

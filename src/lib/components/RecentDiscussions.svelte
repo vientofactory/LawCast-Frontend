@@ -33,7 +33,12 @@
 	let threads: DiscussionThreadCard[] = $derived(read.data?.items ?? []);
 </script>
 
-<div class="lc-section" data-testid="home-recent-discussions">
+<div
+	class="lc-section"
+	data-testid="home-recent-discussions"
+	data-loading-region
+	aria-busy={read.loading}
+>
 	<div class="mb-6 flex items-center justify-between">
 		<h2 class="lc-text-primary flex items-center text-xl font-bold tracking-tight">
 			<div class="lc-text-secondary mr-3 inline-flex shrink-0">
@@ -41,7 +46,11 @@
 			</div>
 			최근 토론
 		</h2>
-		<a href="/discussions?status=all" class="lc-link flex items-center text-sm font-medium">
+		<a
+			data-testid="lib-components-recentdiscussions-a-44"
+			href="/discussions?status=all"
+			class="lc-link flex items-center text-sm font-medium"
+		>
 			전체 토론 보기
 			<FontAwesomeIcon icon={faExternalLink} class="ml-1 h-4 w-4" />
 		</a>
@@ -54,7 +63,7 @@
 		isRetrying={read.loading}
 	/>
 	{#if read.loading && !read.data}
-		<p class="lc-text-muted py-8 text-center" role="status" data-testid="home-discussions-loading">
+		<p class="lc-text-muted py-8 text-center" data-testid="home-discussions-loading">
 			최근 토론을 불러오는 중...
 		</p>
 	{:else if read.error && !read.data}
@@ -121,7 +130,11 @@
 
 		{#if threads.length > 5}
 			<div class="mt-4 text-center">
-				<a href="/discussions" class="lc-link inline-flex items-center text-sm">
+				<a
+					data-testid="lib-components-recentdiscussions-a-124"
+					href="/discussions"
+					class="lc-link inline-flex items-center text-sm"
+				>
 					<FontAwesomeIcon icon={faPlus} class="mr-1 h-4 w-4" />
 					더 보기
 				</a>
@@ -129,3 +142,7 @@
 		{/if}
 	{/if}
 </div>
+
+<p class="sr-only" role="status" aria-live="polite">
+	{read.loading ? '최근 토론을 불러오는 중...' : ''}
+</p>

@@ -45,6 +45,7 @@
 			data-testid="diff-navigation"
 		>
 			<button
+				data-testid="lib-components-revisiontextdiff-button-47"
 				type="button"
 				class="lc-button-neutral min-h-11 rounded-lg border px-3 py-2 text-sm"
 				disabled={selectedChange === 0}
@@ -55,6 +56,7 @@
 				>변경 {selectedChange + 1} / {diff.changeCount}</span
 			>
 			<button
+				data-testid="lib-components-revisiontextdiff-button-57"
 				type="button"
 				class="lc-button-neutral min-h-11 rounded-lg border px-3 py-2 text-sm"
 				disabled={selectedChange === diff.changeCount - 1}
@@ -84,7 +86,9 @@
 						class="my-2 rounded-lg border border-(--lc-border-soft) p-2"
 						data-testid="diff-fold"
 					>
-						<summary class="lc-disclosure-trigger lc-disclosure-trigger--compact text-sm"
+						<summary
+							data-testid="lib-components-revisiontextdiff-summary-87"
+							class="lc-disclosure-trigger lc-disclosure-trigger--compact text-sm"
 							><span class="lc-disclosure-label"
 								>변경 없는 구간 펼치기 · {Array.from(context.hidden).length.toLocaleString(
 									'ko-KR'

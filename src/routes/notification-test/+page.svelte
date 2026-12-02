@@ -25,18 +25,33 @@
 	><meta name="robots" content="noindex, nofollow" /><title>Notification test fixture</title
 	></svelte:head
 >
-<main id="main-content" class="p-8">
+<main data-testid="routes-notification-test-page-main-28" id="main-content" class="p-8">
 	<h1>Notification fixture</h1>
-	<button disabled={!ready} onclick={() => add('success', '완료 알림')}>성공 알림</button>
-	<button onclick={() => add('warning', '주의 알림')}>경고 알림</button>
-	<button onclick={() => add('error', '오류 알림')}>오류 알림</button>
 	<button
+		data-testid="routes-notification-test-page-button-30"
+		disabled={!ready}
+		onclick={() => add('success', '완료 알림')}>성공 알림</button
+	>
+	<button
+		data-testid="routes-notification-test-page-button-31"
+		onclick={() => add('warning', '주의 알림')}>경고 알림</button
+	>
+	<button
+		data-testid="routes-notification-test-page-button-32"
+		onclick={() => add('error', '오류 알림')}>오류 알림</button
+	>
+	<button
+		data-testid="routes-notification-test-page-button-33"
 		onclick={() => {
 			for (let i = 1; i <= 5; i++) add('info', `동시 알림 ${i}`);
 		}}>동시 알림</button
 	>
-	<button onclick={() => (modal = true)}>모달 열기</button>
-	<button onclick={() => (form = true)}>토론 폼 열기</button>
+	<button data-testid="routes-notification-test-page-button-38" onclick={() => (modal = true)}
+		>모달 열기</button
+	>
+	<button data-testid="routes-notification-test-page-button-39" onclick={() => (form = true)}
+		>토론 폼 열기</button
+	>
 	<output data-testid="action-count">{actions}</output>
 </main>
 <ModalShell
@@ -48,7 +63,10 @@
 	testId="notification-test-modal"
 >
 	{#snippet title()}알림 모달{/snippet}
-	<button onclick={() => (feedback = '모달 오류 알림')}>모달 오류</button>
+	<button
+		data-testid="routes-notification-test-page-button-51"
+		onclick={() => (feedback = '모달 오류 알림')}>모달 오류</button
+	>
 	{#if feedback}<Alert type="error" message={feedback} onDismiss={() => (feedback = '')} />{/if}
 </ModalShell>
 <NewThreadModal isOpen={form} onClose={() => (form = false)} />

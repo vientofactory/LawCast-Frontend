@@ -193,16 +193,15 @@
 	display: flex;
 	flex-direction: column;
 	gap: 1.75rem;
-	/* Keep the next section below the fold, but let short viewports grow with content. */
-	min-block-size: calc(100dvh - var(--lc-home-overview-offset, 8.5rem));
+	min-block-size: 0;
 	max-width: none;
 }
 .lc-home-hero-body {
 	display: flex;
 	flex-direction: column;
-	gap: inherit;
+	gap: 2.5rem;
 	min-width: 0;
-	margin-block: auto;
+	margin-block: 1rem 0;
 }
 .lc-home-introduction {
 	min-width: 0;
@@ -228,15 +227,16 @@
 }
 .lc-main .lc-home-description {
 	max-width: 52rem;
-	margin-top: 1rem;
+	margin-top: 1.5rem;
 	font-size: 1rem;
 	line-height: 1.8;
 }
 .lc-main .lc-home-search-shell {
 	min-block-size: 0;
 	border: 0;
-	padding: 0;
-	background: transparent;
+	padding: 1.5rem;
+	background: var(--lc-surface-muted);
+	contain: none;
 }
 .lc-main .lc-home-search-form {
 	min-block-size: 0;
@@ -273,11 +273,11 @@
 }
 .lc-main .lc-home-signal-grid {
 	grid-template-columns: minmax(0, 1fr);
-	gap: 1rem;
+	gap: 1.5rem;
 	border-block: 1px solid var(--lc-border-strong);
 	background: var(--lc-surface-muted);
-	padding: 1.5rem 1rem;
-	row-gap: 2rem;
+	padding: 2rem 1rem;
+	row-gap: 2.5rem;
 }
 .lc-main .lc-home-signal-card {
 	padding: 0;
@@ -351,7 +351,7 @@
 	padding: 0.375rem 0.75rem;
 }
 .lc-home-search-shell > div {
-	gap: 1rem;
+	gap: 1.5rem;
 }
 .lc-home-keywords {
 	display: grid;
@@ -378,6 +378,29 @@
 	}
 }
 @media (min-width: 1024px) {
+	.lc-main .lc-home-search-shell {
+		padding: 2rem;
+	}
+	.lc-main .lc-home-signal-grid {
+		column-gap: 2rem;
+		padding: 1.5rem;
+	}
+	.lc-home-hero-body {
+		display: grid;
+		grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+		align-items: center;
+		column-gap: 4rem;
+		row-gap: 3rem;
+	}
+	.lc-home-hero-body > [data-testid='home-status-region'] {
+		grid-column: 1 / -1;
+	}
+	.lc-main #home-page-title {
+		font-size: clamp(2rem, 3vw, 2.75rem);
+	}
+	.lc-home-heading-accent {
+		display: block;
+	}
 	.lc-main .lc-home-hero-content {
 		gap: 2.25rem;
 	}
@@ -842,14 +865,14 @@ summary:focus-visible {
 }
 @container lc-status (min-width: 60rem) {
 	.lc-main .lc-home-signal-grid {
-		grid-template-columns: repeat(4, minmax(0, 1fr));
+		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
 	/* A standalone gap rule does not inherit the legacy card's rounded corners. */
 	.lc-main .lc-home-signal-card + .lc-home-signal-card::before {
 		content: '';
 		position: absolute;
 		inset-block: 0.25rem;
-		inset-inline-start: -0.5rem;
+		inset-inline-start: -1rem;
 		width: 1px;
 		background: var(--lc-border-soft);
 		pointer-events: none;

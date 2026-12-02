@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 /**
  * Contract:
- * - Hero: exactly one notice-title chip (the top-pinned notice) -> click opens the body page
+ * - Hero: at most one top-pinned chip; the matching visible urgent banner owns duplicate notices
  * - Board list (/announcements): all published notices in display order, each row a detail link
  * - Notice date: row creation time (Notion created_time) rendered as KST YYYY-MM-DD on list + detail
  * - Detail: same design language as the rest of the site (breadcrumb nav + lc-panel card)
@@ -19,22 +19,30 @@ const ORDER_ONE_TITLE = 'LawCast 베타 서비스 이용 안내';
 const ORDER_TWO_TITLE = '개인정보 처리 방침 안내';
 
 test.describe('Admin notices: hero chip, board list, detail', () => {
-	test('renders exactly one notice-title chip inside the hero', async ({ page }) => {
+	test('shows a shared urgent notice once instead of duplicating the hero chip', async ({
+		page
+	}) => {
 		await page.goto('/');
 		const chips = page.getByTestId('home-hero').getByTestId('pinned-notice-chip');
 
 		if (MOCK_ENABLED) {
-			await expect(chips).toHaveCount(1);
-			// Title text only (no status/body), and the bullhorn icon adds no text.
-			await expect(chips).toHaveText(ORDER_ONE_TITLE);
+			await expect(page.getByTestId('urgent-notice-banner')).toBeVisible();
+			await expect(chips).toHaveCount(0);
+			await expect(page.getByTestId('urgent-notice-link')).toHaveText(
+				/LawCast 베타 서비스 이용 안내/
+			);
+			await expect(page.getByTestId('home-hero')).not.toContainText(ORDER_ONE_TITLE);
 		} else {
 			// With or without a live notice the chip cap is 0..1 — 2+ violates the cap.
 			expect(await chips.count()).toBeLessThanOrEqual(1);
 		}
 	});
 
-	test('navigates from the chip to the notice body page', async ({ page }) => {
+	test('navigates from the pinned chip when no urgent notice is displayed', async ({ page }) => {
 		test.skip(!MOCK_ENABLED, 'requires the mock fixture');
+		await page.route('**/api/announcements/top?urgent=true', (route) =>
+			route.fulfill({ json: { success: true, data: { item: null } } })
+		);
 		await page.goto('/');
 
 		await page.getByTestId('pinned-notice-chip').click();
@@ -52,6 +60,49 @@ test.describe('Admin notices: hero chip, board list, detail', () => {
 
 		// Body newlines are preserved.
 		expect(await body.textContent()).toContain('\n');
+	});
+
+	test('keeps distinct notices visible even when their titles match', async ({ page }) => {
+		test.skip(!MOCK_ENABLED, 'requires the mock fixture');
+		await page.route('**/api/announcements/top?urgent=true', (route) =>
+			route.fulfill({
+				json: { success: true, data: { item: { id: 'different-notice', title: ORDER_ONE_TITLE } } }
+			})
+		);
+		await page.goto('/');
+		await expect(page.getByTestId('urgent-notice-link')).toHaveAttribute(
+			'href',
+			'/announcements/different-notice'
+		);
+		await expect(page.getByTestId('pinned-notice-chip')).toHaveAttribute(
+			'href',
+			'/announcements/mock-announcement-1'
+		);
+		await expect(page.getByTestId('pinned-notice-chip')).toHaveText(ORDER_ONE_TITLE);
+	});
+
+	test('retains the pinned notice when the urgent read fails', async ({ page }) => {
+		test.skip(!MOCK_ENABLED, 'requires the mock fixture');
+		await page.route('**/api/announcements/top?urgent=true', (route) =>
+			route.fulfill({ status: 503, json: { success: false, message: 'Unavailable' } })
+		);
+		const response = page.waitForResponse((response) =>
+			response.url().includes('/api/announcements/top?urgent=true')
+		);
+		await page.goto('/');
+		await (await response).finished();
+		await expect(page.getByTestId('urgent-notice-banner')).toHaveCount(0);
+		await expect(page.getByTestId('pinned-notice-chip')).toHaveText(ORDER_ONE_TITLE);
+	});
+
+	test('keeps the pinned notice available without JavaScript', async ({ browser }) => {
+		test.skip(!MOCK_ENABLED, 'requires the mock fixture');
+		const context = await browser.newContext({ javaScriptEnabled: false });
+		const page = await context.newPage();
+		await page.goto('/');
+		await expect(page.getByTestId('pinned-notice-chip')).toHaveText(ORDER_ONE_TITLE);
+		await expect(page.getByTestId('urgent-notice-banner')).toHaveCount(0);
+		await context.close();
 	});
 
 	test('renders the markdown body with its formatting preserved', async ({ page }) => {

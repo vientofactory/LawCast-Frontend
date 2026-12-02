@@ -1,3 +1,4 @@
+import { auditRenderedLayout } from 'lawcast-frontend-mcp/layout-audit';
 import { expect, test, type APIRequestContext } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { mkdir } from 'node:fs/promises';
@@ -300,3 +301,31 @@ for (const path of ['/notices/2210001', '/notices/2210001/discussions/221000101'
 		await expect(failure).toHaveAttribute('aria-busy', 'false');
 		await expect(page.locator('.lc-rate-limit-overlay')).toHaveCount(0);
 	});
+
+for (const theme of ['light', 'dark'] as const) {
+	for (const width of [390, 768, 1440]) {
+		test(`keeps proposal cooldown boundaries single-owned in ${theme} at ${width}px`, async ({
+			page,
+			request
+		}, info) => {
+			await setMode(request, 'rate');
+			await page.setViewportSize({ width, height: 900 });
+			await page.addInitScript((value) => localStorage.setItem('lawcast-theme', value), theme);
+			const response = await page.goto('/proposals');
+			expect(response?.status()).toBe(429);
+			const feedback = page.getByTestId('rate-limit-failure');
+			await expect(feedback).toBeVisible();
+			await expect(feedback).toHaveAttribute('data-failure-kind', 'rate-limit');
+			await expect(feedback).toContainText('요청이 너무 많습니다');
+			await expect(feedback.getByRole('button', { name: '다시 시도', exact: true })).toBeEnabled({
+				timeout: 6000
+			});
+			await expect(page.getByTestId('statistics-settings')).toBeVisible();
+			await page.evaluate(() => document.fonts.ready);
+			const result = await page.evaluate(auditRenderedLayout);
+			expect(result.pairs).toEqual([]);
+			expect(result.passed, JSON.stringify(result)).toBe(true);
+			await page.screenshot({ path: info.outputPath('proposal-cooldown.png'), fullPage: true });
+		});
+	}
+}

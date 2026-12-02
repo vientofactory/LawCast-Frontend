@@ -120,7 +120,9 @@
 					class="lc-comparison-field"
 					data-testid={`revision-diff-${item.fieldPath}`}
 				>
-					<summary class="lc-disclosure-trigger lc-disclosure-trigger--compact"
+					<summary
+						data-testid="lib-components-noticerevisioncompare-summary-123"
+						class="lc-disclosure-trigger lc-disclosure-trigger--compact"
 						><span class="lc-disclosure-label">
 							{item.fieldLabel}
 							<span class="lc-chip-muted ml-2 rounded-full px-2 py-1 text-xs font-normal"

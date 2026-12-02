@@ -316,7 +316,7 @@
 	}
 
 	.lc-timing-dock-content {
-		box-shadow: 0 3px 16px color-mix(in srgb, var(--lc-text-primary) 8%, transparent);
+		box-shadow: none;
 	}
 
 	@media (min-width: 80rem) {

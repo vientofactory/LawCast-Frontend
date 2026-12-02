@@ -94,6 +94,7 @@ for (const width of [320, 390, 820, 1440]) {
 				});
 				const dividers = await page.evaluate(findSectionDividers);
 				expect.soft(dividers.pairs, `${path}: empty duplicate section boundaries`).toEqual([]);
+				expect.soft(dividers.passed, `${path}: rendered divider/overflow audit`).toBe(true);
 
 				const bounds = await page.evaluate(() => ({
 					width: innerWidth,
@@ -172,9 +173,16 @@ for (const width of [320, 390, 820, 1440]) {
 test('mobile content priority and comparison reading width', async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.goto('/');
-	const search = await page.getByTestId('home-search-input').boundingBox();
-	// Readable landing copy keeps search in the first mobile viewport, not a fixed 450px slot.
-	expect(search!.y + search!.height).toBeLessThanOrEqual(675);
+	const search = page.getByTestId('home-search-input');
+	const submit = page.getByTestId('home-search-submit');
+	// The search-first landing contract covers both complete actions in the initial viewport.
+	await expect(search).toBeInViewport({ ratio: 1 });
+	await expect(submit).toBeInViewport({ ratio: 1 });
+	for (const control of [search, submit]) {
+		const bounds = await control.boundingBox();
+		expect(bounds!.height).toBeGreaterThanOrEqual(44);
+		expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
+	}
 	await page.goto('/notices');
 	const firstTitle = await page
 		.locator('[data-testid^="notice-detail-link-"]')
@@ -705,7 +713,7 @@ for (const width of [320, 390, 640, 820, 1024, 1440]) {
 					};
 				})
 			);
-			expect(measurements).toHaveLength(4);
+			expect(measurements).toHaveLength(2);
 			for (const item of measurements) {
 				expect(item.border).toBe('0px');
 				expect(item.padding).toBe('0px');
@@ -721,7 +729,7 @@ for (const width of [320, 390, 640, 820, 1024, 1440]) {
 					expect(item.content).toBe('""');
 					expect(item.ruleWidth).toBe('1px');
 					expect(item.radius).toBe('0px');
-					expect(item.left).toBe('-8px');
+					expect(item.left).toBe('-16px');
 					expect(item.top).toBe('4px');
 					expect(item.bottom).toBe('4px');
 					expect(item.pointerEvents).toBe('none');
@@ -879,7 +887,7 @@ for (const width of [320, 390, 640, 820, 1024, 1440]) {
 			expect(metrics.status).toBeGreaterThanOrEqual(14);
 			// Browser engines round fractional layout pixels differently.
 			expect(metrics.keywordGap).toBeGreaterThanOrEqual(11.5);
-			expect(metrics.columns).toBe(width < 1024 ? 2 : 4);
+			expect(metrics.columns).toBe(2);
 			expect(metrics.inputBox.height).toBeGreaterThanOrEqual(56);
 			expect(metrics.submitBox.height).toBeGreaterThanOrEqual(56);
 			if (width < 480) {
@@ -1679,7 +1687,9 @@ for (const width of [390, 1440]) {
 				await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
 				await expect(page.locator('main')).toBeVisible();
 				if (path === '/') {
-					await expect(page.locator('.lc-home-signal-icon')).toHaveCount(4);
+					await expect(page.locator('.lc-home-signal-icon')).toHaveCount(2);
+					await expect(page.getByTestId('home-status-card-archive')).toBeVisible();
+					await expect(page.getByTestId('home-status-card-changes')).toBeVisible();
 					await expect(
 						page.getByRole('heading', { name: '최근 입법예고', exact: true }).last()
 					).toBeVisible();

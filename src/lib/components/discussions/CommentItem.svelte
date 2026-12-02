@@ -215,6 +215,7 @@
 				{#if block.type === 'quote-ref'}
 					{@const quoted = getQuotedComment(block.sequence)}
 					<button
+						data-testid="lib-components-discussions-commentitem-button-217"
 						type="button"
 						onclick={(e) => scrollToComment(block.sequence, e)}
 						class="lc-comment-reference lc-text-secondary my-2 flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 border-l-2 border-[var(--lc-border-strong)] bg-[var(--lc-surface-muted)] px-3 py-2 text-left text-sm hover:text-[var(--lc-text-accent)]"
@@ -244,6 +245,7 @@
 								{token.text}
 							{:else if token.type === 'mention'}
 								<button
+									data-testid="lib-components-discussions-commentitem-button-246"
 									type="button"
 									onclick={(e) => scrollToComment(token.sequence, e)}
 									class="lc-text-accent mx-0.5 inline-flex min-h-6 cursor-pointer items-center gap-1 align-baseline font-mono text-sm font-semibold underline underline-offset-4"

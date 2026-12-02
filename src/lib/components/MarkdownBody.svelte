@@ -109,7 +109,7 @@
 			></pre>
 	{:else if token.type === 'link'}
 		{#if safeHref(token.href)}
-			<a href={safeHref(token.href)}>
+			<a data-testid="lib-components-markdownbody-a-112" href={safeHref(token.href)}>
 				{#if token.tokens?.length}
 					<MarkdownBody headingLevels={resolvedHeadingLevels} tokens={token.tokens} />
 				{:else}
@@ -135,7 +135,13 @@
 			{#each token.items ?? [] as item, itemIndex (itemIndex)}
 				<li>
 					{#if item.task}
-						<input type="checkbox" checked={item.checked} disabled aria-label="할 일" />
+						<input
+							data-testid="lib-components-markdownbody-input-138"
+							type="checkbox"
+							checked={item.checked}
+							disabled
+							aria-label="할 일"
+						/>
 					{/if}
 					{#if item.tokens?.length}
 						<MarkdownBody headingLevels={resolvedHeadingLevels} tokens={item.tokens} />
@@ -193,7 +199,9 @@
 	{:else if token.type === 'notion-toggle'}
 		<!-- Notion toggle block (lexed server-side) — a native, clickable disclosure. -->
 		<details use:disclosureMotion class="lc-md-toggle" data-testid="notice-toggle">
-			<summary class="lc-md-toggle-summary lc-disclosure-trigger lc-disclosure-trigger--compact"
+			<summary
+				data-testid="lib-components-markdownbody-summary-196"
+				class="lc-md-toggle-summary lc-disclosure-trigger lc-disclosure-trigger--compact"
 				><span class="lc-disclosure-label">
 					{#if token.summaryTokens?.length}
 						<MarkdownBody headingLevels={resolvedHeadingLevels} tokens={token.summaryTokens} />

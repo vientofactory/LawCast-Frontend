@@ -3,6 +3,7 @@ import type { RequestHandler } from './$types';
 import { getFailureKind, PROXY_CONNECTION_FAILURE_HEADER } from '#lib/utils/request-failure.ts';
 import {
 	getMockArchiveNoticesResponse,
+	getMockRecentNoticeChangesResponse,
 	getMockDiscussionThread,
 	getMockNoticeChanges,
 	getMockNoticeDiscussions,
@@ -49,6 +50,18 @@ async function getMockResponse(path: string, url: URL): Promise<Response | null>
 			success: true,
 			data: getMockNoticeDiscussions(Number(noticeDiscussions[1]))
 		});
+
+	if (path === 'notices/changes') {
+		return Response.json({
+			success: true,
+			data: getMockRecentNoticeChangesResponse({
+				page: parseNonNegativeInteger(url.searchParams.get('page'), 1),
+				limit: parseNonNegativeInteger(url.searchParams.get('limit'), 20),
+				eventType: url.searchParams.get('eventType') === 'updated' ? 'updated' : undefined,
+				sortOrder: 'desc'
+			})
+		});
+	}
 
 	const historyMatch = path.match(/^notices\/(\d+)\/changes$/);
 	if (historyMatch) {
