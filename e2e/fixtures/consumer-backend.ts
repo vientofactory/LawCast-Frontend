@@ -243,6 +243,13 @@ createServer((request, response) => {
 	else if (url.pathname === '/api/notices/keywords')
 		data = { items: [], updatedAt: null, sourceNoticeCount: 0 };
 	else if (url.pathname === '/api/discussions/threads') data = threadData;
+	else if (url.pathname === '/api/push/public-key')
+		data = { enabled: true, publicKey: 'BFakeE2EVapidPublicKey' };
+	else if (url.pathname === '/api/packages')
+		data = [
+			{ name: '@nestjs/core', version: '12.4.0', license: 'MIT' },
+			{ name: 'rxjs', version: '7.8.2', license: 'Apache-2.0' }
+		];
 	else if (url.pathname === '/api/version')
 		data = { version: backendContract ? '0.0.0-fixture' : 'fixture' };
 	else if (url.pathname === '/api/health' && backendContract)

@@ -20,22 +20,21 @@ for (const route of [
 ]) {
 	test(`validates the complete MCP responsive matrix for ${route}`, async ({ page }, testInfo) => {
 		test.setTimeout(360_000);
-		await page.goto(route);
+		const response = await page.goto(route);
+		expect(response?.status()).toBe(route === '/mcp-cleanup-not-found' ? 404 : 200);
+		if (route === '/webhook') {
+			await expect(page.getByTestId('web-push-consent').getByRole('status')).toBeHidden();
+			await expect(page.getByTestId('web-push-consent')).toBeVisible();
+			await expect(page.getByTestId('notice-push-toggle')).toBeVisible();
+		}
+		if (route === '/license') {
+			await expect(page.getByRole('heading', { name: '라이선스 고지', exact: true })).toBeVisible();
+		}
 		const result = await auditResponsiveLayout(page, testInfo.outputPath('responsive'));
+		if (route === '/webhook') {
+			await expect(page.getByTestId('notice-push-toggle')).toBeVisible();
+		}
 		expect(result.runs).toHaveLength(40);
 		expect(result.passed, JSON.stringify(result.runs.filter((run) => !run.passed))).toBe(true);
 	});
 }
-
-test('exposes nonmodal consent and engine panels as named regions', async ({ page }) => {
-	await page.goto('/');
-	// Consent is only rendered in its analytics-enabled fixture; its owning suite checks it.
-	await page.goto('/notices/semantic-search');
-	const trigger = page.getByTestId('semantic-search-engine-status-trigger');
-	await expect(async () => {
-		await trigger.click();
-		await expect(page.getByRole('region', { name: '엔진 상태', exact: true })).toBeVisible({
-			timeout: 1000
-		});
-	}).toPass();
-});

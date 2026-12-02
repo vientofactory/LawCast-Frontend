@@ -19,6 +19,8 @@
 		"e2e/api-consumers.spec.ts",
 		"e2e/webhook.spec.ts",
 		"playwright-configs/playwright.backend-contract.config.ts",
+		"playwright-configs/playwright.config.ts",
+		"e2e/semantic-search-layout.spec.ts",
 		"e2e/proxy-encoding.spec.ts",
 		"e2e/open-layout.spec.ts",
 		"e2e/divider-audit.spec.ts",

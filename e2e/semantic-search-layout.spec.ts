@@ -111,3 +111,14 @@ for (const width of [320, 390, 768, 1440]) {
 		});
 	}
 }
+
+test('exposes the nonmodal engine panel as a named region', async ({ page }) => {
+	await page.goto('/notices/semantic-search');
+	const trigger = page.getByTestId('semantic-search-engine-status-trigger');
+	await expect(async () => {
+		await trigger.click();
+		await expect(page.getByRole('region', { name: '엔진 상태', exact: true })).toBeVisible({
+			timeout: 1000
+		});
+	}).toPass();
+});
