@@ -25,7 +25,19 @@ for (const width of [320, 390, 768, 1440]) {
 				await page.getByTestId('discussion-reply-form').scrollIntoViewIfNeeded();
 				const loading = page.getByTestId('discussion-comment-skeletons');
 				await expect(loading).toBeVisible();
-				await expect(loading).toHaveAttribute('role', 'status');
+				await expect(loading).toHaveAttribute('aria-hidden', 'true');
+				await expect(page.getByTestId('discussion-comment-loading-region')).toHaveAttribute(
+					'aria-busy',
+					'true'
+				);
+				const status = page.getByTestId('discussion-comment-loading-status');
+				await expect(status).toHaveAttribute('role', 'status');
+				await expect(status).toHaveText('의견을 불러오는 중');
+				await page.emulateMedia({ reducedMotion: 'reduce' });
+				await expect(loading.locator('[class*="animate-pulse"]').first()).toHaveCSS(
+					'animation-name',
+					'none'
+				);
 				const skeleton = page.getByTestId('discussion-comment-skeleton').first();
 				await expect(page.getByTestId('discussion-comment-skeleton')).toHaveCount(3);
 				await expect(skeleton).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');

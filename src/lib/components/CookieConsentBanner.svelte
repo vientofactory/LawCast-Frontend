@@ -135,13 +135,13 @@
 		transition:floatingPrompt
 		inert={!bannerVisible}
 		data-testid="cookie-consent-banner"
-		role="dialog"
+		role="region"
 		aria-live="polite"
 		aria-label="쿠키 사용 동의"
 		class="lc-cookie-consent pointer-events-none fixed inset-x-0 bottom-0 z-[9990] flex justify-center px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:justify-end sm:px-6 sm:pb-6"
 	>
 		<div
-			class="lc-cookie-consent-card pointer-events-auto max-h-[calc(100dvh-4rem)] w-full max-w-lg overflow-y-auto rounded-2xl border border-[var(--lc-border-soft)] bg-[var(--lc-surface-elevated)] p-4 shadow-xl sm:max-w-md sm:p-5"
+			class="lc-cookie-consent-card pointer-events-auto max-h-[calc(100dvh-4rem)] w-full max-w-lg overflow-y-auto rounded-2xl border border-[var(--lc-border-soft)] bg-[var(--lc-surface-elevated)] p-4 sm:max-w-md sm:p-5"
 		>
 			<p class="lc-text-secondary text-sm leading-relaxed">
 				LawCast는 서비스 개선을 위해 익명으로 방문 기록을 수집합니다. 동의하시면 방문한 페이지 등의
@@ -170,7 +170,7 @@
 					type="button"
 					data-testid="cookie-consent-accept"
 					disabled={!bannerVisible}
-					class="min-h-[44px] flex-1 cursor-pointer rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-blue-700 sm:flex-none sm:px-5"
+					class="lc-button-primary min-h-[44px] flex-1 cursor-pointer rounded-lg px-4 py-2 text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5 sm:flex-none sm:px-5"
 					onclick={() => choose('accepted')}
 				>
 					동의
@@ -187,7 +187,7 @@
 		data-expanded={settingsExpanded ? 'true' : 'false'}
 		aria-label="쿠키 설정 열기"
 		title="쿠키 설정"
-		class="lc-cookie-settings fixed bottom-4 left-4 z-[9989] flex h-10 min-w-10 cursor-pointer items-center justify-center rounded-full border border-[var(--lc-border-soft)] bg-[var(--lc-surface-elevated)] px-3 text-xs font-semibold text-[var(--lc-text-muted)] shadow-lg transition-colors duration-200 hover:text-[var(--lc-text-primary)]"
+		class="lc-cookie-settings fixed bottom-4 left-4 z-[9989] flex h-10 min-w-10 cursor-pointer items-center justify-center rounded-full border border-[var(--lc-border-soft)] bg-[var(--lc-surface-elevated)] px-3 text-xs font-semibold text-[var(--lc-text-muted)] transition-colors duration-200 hover:text-[var(--lc-text-primary)]"
 		style="margin-bottom: env(safe-area-inset-bottom);"
 		onclick={reopen}
 		onmouseenter={peekSettingsLabel}

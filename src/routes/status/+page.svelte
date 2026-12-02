@@ -453,7 +453,7 @@
 <div class="lc-page-shell">
 	<Header />
 
-	<main id="main-content" class="lc-main">
+	<main data-testid="routes-status-page-main-456" id="main-content" class="lc-main">
 		<div class="lc-page-heading">
 			<div class="flex flex-wrap items-start justify-between gap-3">
 				<div>
@@ -473,6 +473,7 @@
 						전체 상태 {overallLabel}
 					</span>
 					<button
+						data-testid="routes-status-page-button-475"
 						onclick={() => refreshStatus(true)}
 						disabled={isRefreshing}
 						class="lc-chip-cyan inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60"
@@ -565,7 +566,7 @@
 							</span>
 						</p>
 						{#if crawlers.palCrawler.lastError}
-							<p class="lc-text-danger mt-1 rounded bg-red-500/5 px-2 py-1 text-xs">
+							<p class="lc-text-danger mt-1 rounded bg-[var(--lc-surface-muted)] px-2 py-1 text-xs">
 								오류: {crawlers.palCrawler.lastError.slice(0, 80)}
 							</p>
 						{/if}
@@ -614,7 +615,7 @@
 						{#if nsmListScanDegraded}
 							<div
 								data-testid="nsm-list-scan-degraded"
-								class="lc-text-warning mt-1 rounded bg-amber-500/10 px-2 py-1 text-xs"
+								class="lc-text-warning mt-1 rounded bg-[var(--lc-surface-muted)] px-2 py-1 text-xs"
 							>
 								목록이 {nsmListScan?.consecutiveZeroRowScans ?? 0}회 연속 0건입니다. 마지막 정상
 								수집: {formatDateTime(nsmListScan?.lastSuccessfulScanAt)}
@@ -627,7 +628,7 @@
 							</div>
 						{/if}
 						{#if crawlers.nsmPendingCrawler.lastError}
-							<p class="lc-text-danger mt-1 rounded bg-red-500/5 px-2 py-1 text-xs">
+							<p class="lc-text-danger mt-1 rounded bg-[var(--lc-surface-muted)] px-2 py-1 text-xs">
 								오류: {crawlers.nsmPendingCrawler.lastError.slice(0, 80)}
 							</p>
 						{/if}

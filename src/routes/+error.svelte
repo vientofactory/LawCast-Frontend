@@ -48,6 +48,7 @@
 	{#if !isConnectionOffline}<Header />{/if}
 
 	<main
+		data-testid="routes-error-main-50"
 		id="main-content"
 		class={isConnectionOffline
 			? 'lc-main lc-main--form flex min-h-svh items-center'
@@ -66,10 +67,7 @@
 				/>
 			</div>
 		{:else if !isChallengeRecoveryView}
-			<section
-				class="lc-panel-hero w-full rounded-2xl border p-6 shadow-xl sm:p-10"
-				data-failure-kind={kind}
-			>
+			<section class="lc-panel-hero w-full rounded-2xl border p-6 sm:p-10" data-failure-kind={kind}>
 				<div
 					class="lc-banner-warning mb-5 inline-flex items-center rounded-full border px-3 py-1.5 text-xs font-semibold"
 				>
@@ -87,6 +85,7 @@
 				<div class="mt-8 flex flex-wrap gap-3">
 					{#if presentation.retryable && status !== 429}
 						<button
+							data-testid="routes-error-button-89"
 							type="button"
 							onclick={() => window.location.reload()}
 							class="lc-button-neutral min-h-11 cursor-pointer rounded-lg border px-4 py-2.5 text-sm font-semibold"
@@ -94,6 +93,7 @@
 						>
 					{/if}
 					<a
+						data-testid="routes-error-a-96"
 						href="/notices"
 						class="lc-button-primary inline-flex items-center rounded-lg px-4 py-2.5 text-sm font-semibold"
 					>
@@ -101,6 +101,7 @@
 						전체 입법예고로 이동
 					</a>
 					<a
+						data-testid="routes-error-a-103"
 						href="/"
 						class="lc-button-neutral inline-flex items-center rounded-lg border px-4 py-2.5 text-sm font-semibold transition-colors"
 					>

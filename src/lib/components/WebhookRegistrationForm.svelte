@@ -139,6 +139,7 @@
 	</ul>
 
 	<form
+		data-testid="lib-components-webhookregistrationform-form-141"
 		onsubmit={(e) => {
 			e.preventDefault();
 			addWebhook();
@@ -147,9 +148,10 @@
 	>
 		<div>
 			<label for="webhook-url" class="lc-text-secondary mb-2 block text-sm font-medium">
-				웹훅 URL <span class="text-red-400">*</span>
+				웹훅 URL <span class="lc-text-danger">*</span>
 			</label>
 			<input
+				data-testid="lib-components-webhookregistrationform-input-152"
 				id="webhook-url"
 				aria-invalid={Boolean(newWebhookUrl && !validateDiscordWebhookUrl(newWebhookUrl).isValid)}
 				aria-describedby={newWebhookUrl && !validateDiscordWebhookUrl(newWebhookUrl).isValid
@@ -158,7 +160,7 @@
 				type="url"
 				bind:value={newWebhookUrl}
 				placeholder="https://discord.com/api/webhooks/..."
-				class="lc-input lc-input-focus w-full rounded-xl border-2 px-4 py-3 shadow-sm transition-all duration-200"
+				class="lc-input lc-input-focus w-full rounded-xl border-2 px-4 py-3 transition-all duration-200"
 				maxlength="500"
 				autocomplete="off"
 				spellcheck="false"
@@ -172,6 +174,7 @@
 		</div>
 
 		<button
+			data-testid="lib-components-webhookregistrationform-button-174"
 			type="submit"
 			disabled={isSubmitting || isInitialLoading || isSolvingPoW}
 			class="lc-button-primary flex w-full cursor-pointer items-center justify-center rounded-xl px-6 py-3 font-semibold transition-all duration-200 hover:-translate-y-0.5 disabled:transform-none disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"

@@ -33,7 +33,7 @@
 <div class="lc-page-shell">
 	<Header />
 
-	<main id="main-content" class="lc-main lc-main--form">
+	<main data-testid="routes-webhook-page-main-36" id="main-content" class="lc-main lc-main--form">
 		<div class="lc-page-heading">
 			<h1 class="lc-text-primary text-2xl font-bold">알림 설정</h1>
 			<p class="lc-text-secondary mt-2 text-sm">

@@ -125,6 +125,7 @@
 	{/if}
 
 	<form
+		data-testid="lib-components-discussions-newthreadmodal-form-127"
 		oninput={(event) => {
 			const fields = {
 				title: 'thread-title-input',
@@ -143,7 +144,7 @@
 	>
 		<div>
 			<label for="thread-title-input" class="lc-text-primary mb-1 block text-xs font-semibold">
-				토론 주제 <span class="text-red-500">*</span>
+				토론 주제 <span class="lc-text-danger">*</span>
 			</label>
 			<input
 				id="thread-title-input"
@@ -157,7 +158,7 @@
 				disabled={isSubmitting || isRateLimited}
 				maxlength="150"
 				placeholder="예: ○○ 개정안의 실효성에 대한 의견"
-				class="w-full rounded-lg border border-[var(--lc-border-soft)] bg-[var(--lc-surface-primary)] px-3 py-2 text-sm text-[var(--lc-text-primary)] placeholder-[var(--lc-text-dim)] focus:border-blue-500 focus:outline-none"
+				class="w-full rounded-lg border border-[var(--lc-border-soft)] bg-[var(--lc-surface-primary)] px-3 py-2 text-sm text-[var(--lc-text-primary)] placeholder-[var(--lc-text-dim)] focus:border-[var(--lc-text-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--lc-text-accent)]"
 			/>
 		</div>
 
@@ -175,13 +176,13 @@
 					disabled={isSubmitting}
 					maxlength="30"
 					placeholder="익명"
-					class="w-full rounded-lg border border-[var(--lc-border-soft)] bg-[var(--lc-surface-primary)] px-3 py-2 text-sm text-[var(--lc-text-primary)] placeholder-[var(--lc-text-dim)] focus:border-blue-500 focus:outline-none"
+					class="w-full rounded-lg border border-[var(--lc-border-soft)] bg-[var(--lc-surface-primary)] px-3 py-2 text-sm text-[var(--lc-text-primary)] placeholder-[var(--lc-text-dim)] focus:border-[var(--lc-text-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--lc-text-accent)]"
 				/>
 			</div>
 			<div>
 				<label for="thread-password-input" class="lc-text-primary mb-1 block text-xs font-semibold">
 					<FontAwesomeIcon icon={faLock} class="mr-1 h-3 w-3" />
-					비밀번호 (수정/삭제용) <span class="text-red-500">*</span>
+					비밀번호 (수정/삭제용) <span class="lc-text-danger">*</span>
 				</label>
 				<input
 					id="thread-password-input"
@@ -196,14 +197,14 @@
 					minlength="4"
 					maxlength="64"
 					placeholder="4자 이상"
-					class="w-full rounded-lg border border-[var(--lc-border-soft)] bg-[var(--lc-surface-primary)] px-3 py-2 text-sm text-[var(--lc-text-primary)] placeholder-[var(--lc-text-dim)] focus:border-blue-500 focus:outline-none"
+					class="w-full rounded-lg border border-[var(--lc-border-soft)] bg-[var(--lc-surface-primary)] px-3 py-2 text-sm text-[var(--lc-text-primary)] placeholder-[var(--lc-text-dim)] focus:border-[var(--lc-text-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--lc-text-accent)]"
 				/>
 			</div>
 		</div>
 
 		<div>
 			<label for="thread-content-input" class="lc-text-primary mb-1 block text-xs font-semibold">
-				첫 번째 의견 내용 <span class="text-red-500">*</span>
+				첫 번째 의견 내용 <span class="lc-text-danger">*</span>
 			</label>
 			<textarea
 				id="thread-content-input"
@@ -217,7 +218,7 @@
 				rows="5"
 				maxlength="5000"
 				placeholder="토론을 시작하는 이유와 의견을 작성해 주세요."
-				class="w-full rounded-lg border border-[var(--lc-border-soft)] bg-[var(--lc-surface-primary)] p-3 text-sm text-[var(--lc-text-primary)] placeholder-[var(--lc-text-dim)] focus:border-blue-500 focus:outline-none"
+				class="w-full rounded-lg border border-[var(--lc-border-soft)] bg-[var(--lc-surface-primary)] p-3 text-sm text-[var(--lc-text-primary)] placeholder-[var(--lc-text-dim)] focus:border-[var(--lc-text-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--lc-text-accent)]"
 			></textarea>
 			<div class="lc-text-dim mt-1 flex justify-between gap-2 text-xs">
 				<span>* 작성자 식별을 위해 IP 주소 일부(예: 123.45.***.***)가 표시됩니다.</span>
@@ -233,6 +234,7 @@
 
 		<div class="flex justify-end gap-2 pt-2">
 			<button
+				data-testid="lib-components-discussions-newthreadmodal-button-235"
 				type="button"
 				onclick={handleClose}
 				disabled={isSubmitting}

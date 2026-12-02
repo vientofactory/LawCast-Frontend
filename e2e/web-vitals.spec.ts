@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { measureContrast } from './helpers/contrast';
+import { measureContrast } from './helpers/contrast.ts';
 
 test.beforeEach(async ({ page }) => {
 	// Isolated accessibility checks must not depend on CDN font availability.
@@ -106,7 +106,7 @@ test('paints server-rendered content while hydration and analytics scripts are p
 			.toBe(true);
 		await expect
 			.poll(() =>
-				page.evaluate(() => (window as Window & { __pendingScriptLcp: number }).__pendingScriptLcp)
+				page.evaluate(() => (window as Window & { __pendingScriptLcp?: number }).__pendingScriptLcp)
 			)
 			.toBeGreaterThan(0);
 		const navigation = await page.evaluate(() => {
@@ -119,7 +119,9 @@ test('paints server-rendered content while hydration and analytics scripts are p
 	}
 });
 
-test('loads the Discord widget only on request and reserves its layout space', async ({ page }) => {
+test('expands the Discord widget only on request without an initial placeholder', async ({
+	page
+}) => {
 	const discordRequests: string[] = [];
 	await page.route('https://discord.com/**', (route) => {
 		discordRequests.push(route.request().url());
@@ -149,7 +151,8 @@ test('loads the Discord widget only on request and reserves its layout space', a
 	await expect.poll(() => discordRequests.length).toBe(1);
 	const after = (await region.boundingBox())!;
 	expect(after.width).toBe(before.width);
-	expect(after.height).toBe(before.height);
+	expect(before.height).toBeLessThan(160);
+	expect(after.height).toBeGreaterThanOrEqual(500);
 	expect(after.x).toBe(before.x);
 	// Native anchoring absorbs deferred offscreen layout; allow only subpixel viewport rounding.
 	expect(Math.abs(after.y - before.y)).toBeLessThan(1);

@@ -35,7 +35,11 @@
 <div class="lc-page-shell">
 	<Header />
 
-	<main id="main-content" class="lc-main lc-main--document">
+	<main
+		data-testid="routes-license-page-main-38"
+		id="main-content"
+		class="lc-main lc-main--document"
+	>
 		<!-- Page header -->
 		<div class="lc-page-heading">
 			<p class="lc-text-purple text-xs font-semibold tracking-wide">LICENSE</p>
@@ -95,7 +99,7 @@ SOFTWARE.</pre>
 				</h3>
 				<!-- svelte-ignore a11y_no_noninteractive_tabindex (Scrollable tables need a named keyboard focus target.) -->
 				<div
-					class="overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+					class="overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--lc-text-accent)]"
 					tabindex="0"
 					role="region"
 					aria-label="백엔드 패키지 라이선스 표"
@@ -143,7 +147,7 @@ SOFTWARE.</pre>
 				</h3>
 				<!-- svelte-ignore a11y_no_noninteractive_tabindex (Scrollable tables need a named keyboard focus target.) -->
 				<div
-					class="overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+					class="overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--lc-text-accent)]"
 					tabindex="0"
 					role="region"
 					aria-label="프론트엔드 패키지 라이선스 표"

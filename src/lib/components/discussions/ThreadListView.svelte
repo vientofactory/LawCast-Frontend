@@ -75,6 +75,7 @@
 			<p class="lc-text-primary text-sm font-semibold">아직 등록된 토론이 없습니다.</p>
 			<p class="lc-text-muted mt-1 text-xs">이 법률안에 대한 첫 번째 토론을 시작해 보세요.</p>
 			<button
+				data-testid="lib-components-discussions-threadlistview-button-77"
 				type="button"
 				onclick={() => onOpenNewThreadModal?.()}
 				disabled={isRateLimitError}

@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test';
-import { maxTextNodeLines } from './responsive-layout';
+import { maxTextNodeLines } from './responsive-layout.ts';
 
 export async function expectResponsiveNavigation(page: Page, width: number): Promise<void> {
 	const mobileMenuButton = page.locator('button[aria-controls="mobile-menu-panel"]');

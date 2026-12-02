@@ -174,6 +174,7 @@
 	{/if}
 
 	<form
+		data-testid="lib-components-discussions-commentactionmodal-form-176"
 		oninput={(event) => {
 			const fields = { password: 'action-password-input', content: 'edit-comment-content' };
 			if (invalidField && (event.target as HTMLElement).id !== fields[invalidField]) return;
@@ -189,9 +190,10 @@
 		{#if mode === 'edit-comment'}
 			<div>
 				<label for="edit-comment-content" class="lc-text-primary mb-1 block text-xs font-semibold">
-					수정할 내용 <span class="text-red-500">*</span>
+					수정할 내용 <span class="lc-text-danger">*</span>
 				</label>
 				<textarea
+					data-testid="lib-components-discussions-commentactionmodal-textarea-194"
 					id="edit-comment-content"
 					aria-invalid={Boolean(errorMessage) && invalidField === 'content'}
 					aria-describedby={errorMessage && invalidField === 'content'
@@ -201,7 +203,7 @@
 					disabled={isSubmitting}
 					rows="4"
 					maxlength="5000"
-					class="w-full rounded-lg border border-[var(--lc-border-soft)] bg-[var(--lc-surface-primary)] p-3 text-sm text-[var(--lc-text-primary)] placeholder-[var(--lc-text-dim)] focus:border-blue-500 focus:outline-none"
+					class="w-full rounded-lg border border-[var(--lc-border-soft)] bg-[var(--lc-surface-primary)] p-3 text-sm text-[var(--lc-text-primary)] placeholder-[var(--lc-text-dim)] focus:border-[var(--lc-text-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--lc-text-accent)]"
 				></textarea>
 				<div class="lc-text-dim mt-1 text-right text-xs">
 					{editContent.length}/5000
@@ -211,7 +213,7 @@
 			<div
 				class="rounded-lg border border-[var(--lc-border-soft)] bg-[var(--lc-surface-inset)] p-3 text-xs leading-relaxed text-[var(--lc-text-secondary)]"
 			>
-				<p class="font-semibold text-red-500">안내</p>
+				<p class="lc-text-danger font-semibold">안내</p>
 				<p class="mt-1">
 					토론 맥락을 유지하기 위해 의견을 삭제하면 본문 대신 삭제 안내가 표시되고 의견의 자리는
 					남습니다(소프트 삭제).
@@ -233,9 +235,10 @@
 		<div>
 			<label for="action-password-input" class="lc-text-primary mb-1 block text-xs font-semibold">
 				<FontAwesomeIcon icon={faKey} class="mr-1 h-3 w-3" />
-				비밀번호 <span class="text-red-500">*</span>
+				비밀번호 <span class="lc-text-danger">*</span>
 			</label>
 			<input
+				data-testid="lib-components-discussions-commentactionmodal-input-238"
 				id="action-password-input"
 				aria-invalid={Boolean(errorMessage) && invalidField === 'password'}
 				aria-describedby={errorMessage && invalidField === 'password'
@@ -246,12 +249,13 @@
 				disabled={isSubmitting || isRateLimited}
 				maxlength="64"
 				placeholder="비밀번호 입력"
-				class="w-full rounded-lg border border-[var(--lc-border-soft)] bg-[var(--lc-surface-primary)] px-3 py-2 text-sm text-[var(--lc-text-primary)] placeholder-[var(--lc-text-dim)] focus:border-blue-500 focus:outline-none"
+				class="w-full rounded-lg border border-[var(--lc-border-soft)] bg-[var(--lc-surface-primary)] px-3 py-2 text-sm text-[var(--lc-text-primary)] placeholder-[var(--lc-text-dim)] focus:border-[var(--lc-text-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--lc-text-accent)]"
 			/>
 		</div>
 
 		<div class="flex justify-end gap-2 pt-2">
 			<button
+				data-testid="lib-components-discussions-commentactionmodal-button-254"
 				type="button"
 				onclick={handleClose}
 				disabled={isSubmitting}
@@ -260,11 +264,12 @@
 				취소
 			</button>
 			<button
+				data-testid="lib-components-discussions-commentactionmodal-button-262"
 				type="submit"
 				disabled={isSubmitting || isRateLimited}
 				class={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold ${
 					mode === 'delete-comment'
-						? 'bg-red-600 text-white transition-colors hover:bg-red-700 disabled:opacity-50'
+						? 'lc-button-danger  transition-colors  disabled:opacity-50'
 						: 'lc-button-primary disabled:opacity-50'
 				}`}
 			>

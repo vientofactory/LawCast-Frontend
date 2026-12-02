@@ -404,7 +404,7 @@
 <div class="lc-page-shell">
 	<Header />
 
-	<main id="main-content" class="lc-main">
+	<main data-testid="routes-proposals-page-main-407" id="main-content" class="lc-main">
 		<!-- Hero -->
 		<div class="lc-page-heading">
 			<div class="flex flex-wrap items-start justify-between gap-3">
@@ -423,18 +423,9 @@
 			</div>
 		</div>
 
-		{#if loadError}
-			<LoadFailureState
-				error={loadError}
-				retryAfter={countdown}
-				onRetry={() => retry.retry()}
-				{isRetrying}
-			/>
-		{/if}
-
 		<!-- ── Filter controls ─────────────────────────────────────────── -->
 		<details use:disclosureMotion class="lc-settings-disclosure" data-testid="statistics-settings">
-			<summary class="lc-disclosure-trigger"
+			<summary data-testid="routes-proposals-page-summary-437" class="lc-disclosure-trigger"
 				><span class="lc-disclosure-label">조회 설정 · 기간·집계 단위·차트 유형</span
 				><DisclosureIndicator /></summary
 			>
@@ -446,6 +437,7 @@
 					</h2>
 					<div class="relative" bind:this={exportMenuEl}>
 						<button
+							data-testid="routes-proposals-page-button-448"
 							type="button"
 							onclick={toggleExportMenu}
 							disabled={isLoading || isExporting || !statistics?.buckets?.length}
@@ -462,10 +454,11 @@
 						{#if isExportMenuOpen}
 							<div
 								role="menu"
-								class="lc-panel-card absolute right-0 z-30 mt-2 w-44 rounded-lg border py-1 shadow-lg"
+								class="lc-panel-card absolute right-0 z-30 mt-2 w-44 rounded-lg border py-1"
 							>
 								{#each EXPORT_OPTIONS as option (option.format)}
 									<button
+										data-testid="routes-proposals-page-button-468"
 										type="button"
 										role="menuitem"
 										onclick={() => handleExportSelect(option.format)}
@@ -495,6 +488,7 @@
 					<div class="flex flex-wrap gap-2">
 						{#each GRANULARITY_OPTIONS as option (option.value)}
 							<button
+								data-testid="routes-proposals-page-button-497"
 								type="button"
 								onclick={() => updateGranularity(option.value)}
 								disabled={isLoading}
@@ -517,6 +511,7 @@
 					<div class="flex flex-wrap gap-2">
 						{#each CHART_TYPE_OPTIONS as option (option.value)}
 							<button
+								data-testid="routes-proposals-page-button-519"
 								type="button"
 								onclick={() => updateChartType(option.value)}
 								disabled={isLoading}
@@ -539,6 +534,7 @@
 					<div class="flex flex-wrap gap-2">
 						{#each QUICK_RANGES as range (range.days)}
 							<button
+								data-testid="routes-proposals-page-button-541"
 								type="button"
 								onclick={() => applyQuickRange(range.days)}
 								disabled={isLoading}
@@ -549,6 +545,7 @@
 						{/each}
 						{#if startDate || endDate}
 							<button
+								data-testid="routes-proposals-page-button-551"
 								type="button"
 								onclick={clearRange}
 								disabled={isLoading}
@@ -566,6 +563,7 @@
 							>시작일</label
 						>
 						<input
+							data-testid="routes-proposals-page-input-568"
 							id="start-date"
 							type="date"
 							bind:value={startDate}
@@ -578,6 +576,7 @@
 							>종료일</label
 						>
 						<input
+							data-testid="routes-proposals-page-input-580"
 							id="end-date"
 							type="date"
 							bind:value={endDate}
@@ -586,6 +585,7 @@
 						/>
 					</div>
 					<button
+						data-testid="routes-proposals-page-button-588"
 						type="button"
 						onclick={loadStatistics}
 						disabled={isLoading}
@@ -603,10 +603,19 @@
 
 		<!-- ── Summary cards + charts + tables (loading overlay applied) -->
 		<div class="relative mt-4">
+			{#if loadError}
+				<LoadFailureState
+					error={loadError}
+					retryAfter={countdown}
+					onRetry={() => retry.retry()}
+					{isRetrying}
+				/>
+			{/if}
+
 			<LoadingOverlay visible={isLoading} message="데이터 갱신 중..." />
 
 			<div class="mt-0 grid gap-4 md:grid-cols-2">
-				<section class="lc-panel-card lc-content-card rounded-2xl border p-4 shadow-sm">
+				<section class="lc-panel-card lc-content-card rounded-2xl border p-4">
 					<h2 class="lc-text-primary lc-section-heading mb-3 flex items-center font-bold">
 						<FontAwesomeIcon icon={faDatabase} class="lc-text-success mr-2 h-4 w-4" />
 						전체 발의 건수
@@ -629,7 +638,7 @@
 					</p>
 				</section>
 
-				<section class="lc-panel-card lc-content-card rounded-2xl border p-4 shadow-sm">
+				<section class="lc-panel-card lc-content-card rounded-2xl border p-4">
 					<h2 class="lc-text-primary lc-section-heading mb-3 flex items-center font-bold">
 						<FontAwesomeIcon icon={faChartBar} class="lc-text-info mr-2 h-4 w-4" />
 						집계 구간 수
@@ -667,7 +676,7 @@
 						</h2>
 						<!-- svelte-ignore a11y_no_noninteractive_tabindex (Scrollable tables need a named keyboard focus target.) -->
 						<div
-							class="table-scroll-wrapper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+							class="table-scroll-wrapper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--lc-text-accent)]"
 							tabindex="0"
 							role="region"
 							aria-label="발의 통계 표"
@@ -737,11 +746,16 @@
 				</p>
 				<p class="font-semibold">
 					정확한 법률안 발의 통계는
-					<a href="https://kosis.kr" target="_blank" rel="noopener noreferrer" class="lc-link"
-						>통계청(KOSIS)</a
+					<a
+						data-testid="routes-proposals-page-a-740"
+						href="https://kosis.kr"
+						target="_blank"
+						rel="noopener noreferrer"
+						class="lc-link">통계청(KOSIS)</a
 					>
 					또는
 					<a
+						data-testid="routes-proposals-page-a-744"
 						href="https://pal.assembly.go.kr"
 						target="_blank"
 						rel="noopener noreferrer"

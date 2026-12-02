@@ -1,13 +1,13 @@
-import { openNoticeFilters, openStatisticsSettings } from './helpers/filter-dialog';
+import { openNoticeFilters, openStatisticsSettings } from './helpers/filter-dialog.ts';
 import { expect, test } from '@playwright/test';
-import { noticeDetailRoute, routes, viewports } from './helpers/responsive-contracts';
-import { discoverFirstNotice } from './helpers/notice-list';
+import { noticeDetailRoute, routes, viewports } from './helpers/responsive-contracts.ts';
+import { discoverFirstNotice } from './helpers/notice-list.ts';
 import {
 	expectRouteWithinBounds,
 	maxTextNodeLines,
 	prepareResponsivePage
-} from './helpers/responsive-layout';
-import { expectResponsiveNavigation } from './helpers/responsive-navigation';
+} from './helpers/responsive-layout.ts';
+import { expectResponsiveNavigation } from './helpers/responsive-navigation.ts';
 
 test.describe('Responsive layouts', () => {
 	for (const viewport of viewports) {
@@ -22,6 +22,11 @@ test.describe('Responsive layouts', () => {
 
 			for (const route of [...routes, noticeDetailRoute(notice.num)]) {
 				await page.goto(route.path);
+				if (route.path === '/') {
+					await expect(page.getByTestId('home-status-card-sync')).toBeHidden();
+					await page.getByTestId('home-operational-toggle').focus();
+					await page.keyboard.press('Enter');
+				}
 				if (route.path.startsWith('/notices?')) await openNoticeFilters(page);
 				if (route.path === '/proposals') await openStatisticsSettings(page);
 				for (const selector of route.visible) {

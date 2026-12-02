@@ -48,6 +48,7 @@
 				<div class="mt-3 flex flex-wrap gap-2">
 					{#if presentation.retryable && onRetry}
 						<button
+							data-testid="lib-components-loadfailurestate-button-50"
 							type="button"
 							class="lc-button-neutral inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold"
 							disabled={isRetrying}
@@ -61,6 +62,7 @@
 						</button>
 					{/if}
 					<a
+						data-testid="lib-components-loadfailurestate-a-63"
 						href="/notices"
 						class="lc-button-neutral inline-flex min-h-11 items-center rounded-lg border px-4 py-2 text-sm font-semibold"
 						>입법예고 목록으로</a

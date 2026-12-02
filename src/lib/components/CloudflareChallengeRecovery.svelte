@@ -53,7 +53,7 @@
 </script>
 
 {#if isVisible}
-	<section class="lc-panel-hero w-full rounded-2xl border p-6 shadow-xl sm:p-10">
+	<section class="lc-panel-hero w-full rounded-2xl border p-6 sm:p-10">
 		<div
 			class="lc-banner-warning mb-5 inline-flex items-center rounded-full border px-3 py-1.5 text-xs font-semibold"
 		>
@@ -77,6 +77,7 @@
 
 		<div class="mt-8 flex flex-wrap gap-3">
 			<button
+				data-testid="lib-components-cloudflarechallengerecovery-button-79"
 				type="button"
 				onclick={handleManualRefresh}
 				class="lc-button-primary inline-flex cursor-pointer items-center rounded-lg px-4 py-2.5 text-sm font-semibold"
@@ -84,6 +85,7 @@
 				지금 새로고침
 			</button>
 			<a
+				data-testid="lib-components-cloudflarechallengerecovery-a-86"
 				href="/"
 				class="lc-button-neutral inline-flex items-center rounded-lg border px-4 py-2.5 text-sm font-semibold transition-colors"
 			>

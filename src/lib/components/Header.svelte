@@ -143,6 +143,7 @@
 
 			<div class="lc-header-theme items-center">
 				<button
+					data-testid="lib-components-header-button-145"
 					type="button"
 					onclick={() => theme.toggle()}
 					class="lc-theme-switch inline-flex cursor-pointer items-center rounded-full transition-[background-color,color] duration-200"
@@ -165,6 +166,7 @@
 
 			<!-- Hamburger/close button -->
 			<button
+				data-testid="lib-components-header-button-167"
 				bind:this={menuButton}
 				class="lc-header-menu-toggle ml-auto inline-flex items-center justify-center rounded-md border border-[var(--lc-border-soft)] bg-[var(--lc-surface-primary)] px-3 py-2 text-[var(--lc-text-secondary)] transition-[background-color,color] duration-200 hover:bg-[var(--lc-surface-hover)] hover:text-[var(--lc-text-primary)]"
 				aria-label={mobileMenuOpen ? '메뉴 닫기' : '메뉴 열기'}
@@ -222,8 +224,9 @@
 	<div class="lc-mobile-menu-overlay fixed inset-0 z-1100 flex flex-col">
 		<!-- Overlay -->
 		<button
+			data-testid="lib-components-header-button-224"
 			type="button"
-			class="lc-overlay-backdrop absolute inset-0 cursor-default backdrop-blur-[2px]"
+			class="lc-overlay-backdrop absolute inset-0 cursor-default"
 			aria-label="메뉴 닫기"
 			tabindex="-1"
 			onclick={closeMobileMenu}
@@ -240,6 +243,7 @@
 			<div class="mb-4 flex items-center justify-between">
 				<ModalCloseButton label="메뉴 닫기" testId="mobile-menu-close" onclick={closeMobileMenu} />
 				<button
+					data-testid="lib-components-header-button-242"
 					type="button"
 					onclick={() => theme.toggle()}
 					class="lc-theme-switch inline-flex cursor-pointer items-center rounded-full border p-1 transition-[background-color,color] duration-200"
@@ -268,7 +272,7 @@
 							data-nav-target={item.href}
 							class={`lc-nav-link group/menu inline-flex items-center gap-2 rounded-xl px-3 py-3 transition-[background-color,color] duration-200 ${
 								isActive(item.href)
-									? 'border border-[var(--lc-border-strong)] bg-[var(--lc-surface-accent)] text-[var(--lc-text-primary)] shadow-sm'
+									? 'border border-[var(--lc-border-strong)] bg-[var(--lc-surface-accent)] text-[var(--lc-text-primary)] '
 									: 'text-[var(--lc-text-secondary)] hover:bg-[var(--lc-surface-hover)] hover:text-[var(--lc-text-accent)]'
 							}`}
 							style="min-height:44px"
@@ -318,7 +322,7 @@
 
 	.lc-header-shell.is-scrolled {
 		background: var(--lc-header-gradient);
-		border-color: color-mix(in srgb, var(--lc-border-soft) 74%, var(--lc-border-strong) 26%);
+		border-color: var(--lc-border-soft);
 		box-shadow: none;
 		backdrop-filter: none;
 		-webkit-backdrop-filter: none;

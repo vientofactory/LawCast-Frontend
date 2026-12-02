@@ -87,8 +87,8 @@
 	{#if open}
 		<div
 			id={panelId}
-			class="lc-panel-card w-72 rounded-xl border p-4 shadow-lg"
-			role="dialog"
+			class="lc-panel-card w-72 rounded-xl border p-4"
+			role="region"
 			aria-labelledby={`${testIdPrefix}-heading`}
 			data-testid={`${testIdPrefix}-panel`}
 			in:modalPanel
@@ -145,7 +145,7 @@
 	{/if}
 	<button
 		type="button"
-		class="lc-panel-card flex min-h-9 cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-xs shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:opacity-100"
+		class="lc-panel-card flex min-h-9 cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-xs transition-all duration-200 hover:-translate-y-0.5 hover:opacity-100"
 		aria-expanded={open}
 		aria-controls={open ? panelId : undefined}
 		data-testid={`${testIdPrefix}-trigger`}

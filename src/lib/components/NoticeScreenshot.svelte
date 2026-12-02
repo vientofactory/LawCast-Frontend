@@ -56,7 +56,7 @@
 			src={attempt === 0 ? src : `${src}${src.includes('?') ? '&' : '?'}retry=${attempt}`}
 			alt="의안번호 {noticeNum} 국회 입법예고 페이지 스크린샷"
 			data-testid="notice-detail-screenshot-image"
-			class="w-full rounded-lg border border-[var(--lc-border-soft)] shadow-sm"
+			class="w-full rounded-lg border border-[var(--lc-border-soft)]"
 			class:hidden={status !== 'loaded'}
 			class:lc-screenshot-scaled={imageWidth !== undefined}
 			style:width={imageWidth === undefined ? undefined : `${imageWidth}px`}

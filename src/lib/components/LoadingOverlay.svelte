@@ -21,7 +21,7 @@
 	></div>
 	<div class="fixed inset-0 z-50 flex items-center justify-center" role="status" aria-live="polite">
 		<div
-			class="lc-panel-hero lc-loading-shell flex max-h-[calc(100dvh-2rem)] max-w-[calc(100%-2rem)] flex-col items-center gap-3 overflow-y-auto border px-8 py-6 shadow-2xl backdrop-blur-sm"
+			class="lc-panel-hero lc-loading-shell flex max-h-[calc(100dvh-2rem)] max-w-[calc(100%-2rem)] flex-col items-center gap-3 overflow-y-auto border px-8 py-6"
 			style="border-radius: 1rem;"
 		>
 			{#if variant === 'semantic'}

@@ -51,7 +51,7 @@
 {#if isOpen}
 	<!-- Keep active modal actions above consent and installation prompts. -->
 	<div
-		class="fixed inset-0 z-[10000] flex items-center justify-center bg-black/60 p-4"
+		class="fixed inset-0 z-[10000] flex items-center justify-center bg-[var(--lc-modal-backdrop)] p-4"
 		role="presentation"
 		in:modalBackdrop
 		out:modalBackdrop={{ exiting: true }}
@@ -61,7 +61,7 @@
 		<div class="absolute inset-0" onclick={handleClose}></div>
 
 		<div
-			class={`relative w-full ${maxWidthClass} max-h-[90vh] overflow-y-auto rounded-xl border border-[var(--lc-border-soft)] bg-[var(--lc-surface-elevated)] p-6 shadow-xl`}
+			class={`relative w-full ${maxWidthClass} max-h-[90vh] overflow-y-auto rounded-xl border border-[var(--lc-border-soft)] bg-[var(--lc-surface-elevated)] p-6 `}
 			use:modalFocus={{ returnFocus }}
 			tabindex="-1"
 			role="dialog"

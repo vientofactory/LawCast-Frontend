@@ -16,7 +16,8 @@ test.describe('Home Page', () => {
 
 		const heading = page.locator('#home-page-title');
 		await expect(heading).toBeVisible();
-		await expect(heading).toContainText('국회 입법예고');
+		await expect(heading).toContainText('국회 입법활동,');
+		await expect(heading).toContainText('투명한 기록으로 남기다');
 	});
 
 	test('displays the subtitle description', async ({ page }) => {
@@ -30,6 +31,8 @@ test.describe('Home Page', () => {
 
 		await expect(page.getByTestId('home-status-card-archive')).toBeVisible();
 		await expect(page.getByTestId('home-status-card-changes')).toBeVisible();
+		await expect(page.getByTestId('home-status-card-sync')).toBeHidden();
+		await page.getByTestId('home-operational-toggle').click();
 		await expect(page.getByTestId('home-status-card-sync')).toBeVisible();
 		await expect(page.getByTestId('home-status-card-review')).toBeVisible();
 	});

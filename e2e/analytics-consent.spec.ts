@@ -56,6 +56,7 @@ test.beforeEach(async ({ page }, testInfo) => {
 test('does not send pageviews while consent is denied or declined', async ({ page }) => {
 	await page.goto('/');
 	await expect(page.getByTestId('cookie-consent-banner')).toBeVisible();
+	await expect(page.getByRole('region', { name: '쿠키 사용 동의', exact: true })).toBeVisible();
 	await expectConsent(page, 'denied');
 	const entries = await queue(page);
 	expect(entries[0]).toEqual({

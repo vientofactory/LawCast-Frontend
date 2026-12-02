@@ -39,7 +39,11 @@
 		aria-labelledby="admin-notice-title"
 		data-testid="admin-notice-detail"
 	>
-		<nav class="mb-8 flex items-center space-x-3 text-sm" aria-label="이동 경로">
+		<nav
+			data-testid="routes-announcements-id-page-nav-42"
+			class="mb-8 flex items-center space-x-3 text-sm"
+			aria-label="이동 경로"
+		>
 			<a
 				href="/announcements"
 				data-testid="admin-notice-back-link"

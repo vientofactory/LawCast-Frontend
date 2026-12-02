@@ -21,9 +21,22 @@
 		"playwright-configs/playwright.backend-contract.config.ts",
 		"e2e/proxy-encoding.spec.ts",
 		"e2e/open-layout.spec.ts",
+		"e2e/divider-audit.spec.ts",
+		"e2e/home.spec.ts",
+		"e2e/home-features.spec.ts",
+		"e2e/home-viewport.spec.ts",
+		"e2e/home-landing.spec.ts",
+		"e2e/home-change-example.spec.ts",
+		"e2e/announcements.spec.ts",
+		"e2e/web-vitals.spec.ts",
 		"e2e/revision-text-diff.spec.ts",
 		"e2e/notice-return-navigation.spec.ts",
 		"e2e/semantic-search.spec.ts",
-		"e2e/notice-consultation-status.spec.ts"
+		"e2e/notice-consultation-status.spec.ts",
+		"e2e/responsive-audit.spec.ts",
+		"e2e/mcp-cleanup.spec.ts",
+		"e2e/responsive.spec.ts",
+		"e2e/discussion-comment-feedback.spec.ts",
+		"e2e/load-failures.spec.ts"
 	]
 }

@@ -43,7 +43,10 @@
 	class="group mt-6 border-t border-[var(--lc-border-soft)] pt-3"
 	data-testid={testId}
 >
-	<summary class="lc-disclosure-trigger lc-disclosure-trigger--compact">
+	<summary
+		data-testid="lib-components-weaksearchresultstail-summary-46"
+		class="lc-disclosure-trigger lc-disclosure-trigger--compact"
+	>
 		<span class="lc-disclosure-label">
 			관련도가 낮은 결과 ({results.length.toLocaleString('ko-KR')}건)
 		</span>

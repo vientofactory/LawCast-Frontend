@@ -710,7 +710,7 @@
 										enterkeyhint="search"
 										placeholder="법률안명, 소관위원회, 제안자, 제안이유 검색"
 										data-testid="notices-search-input"
-										class="lc-input lc-input-focus w-full rounded-lg border py-2 pr-3 pl-10 text-sm shadow-sm"
+										class="lc-input lc-input-focus w-full rounded-lg border py-2 pr-3 pl-10 text-sm"
 										onkeydown={handleSearchInputKeydown}
 									/>
 								</div>
@@ -759,7 +759,7 @@
 										data-testid="notices-status-filter-all"
 										class={`rounded-full px-3 py-1 transition-colors ${
 											isDoneFilter === undefined
-												? 'bg-[var(--lc-surface-primary)] text-[var(--lc-text-primary)] shadow-sm'
+												? 'bg-[var(--lc-surface-primary)] text-[var(--lc-text-primary)] '
 												: 'lc-text-muted hover:text-[var(--lc-text-secondary)]'
 										}`}
 									>
@@ -770,7 +770,7 @@
 										data-testid="notices-status-filter-active"
 										class={`rounded-full px-3 py-1 transition-colors ${
 											isDoneFilter === false
-												? 'lc-chip-success shadow-sm'
+												? 'lc-chip-success '
 												: 'lc-text-muted hover:text-[var(--lc-text-secondary)]'
 										}`}
 									>
@@ -784,7 +784,7 @@
 										data-testid="notices-status-filter-done"
 										class={`rounded-full px-3 py-1 transition-colors ${
 											isDoneFilter === true
-												? 'lc-chip-muted shadow-sm'
+												? 'lc-chip-muted '
 												: 'lc-text-muted hover:text-[var(--lc-text-secondary)]'
 										}`}
 									>
@@ -887,7 +887,7 @@
 											value={startDate}
 											max={endDate || undefined}
 											data-testid="notices-start-date"
-											class="lc-input lc-input-focus rounded-lg border px-3 py-2 text-sm shadow-sm"
+											class="lc-input lc-input-focus rounded-lg border px-3 py-2 text-sm"
 											title="시작일"
 										/>
 										<label for="archive-end-date" class="sr-only">종료일</label>
@@ -898,7 +898,7 @@
 											value={endDate}
 											min={startDate || undefined}
 											data-testid="notices-end-date"
-											class="lc-input lc-input-focus rounded-lg border px-3 py-2 text-sm shadow-sm"
+											class="lc-input lc-input-focus rounded-lg border px-3 py-2 text-sm"
 											title="종료일"
 										/>
 										{#if archive?.appliedMode === 'semantic'}
@@ -909,7 +909,12 @@
 											>
 												관련도순
 											</span>
-											<input type="hidden" name="sortOrder" value={sortOrder} />
+											<input
+												data-testid="routes-notices-page-input-912"
+												type="hidden"
+												name="sortOrder"
+												value={sortOrder}
+											/>
 										{:else}
 											<label for="archive-sort-order" class="sr-only">정렬</label>
 											<select
@@ -917,7 +922,7 @@
 												name="sortOrder"
 												value={sortOrder}
 												data-testid="notices-sort-order"
-												class="lc-input lc-input-focus rounded-lg border px-3 py-2 text-sm shadow-sm"
+												class="lc-input lc-input-focus rounded-lg border px-3 py-2 text-sm"
 											>
 												<option value="desc">내림차순</option>
 												<option value="asc">오름차순</option>
@@ -929,20 +934,40 @@
 											name="limit"
 											value={String(limit)}
 											data-testid="notices-page-size"
-											class="lc-input lc-input-focus rounded-lg border px-3 py-2 text-sm shadow-sm"
+											class="lc-input lc-input-focus rounded-lg border px-3 py-2 text-sm"
 											title="페이지당 개수"
 										>
 											{#each PAGE_SIZE_OPTIONS as size (size)}
 												<option value={String(size)}>{size}개씩</option>
 											{/each}
 										</select>
-										<input type="hidden" name="page" value="1" />
-										<input type="hidden" name="searchMode" value={searchMode} />
+										<input
+											data-testid="routes-notices-page-input-939"
+											type="hidden"
+											name="page"
+											value="1"
+										/>
+										<input
+											data-testid="routes-notices-page-input-940"
+											type="hidden"
+											name="searchMode"
+											value={searchMode}
+										/>
 										{#if isDoneFilter !== undefined}
-											<input type="hidden" name="isDone" value={String(isDoneFilter)} />
+											<input
+												data-testid="routes-notices-page-input-942"
+												type="hidden"
+												name="isDone"
+												value={String(isDoneFilter)}
+											/>
 										{/if}
 										{#if proposerQuery.trim()}
-											<input type="hidden" name="proposer" value={proposerQuery.trim()} />
+											<input
+												data-testid="routes-notices-page-input-945"
+												type="hidden"
+												name="proposer"
+												value={proposerQuery.trim()}
+											/>
 										{/if}
 									</div>
 									{#if SEMANTIC_SEARCH_ENABLED}
@@ -964,7 +989,7 @@
 														title={BOARD_SEARCH_MODE_HINTS[mode]}
 														class={`rounded-full px-3 py-1 transition-colors ${
 															searchMode === mode
-																? 'bg-[var(--lc-surface-primary)] text-[var(--lc-text-primary)] shadow-sm'
+																? 'bg-[var(--lc-surface-primary)] text-[var(--lc-text-primary)] '
 																: 'lc-text-muted hover:text-[var(--lc-text-secondary)]'
 														}`}
 													>
@@ -983,6 +1008,7 @@
 											class="lc-button-primary rounded-lg px-4 py-2"
 											data-testid="notices-filters-apply">조건 적용</button
 										><button
+											data-testid="routes-notices-page-button-985"
 											type="button"
 											class="lc-button-neutral rounded-lg border px-4 py-2"
 											onclick={cancel}>취소</button
@@ -1005,6 +1031,7 @@
 										>
 											키워드: {searchQuery.trim()}
 											<a
+												data-testid="routes-notices-page-a-1007"
 												href={buildFilterLink({ search: '' })}
 												class="lc-link ml-2"
 												aria-label="키워드 검색 해제"
@@ -1020,6 +1047,7 @@
 											<FontAwesomeIcon icon={faUser} class="h-2.5 w-2.5" />
 											제안자: {proposerQuery.trim()}
 											<a
+												data-testid="routes-notices-page-a-1022"
 												href={buildFilterLink({ proposer: '' })}
 												class="lc-link ml-1"
 												aria-label="제안자 검색 해제"
@@ -1034,6 +1062,7 @@
 										>
 											기간: {startDate || '처음'} ~ {endDate || '현재'}
 											<a
+												data-testid="routes-notices-page-a-1036"
 												href={buildFilterLink({ startDate: '', endDate: '' })}
 												class="lc-link ml-2"
 											>
@@ -1070,6 +1099,7 @@
 												미종료 항목만 (입법예고 전 포함)
 											{/if}
 											<a
+												data-testid="routes-notices-page-a-1072"
 												href={buildFilterLink({ isDone: null })}
 												class="ml-1 opacity-60 hover:opacity-100"
 												aria-label="상태 필터 해제"
@@ -1083,7 +1113,11 @@
 									>
 										정렬: {sortOrder === 'asc' ? '오름차순' : '내림차순'}
 										{#if sortOrder !== 'desc'}
-											<a href={buildFilterLink({ sortOrder: 'desc' })} class="lc-link ml-2">
+											<a
+												data-testid="routes-notices-page-a-1086"
+												href={buildFilterLink({ sortOrder: 'desc' })}
+												class="lc-link ml-2"
+											>
 												기본값
 											</a>
 										{/if}
@@ -1104,7 +1138,7 @@
 					</section>
 				{:else}
 					<section
-						class="lc-panel-card mb-5 rounded-xl border p-4 shadow-sm"
+						class="lc-panel-card mb-5 rounded-xl border p-4"
 						aria-live="polite"
 						data-testid="notices-digest-custom-view"
 					>
@@ -1117,6 +1151,7 @@
 								감지 대상 {digestNoticeNums.length.toLocaleString('ko-KR')}건
 							</span>
 							<a
+								data-testid="routes-notices-page-a-1119"
 								href="/notices"
 								class="lc-button-neutral inline-flex items-center justify-center rounded-lg border px-3 py-1.5 font-semibold transition-colors"
 							>
@@ -1128,7 +1163,7 @@
 
 				{#if boardSemantic?.mode === 'keyword_fallback'}
 					<div
-						class="lc-banner-warning mb-5 rounded-xl border p-4 shadow-sm"
+						class="lc-banner-warning mb-5 rounded-xl border p-4"
 						data-testid="notices-semantic-fallback-banner"
 					>
 						<div class="flex items-start gap-3">
