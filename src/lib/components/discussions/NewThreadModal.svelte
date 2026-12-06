@@ -1,6 +1,9 @@
 <script lang="ts">
-	import PoWChallengeStatus from '#lib/components/PoWChallengeStatus.svelte';
-	import { createPowDisplayState, type PowDisplayState } from '#lib/utils/pow-status.ts';
+	import VerificationStatus from '#lib/components/VerificationStatus.svelte';
+	import {
+		createVerificationState,
+		type VerificationState
+	} from '#lib/utils/verification-status.ts';
 	import FormFeedback from '#lib/components/FormFeedback.svelte';
 	import { FontAwesomeIcon } from '@fortawesome/svelte-fontawesome';
 	import {
@@ -16,7 +19,7 @@
 	let {
 		isOpen = false,
 		isSubmitting = false,
-		powState = createPowDisplayState(),
+		verificationState = createVerificationState(),
 		isRateLimited = false,
 		externalErrorMessage = '',
 		onSubmit,
@@ -24,7 +27,7 @@
 	}: {
 		isOpen?: boolean;
 		isSubmitting?: boolean;
-		powState?: PowDisplayState;
+		verificationState?: VerificationState;
 		isRateLimited?: boolean;
 		externalErrorMessage?: string;
 		onSubmit?: (payload: Omit<CreateThreadPayload, 'proof'>) => void;
@@ -226,9 +229,9 @@
 			</div>
 		</div>
 
-		{#if isSubmitting && powState.message}
+		{#if isSubmitting && verificationState.message}
 			<div role="status" aria-live="polite" data-testid="discussion-security-status">
-				<PoWChallengeStatus {...powState} />
+				<VerificationStatus {...verificationState} />
 			</div>
 		{/if}
 
@@ -250,7 +253,7 @@
 			>
 				{#if isSubmitting}
 					<FontAwesomeIcon icon={faSpinner} class="h-3 w-3 animate-spin" />
-					<span>{powState.message ? '보안 검증 중...' : '개설 중...'}</span>
+					<span>{verificationState.message ? '보안 검증 중...' : '개설 중...'}</span>
 				{:else}
 					<FontAwesomeIcon icon={faPaperPlane} class="h-3 w-3" />
 					<span>토론 개설하기</span>

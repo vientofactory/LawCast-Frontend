@@ -12,7 +12,11 @@
 		'/crawling-transparency': 'legal-transparency',
 		'https://pal.assembly.go.kr/': 'legal-pal',
 		'https://likms.assembly.go.kr/bill/main.do': 'legal-likms',
-		'https://opinion.lawmaking.go.kr/': 'legal-nsm'
+		'https://opinion.lawmaking.go.kr/': 'legal-nsm',
+		'https://policies.google.com/terms': 'legal-google-terms',
+		'https://policies.google.com/privacy': 'legal-google-privacy',
+		'https://discord.com/terms': 'legal-discord-terms',
+		'https://discord.com/privacy': 'legal-discord-privacy'
 	};
 </script>
 

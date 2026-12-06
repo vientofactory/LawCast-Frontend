@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { installHashguardMock } from './helpers/hashguard.ts';
+import { installRecaptchaMock } from './helpers/recaptcha.ts';
 
 const noticeNum = 2210001;
 const threadId = noticeNum * 100 + 1;
@@ -27,7 +27,7 @@ function buildRateLimitResponse(retryAfter: number): {
 
 test.describe('Client-side rate-limit handling', () => {
 	test.beforeEach(async ({ context }) => {
-		await installHashguardMock(context);
+		await installRecaptchaMock(context);
 	});
 	test.skip(!mockEnabled, 'Client-side 429 tests require DIFFCHAIN_UI_MOCK=1.');
 

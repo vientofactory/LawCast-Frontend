@@ -12,7 +12,10 @@ export const variables = defineEnvVars({
 	E2E_NOTIFICATIONS: { static: true, schema: (input) => input ?? '' },
 	PUBLIC_SEMANTIC_SEARCH_ENABLED: { public: true, schema: (input) => input ?? '' },
 	E2E_FORCE_403: { static: true, schema: (input) => input ?? '' },
-	PUBLIC_HASHGUARD_URL: { public: true, schema: (input) => input ?? '' },
+	PUBLIC_RECAPTCHA_SITE_KEY: {
+		public: true,
+		schema: (input) => input ?? '6LfIj0AuAAAAAG4qsFmYDAKSnJ_IgfCmDr89E9eL'
+	},
 	DIFFCHAIN_UI_MOCK: { static: true, schema: (input) => input ?? '' },
 	DIFFCHAIN_UI_MOCK_NSM_DEGRADED: { static: true, schema: (input) => input ?? '' },
 	E2E_DISTINCT_CLIENT_IPS: { static: true, schema: (input) => input ?? '' },

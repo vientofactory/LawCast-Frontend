@@ -3,8 +3,6 @@
 	import WebhookRegistrationForm from '#lib/components/WebhookRegistrationForm.svelte';
 	import WebPushConsentForm from '#lib/components/WebPushConsentForm.svelte';
 	import { refreshAll } from '$app/navigation';
-	import { onMount } from 'svelte';
-	import { warmupHashGuardWorker } from '#lib/hashguard-worker.ts';
 	import { page } from '$app/state';
 	import SeoHead from '#lib/components/SeoHead.svelte';
 
@@ -13,14 +11,6 @@
 	async function handleWebhookRegistered() {
 		await refreshAll();
 	}
-
-	onMount(async () => {
-		try {
-			await warmupHashGuardWorker();
-		} catch (e) {
-			console.error('Failed to warm up hash guard worker:', e);
-		}
-	});
 </script>
 
 <SeoHead

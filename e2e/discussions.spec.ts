@@ -1,6 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
-import { installHashguardMock } from './helpers/hashguard';
-import { readModalTransitionSample, startModalTransitionSample } from './helpers/modal-transition';
+import { installRecaptchaMock } from './helpers/recaptcha.ts';
+import {
+	readModalTransitionSample,
+	startModalTransitionSample
+} from './helpers/modal-transition.ts';
 
 // Consent UI has its own suite; these flows model a visitor who declined analytics.
 test.beforeEach(async ({ page }) => {
@@ -75,7 +78,7 @@ async function openNewThreadModal(page: Page): Promise<void> {
 
 test.describe('Discussion UI', () => {
 	test.beforeEach(async ({ context }) => {
-		await installHashguardMock(context);
+		await installRecaptchaMock(context);
 	});
 	test.skip(!mockEnabled, 'Discussion UI tests require DIFFCHAIN_UI_MOCK=1.');
 

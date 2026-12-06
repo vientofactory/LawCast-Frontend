@@ -3,7 +3,7 @@
 // Runtime types generated with workerd@1.20260811.1 2026-08-15 nodejs_compat
 interface __BaseEnv_Env {
 	API_BASE_URL: string;
-	PUBLIC_HASHGUARD_URL: string;
+	PUBLIC_RECAPTCHA_SITE_KEY: string;
 	PUBLIC_DISCORD_SERVER_URL: string;
 	PUBLIC_DISCORD_SERVER_ID: string;
 	PUBLIC_CF_UNDER_ATTACK_RELOAD_ENABLED: string;
@@ -20,7 +20,7 @@ declare namespace NodeJS {
 		Pick<
 			Cloudflare.Env,
 			| 'API_BASE_URL'
-			| 'PUBLIC_HASHGUARD_URL'
+			| 'PUBLIC_RECAPTCHA_SITE_KEY'
 			| 'PUBLIC_DISCORD_SERVER_URL'
 			| 'PUBLIC_DISCORD_SERVER_ID'
 			| 'PUBLIC_CF_UNDER_ATTACK_RELOAD_ENABLED'
