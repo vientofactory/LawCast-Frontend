@@ -7,8 +7,8 @@ import * as env from '$app/env/private';
  * One machine would otherwise be one per-visitor rate-limit bucket on the
  * backend (30 reads/60s), so a full run trips it mid-suite and the rate-limit
  * overlay blocks clicks — production never looks like this, because each
- * visitor brings its own IP. Writes stay out: proof-of-work and discussion
- * author ids are bound to the visitor IP. Null when the flag is off, so callers
+ * visitor brings its own IP. Writes stay out: rate limits and discussion
+ * author IDs depend on the visitor IP. Null when the flag is off, so callers
  * fall back to lib/server/client-ip.ts.
  */
 // RFC 5737 documentation ranges: real-looking, never routable.

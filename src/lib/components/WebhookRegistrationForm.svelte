@@ -1,11 +1,14 @@
 <script lang="ts">
 	import Alert from '#lib/components/Alert.svelte';
 	import { apiClient } from '#lib/api/client.ts';
-	import { executePowInWorker, type PowStatus } from '#lib/hashguard-worker.ts';
-	import { applyPowStatus, createPowDisplayState } from '#lib/utils/pow-status.ts';
+	import { executeRecaptcha, type VerificationProgress } from '#lib/recaptcha.ts';
+	import {
+		applyVerificationStatus,
+		createVerificationState
+	} from '#lib/utils/verification-status.ts';
 	import { validateDiscordWebhookUrl, normalizeWebhookUrl } from '#lib/utils/helpers.ts';
 	import WebhookGuide from './WebhookGuide.svelte';
-	import PoWChallengeStatus from './PoWChallengeStatus.svelte';
+	import VerificationStatus from './VerificationStatus.svelte';
 	import { FontAwesomeIcon } from '@fortawesome/svelte-fontawesome';
 	import { faSpinner, faShieldHalved, faPlus } from '@fortawesome/free-solid-svg-icons';
 	import { faDiscord } from '@fortawesome/free-brands-svg-icons';
@@ -29,9 +32,9 @@
 
 	let newWebhookUrl = $state('');
 	let isSubmitting = $state(false);
-	let isSolvingPoW = $state(false);
+	let isVerifying = $state(false);
 	let feedback: { type: 'success' | 'error'; message: string } | null = $state(null);
-	let powState = $state(createPowDisplayState());
+	let verificationState = $state(createVerificationState());
 
 	function clearFeedback() {
 		feedback = null;
@@ -44,8 +47,8 @@
 		else onError(message);
 	}
 
-	function updatePowStatus(status: PowStatus) {
-		powState = applyPowStatus(powState, status);
+	function updateVerificationStatus(status: VerificationProgress) {
+		verificationState = applyVerificationStatus(verificationState, status);
 	}
 
 	async function addWebhook() {
@@ -57,7 +60,7 @@
 		}
 
 		// Prevent duplicate submission
-		if (isSubmitting || isSolvingPoW) {
+		if (isSubmitting || isVerifying) {
 			return;
 		}
 
@@ -66,12 +69,12 @@
 
 		try {
 			// Run spam-prevention checks
-			isSolvingPoW = true;
-			powState = createPowDisplayState('보안 검증을 준비하고 있어요...');
+			isVerifying = true;
+			verificationState = createVerificationState('보안 검증을 준비하고 있어요...');
 
-			const proof = await executePowInWorker('webhook-registration', updatePowStatus);
-			isSolvingPoW = false;
-			powState = createPowDisplayState();
+			const proof = await executeRecaptcha('webhook-registration', updateVerificationStatus);
+			isVerifying = false;
+			verificationState = createVerificationState();
 
 			// Normalize URL
 			const normalizedUrl = normalizeWebhookUrl(newWebhookUrl);
@@ -89,8 +92,8 @@
 				showFeedback('error', result.message || '웹훅 등록에 실패했습니다.');
 			}
 		} catch (err: unknown) {
-			isSolvingPoW = false;
-			powState = createPowDisplayState();
+			isVerifying = false;
+			verificationState = createVerificationState();
 			if (err instanceof Error) {
 				showFeedback('error', err.message);
 			} else {
@@ -98,8 +101,8 @@
 			}
 		} finally {
 			isSubmitting = false;
-			if (!isSolvingPoW) {
-				powState = createPowDisplayState();
+			if (!isVerifying) {
+				verificationState = createVerificationState();
 			}
 		}
 	}
@@ -176,10 +179,10 @@
 		<button
 			data-testid="lib-components-webhookregistrationform-button-174"
 			type="submit"
-			disabled={isSubmitting || isInitialLoading || isSolvingPoW}
+			disabled={isSubmitting || isInitialLoading || isVerifying}
 			class="lc-button-primary flex w-full cursor-pointer items-center justify-center rounded-xl px-6 py-3 font-semibold transition-all duration-200 hover:-translate-y-0.5 disabled:transform-none disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
 		>
-			{#if isSolvingPoW}
+			{#if isVerifying}
 				<FontAwesomeIcon icon={faShieldHalved} class="mr-2 h-4 w-4 animate-pulse" />
 				스팸 방지 검증 중...
 			{:else if isSubmitting}
@@ -190,13 +193,8 @@
 				웹훅 등록
 			{/if}
 		</button>
-		{#if isSolvingPoW}
-			<PoWChallengeStatus
-				message={powState.message}
-				estimatedRemainingMs={powState.estimatedRemainingMs}
-				hashRate={powState.hashRate}
-				difficultyBits={powState.difficultyBits}
-			/>
+		{#if isVerifying}
+			<VerificationStatus message={verificationState.message} />
 		{/if}
 	</form>
 

@@ -39,6 +39,12 @@
 		"e2e/mcp-cleanup.spec.ts",
 		"e2e/responsive.spec.ts",
 		"e2e/discussion-comment-feedback.spec.ts",
-		"e2e/load-failures.spec.ts"
+		"e2e/load-failures.spec.ts",
+		"e2e/recaptcha.spec.ts",
+		"e2e/discussions.spec.ts",
+		"e2e/rate-limit-client.spec.ts",
+		"e2e/recaptcha-footer.spec.ts",
+		"e2e/legal.spec.ts",
+		"e2e/legal-notices.spec.ts"
 	]
 }

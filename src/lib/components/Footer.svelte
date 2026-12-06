@@ -71,6 +71,29 @@
 				LawCast는 대한민국 국회가 운영하거나 보증하는 공식 서비스가 아닙니다. 자료의 출처와 이용에
 				관한 안내는 법적 고지를 확인해 주세요.
 			</p>
+			<p
+				class="lc-text-secondary text-center text-sm sm:text-left"
+				data-testid="footer-recaptcha-notice"
+			>
+				이 사이트는 reCAPTCHA로 보호되며, Google의
+				<a
+					href="https://policies.google.com/privacy"
+					class="lc-link whitespace-nowrap"
+					data-testid="footer-recaptcha-privacy"
+					aria-label="Google 개인정보처리방침 (새 탭에서 열기)"
+					target="_blank"
+					rel="noopener noreferrer">개인정보처리방침</a
+				>
+				및
+				<a
+					href="https://policies.google.com/terms"
+					class="lc-link whitespace-nowrap"
+					data-testid="footer-recaptcha-terms"
+					aria-label="Google 서비스 약관 (새 탭에서 열기)"
+					target="_blank"
+					rel="noopener noreferrer">서비스 약관</a
+				>이 적용됩니다.
+			</p>
 			<div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 sm:justify-start">
 				<p class="lc-text-secondary text-sm">
 					Powered by <a

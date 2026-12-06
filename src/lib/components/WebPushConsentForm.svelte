@@ -7,9 +7,12 @@
 	import { disclosureSlide, disclosureFade } from '#lib/utils/disclosure-motion.ts';
 	import { dev } from '$app/env';
 	import { apiClient } from '#lib/api/client.ts';
-	import { executePowInWorker, type PowStatus } from '#lib/hashguard-worker.ts';
-	import { applyPowStatus, createPowDisplayState } from '#lib/utils/pow-status.ts';
-	import PoWChallengeStatus from './PoWChallengeStatus.svelte';
+	import { executeRecaptcha, type VerificationProgress } from '#lib/recaptcha.ts';
+	import {
+		applyVerificationStatus,
+		createVerificationState
+	} from '#lib/utils/verification-status.ts';
+	import VerificationStatus from './VerificationStatus.svelte';
 	import type FullUnsubscribeConfirmModal from './FullUnsubscribeConfirmModal.svelte';
 	import { FontAwesomeIcon } from '@fortawesome/svelte-fontawesome';
 	import {
@@ -52,7 +55,7 @@
 	let swActiveState: string | null = $state(null);
 	let subscriptionEndpointPreview: string | null = $state(null);
 	let lastDebugUpdatedAt: string | null = $state(null);
-	let isSolvingPoW = $state(false);
+	let isVerifying = $state(false);
 	let isFullUnsubscribeOpen = $state(false);
 	let isFullUnsubscribeConfirmOpen = $state(false);
 	let feedback: { type: 'success' | 'error'; message: string } | null = $state(null);
@@ -60,7 +63,7 @@
 		ComponentProps<typeof FullUnsubscribeConfirmModal>
 	> | null = $state(null);
 	let pendingReplacement: { endpoint: string; p256dh: string; auth: string } | null = $state(null);
-	let powState = $state(createPowDisplayState());
+	let verificationState = $state(createVerificationState());
 
 	const replacementStorageKey = 'lawcast-pending-push-replacement';
 
@@ -94,8 +97,8 @@
 		return null;
 	}
 
-	function updatePowStatus(status: PowStatus) {
-		powState = applyPowStatus(powState, status);
+	function updateVerificationStatus(status: VerificationProgress) {
+		verificationState = applyVerificationStatus(verificationState, status);
 	}
 
 	function clearFeedback() {
@@ -207,7 +210,7 @@
 	}
 
 	async function enableWebPush() {
-		if (isSubmitting || isSolvingPoW || !isSupported) return;
+		if (isSubmitting || isVerifying || !isSupported) return;
 
 		clearFeedback();
 		isSubmitting = true;
@@ -218,13 +221,6 @@
 			if (!isPushEnabledByServer || !vapidPublicKey) {
 				throw new Error('서버 웹 푸시가 비활성화되어 있습니다. 관리자에게 문의해 주세요.');
 			}
-
-			isSolvingPoW = true;
-			powState = createPowDisplayState('보안 검증을 준비하고 있어요...');
-
-			const proof = await executePowInWorker('webpush-subscription', updatePowStatus);
-			isSolvingPoW = false;
-			powState = createPowDisplayState();
 
 			const permission = await Notification.requestPermission();
 			isPermissionDenied = permission === 'denied';
@@ -263,6 +259,13 @@
 			}
 
 			const payload = extractSubscriptionPayload(subscription);
+			isVerifying = true;
+			verificationState = createVerificationState('보안 검증을 준비하고 있어요...');
+
+			const proof = await executeRecaptcha('webpush-subscription', updateVerificationStatus);
+			isVerifying = false;
+			verificationState = createVerificationState();
+
 			await apiClient.registerWebPushSubscription({
 				...payload,
 				proof,
@@ -293,16 +296,16 @@
 			isDiscussionBound = false;
 			await refreshDebugState(currentSubscription);
 
-			isSolvingPoW = false;
-			powState = createPowDisplayState();
+			isVerifying = false;
+			verificationState = createVerificationState();
 			showFeedback(
 				'error',
 				error instanceof Error ? error.message : '웹 푸시 활성화에 실패했습니다.'
 			);
 		} finally {
 			isSubmitting = false;
-			if (!isSolvingPoW) {
-				powState = createPowDisplayState();
+			if (!isVerifying) {
+				verificationState = createVerificationState();
 			}
 		}
 	}
@@ -488,7 +491,7 @@
 						type="button"
 						data-testid="notice-push-toggle"
 						onclick={() => (isNoticeNotificationsEnabled ? disableWebPush() : enableWebPush())}
-						disabled={isSubmitting || isSolvingPoW}
+						disabled={isSubmitting || isVerifying}
 						class="lc-theme-switch inline-flex cursor-pointer items-center rounded-full transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50"
 						role="switch"
 						aria-checked={isNoticeNotificationsEnabled}
@@ -569,7 +572,7 @@
 						type="button"
 						data-testid="discussion-push-toggle"
 						onclick={() => (isDiscussionBound ? disableDiscussionWebPush() : enableWebPush())}
-						disabled={isSubmitting || isSolvingPoW}
+						disabled={isSubmitting || isVerifying}
 						class="lc-theme-switch inline-flex cursor-pointer items-center rounded-full transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50"
 						role="switch"
 						aria-checked={isDiscussionBound}
@@ -589,15 +592,8 @@
 			</section>
 		{/if}
 
-		{#if isSolvingPoW}
-			<PoWChallengeStatus
-				message={powState.message}
-				estimatedRemainingMs={powState.estimatedRemainingMs}
-				hashRate={powState.hashRate}
-				difficultyBits={powState.difficultyBits}
-				messageSpacingClass="mt-3"
-				metricsSpacingClass="mt-2"
-			/>
+		{#if isVerifying}
+			<VerificationStatus message={verificationState.message} messageSpacingClass="mt-3" />
 		{/if}
 
 		{#if dev}

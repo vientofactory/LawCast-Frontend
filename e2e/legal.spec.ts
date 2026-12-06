@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { auditResponsiveLayout, responsiveCases } from 'lawcast-frontend-mcp/responsive-audit';
 import { waitForHydratedThemeSwitch } from './helpers/hydration.ts';
-import { expectHeadMetadata } from './helpers/head-metadata';
+import { expectHeadMetadata } from './helpers/head-metadata.ts';
 
 // Consent UI has its own suite; these flows model a visitor who declined analytics.
 test.beforeEach(async ({ page }) => {
@@ -31,14 +32,14 @@ test('history preserves the initial body and navigates back to the reinforced cu
 }, testInfo) => {
 	await page.goto('/legal');
 	await waitForHydratedThemeSwitch(page.getByRole('switch', { name: /테마로 전환/ }).first());
-	await expect(page.getByTestId('legal-version')).toContainText('2026-11-27.1');
+	await expect(page.getByTestId('legal-version')).toContainText('2026-12-06.1');
 	await expect(page.getByTestId('legal-body')).toContainText(
 		'입법정보의 접근성과 탐색 편의를 높이는 것'
 	);
 	await page.getByTestId('legal-history-link').click();
 	await expect(page).toHaveURL(/#legal-history-title$/);
 	const history = page.getByTestId('legal-history');
-	await expect(history.getByRole('link')).toHaveCount(4);
+	await expect(history.getByRole('link')).toHaveCount(5);
 	await expect(history).toContainText('최초 법적 고지');
 	await expect(history).not.toContainText('윤문');
 	await expect(history).not.toContainText('문체 정리');
@@ -51,9 +52,9 @@ test('history preserves the initial body and navigates back to the reinforced cu
 	await expectHeadMetadata(page, { canonical: /\/legal\/versions\/2026-11-26\.1$/ });
 	await expect(page.locator('a[role="doc-noteref"]')).toHaveCount(11);
 	await page.goBack();
-	await expect(page.getByTestId('legal-version')).toContainText('2026-11-27.1');
+	await expect(page.getByTestId('legal-version')).toContainText('2026-12-06.1');
 	await page.getByTestId('legal-permalink').click();
-	await expect(page).toHaveURL(/\/legal\/versions\/2026-11-27\.1$/);
+	await expect(page).toHaveURL(/\/legal\/versions\/2026-12-06\.1$/);
 });
 
 test('serves the legal notice with sources in server-rendered HTML', async ({ request }) => {
@@ -122,7 +123,7 @@ test('rights inquiries open an email draft with the displayed subject and body t
 	]) {
 		expect(body).toContain(label);
 	}
-	await expect(page.getByTestId('legal-history').getByRole('link')).toHaveCount(4);
+	await expect(page.getByTestId('legal-history').getByRole('link')).toHaveCount(5);
 });
 
 test('legal notice stays readable and accessible across themes and viewports', async ({
@@ -235,3 +236,47 @@ test('the current notice renders open-source and third-party responsibility guid
 		'공식 사이트와 운영상 관련이 없으며'
 	);
 });
+
+test('the current notice separates third-party terms and preserves the prior published body', async ({
+	page,
+	request
+}) => {
+	const response = await request.get('/legal');
+	expect(response.status()).toBe(200);
+	expect(await response.text()).toContain('legal-third-party');
+	await page.goto('/legal');
+	const section = page.locator('section[aria-labelledby="legal-third-party"]');
+	await expect(section).toContainText('이용약관·개인정보처리방침');
+	await expect(section).toContainText('별도로 적용됩니다');
+	await expect(section).toContainText('법령상 배제할 수 없는 책임');
+	for (const [id, href] of [
+		['legal-google-terms', 'https://policies.google.com/terms'],
+		['legal-google-privacy', 'https://policies.google.com/privacy'],
+		['legal-discord-terms', 'https://discord.com/terms'],
+		['legal-discord-privacy', 'https://discord.com/privacy']
+	]) {
+		const link = section.getByTestId(id);
+		await expect(link).toHaveAttribute('href', href);
+		await link.focus();
+		await expect(link).toBeFocused();
+	}
+	await page.getByTestId('legal-history-2026-11-27.1').click();
+	await expect(page.getByTestId('legal-archive-banner')).toBeVisible();
+	await expect(page.locator('section[aria-labelledby="legal-third-party"]')).toHaveCount(0);
+	await expect(page.getByTestId('legal-body')).toContainText('MIT 라이선스 하에 배포되는 오픈소스');
+	await page.getByTestId('legal-current').click();
+	await expect(page.locator('section[aria-labelledby="legal-third-party"]')).toBeVisible();
+});
+
+for (const path of ['/legal', '/legal/versions/2026-12-06.1']) {
+	test(`keeps the third-party notice responsive across the full matrix on ${path}`, async ({
+		page
+	}, testInfo) => {
+		test.setTimeout(240_000);
+		await page.goto(path);
+		await expect(page.getByTestId('legal-version')).toContainText('2026-12-06.1');
+		const result = await auditResponsiveLayout(page, testInfo.outputPath('responsive'));
+		expect(result.runs).toHaveLength(responsiveCases.length);
+		expect(result.passed, JSON.stringify(result.invalid)).toBe(true);
+	});
+}

@@ -39,13 +39,13 @@ DIFFCHAIN_UI_MOCK=1 npm run dev
 
 ```env
 API_BASE_URL=http://localhost:3001/api
-PUBLIC_HASHGUARD_URL=https://hashguard.viento.me
+PUBLIC_RECAPTCHA_SITE_KEY=your-recaptcha-v3-site-key
 PUBLIC_SEMANTIC_SEARCH_ENABLED=false
 PUBLIC_CF_UNDER_ATTACK_RELOAD_ENABLED=false
 ```
 
 - `API_BASE_URL`: 서버에서 접근할 백엔드 주소. 기본 `http://localhost:3001/api`입니다. 브라우저는 이 주소로 직접 요청하지 않습니다. `PUBLIC_API_BASE_URL`만 설정해서는 일반 API 프록시 주소가 바뀌지 않습니다.
-- `PUBLIC_HASHGUARD_URL`: 작업증명 서버. 기본 `https://hashguard.viento.me`입니다.
+- `PUBLIC_RECAPTCHA_SITE_KEY`: Google reCAPTCHA 관리 콘솔에서 서비스 도메인을 등록하고 발급받은 v3 사이트 키를 설정합니다. 비밀 키는 프론트엔드가 아닌 백엔드의 `RECAPTCHA_SECRET_KEY`에 설정합니다.
 - `PUBLIC_SEMANTIC_SEARCH_ENABLED`: 의미 검색 컨트롤과 전용 페이지 활성화. 미설정 시 꺼지며 `true`, `1`, `yes`, `on`으로 켭니다. 백엔드와 의미 검색 엔진 연결도 별도로 준비해야 합니다.
 - `PUBLIC_CF_UNDER_ATTACK_RELOAD_ENABLED`: Cloudflare 챌린지 감지 후 자동 재로드 여부. 기본은 꺼짐입니다.
 - `PUBLIC_DISCORD_SERVER_URL`, `PUBLIC_DISCORD_SERVER_ID`: 선택적인 Discord 커뮤니티 링크·위젯 설정입니다.
@@ -162,12 +162,12 @@ HTTPS 또는 localhost에서 PWA 설치와 Web Push 서비스워커(`/sw.js`)를
 - `static/`: 아이콘·폰트·서비스워커 등 정적 파일.
 - `e2e/`, `playwright-configs/`: 브라우저 테스트와 실행 환경.
 
-## 라이선스
-
-MIT
-
 ### 인증된 서버 간 원본 경로
 
 프로덕션의 서버 측 API 호출은 `API_SERVICE_URL`과 `API_SERVICE_TOKEN`을 함께 설정하면 인증된 HTTPS 원본을 사용합니다. 두 값은 서버 전용 런타임 바인딩이며 브라우저에 공개하지 않습니다. 기존 `API_BASE_URL`은 로컬 개발과 명시적 롤백을 위해 유지합니다.
 
-프론트엔드는 방문자가 보낸 서비스 인증 헤더를 제거하고 서버의 키만 사용합니다. 방문자 IP 전달과 백엔드의 기존 호출 제한·작업증명 검증은 유지하며 인증키 누출을 막기 위해 상위 API의 리다이렉트는 따르지 않습니다. 프로덕션 원본은 HTTPS가 필수입니다. 원본 프록시와 자동 인증서 갱신 운영 절차는 루트 저장소 `ops/lawcast-origin/README.md`에 기록합니다.
+프론트엔드는 방문자가 보낸 서비스 인증 헤더를 제거하고 서버의 키만 사용합니다. 방문자 IP 전달과 백엔드의 기존 호출 제한·reCAPTCHA 검증은 유지하며 인증키 누출을 막기 위해 상위 API의 리다이렉트는 따르지 않습니다. 프로덕션 원본은 HTTPS가 필수입니다. 원본 프록시와 자동 인증서 갱신 운영 절차는 루트 저장소 `ops/lawcast-origin/README.md`에 기록합니다.
+
+## 라이선스
+
+MIT

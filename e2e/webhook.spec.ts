@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { installHashguardMock } from './helpers/hashguard.ts';
+import { installRecaptchaMock } from './helpers/recaptcha.ts';
 import {
 	readModalTransitionSample,
 	startModalTransitionSample
@@ -228,7 +228,7 @@ test.describe('Expired push subscription recovery', () => {
 			failRegistrationOnce?: boolean;
 		} = {}
 	) {
-		await installHashguardMock(page.context());
+		await installRecaptchaMock(page.context());
 		await page.context().addInitScript(
 			({ oldEndpoint, newEndpoint, unsubscribeFails }) => {
 				if (!('PushManager' in window))

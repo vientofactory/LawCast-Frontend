@@ -1,6 +1,9 @@
 <script lang="ts">
-	import { executePowInWorker } from '#lib/hashguard-worker.ts';
-	import { applyPowStatus, createPowDisplayState } from '#lib/utils/pow-status.ts';
+	import { executeRecaptcha } from '#lib/recaptcha.ts';
+	import {
+		applyVerificationStatus,
+		createVerificationState
+	} from '#lib/utils/verification-status.ts';
 	import Alert from '#lib/components/Alert.svelte';
 	import Header from '#lib/components/Header.svelte';
 	import { afterNavigate, goto } from '$app/navigation';
@@ -65,7 +68,7 @@
 
 	let comments = $derived(discussionData?.comments ?? []);
 	let isSubmittingComment = $state(false);
-	let powState = $state(createPowDisplayState());
+	let verificationState = $state(createVerificationState());
 	let isActionModalOpen = $state(false);
 	let actionModalMode: 'edit-comment' | 'delete-comment' | 'toggle-thread-status' =
 		$state('delete-comment');
@@ -257,20 +260,20 @@
 	async function handleAddComment(payload: Omit<CreateCommentPayload, 'proof'>) {
 		if (isSubmittingComment) return;
 		isSubmittingComment = true;
-		powState = createPowDisplayState('보안 검증을 준비하고 있어요...');
+		verificationState = createVerificationState('보안 검증을 준비하고 있어요...');
 		errorMessage = '';
 		if (!discussionData) {
 			errorMessage = '토론 내용을 불러온 후 다시 시도해 주세요.';
 			isSubmittingComment = false;
-			powState = createPowDisplayState();
+			verificationState = createVerificationState();
 			return;
 		}
 		try {
 			const wasFirstOpinion = discussionData.comments.length === 1;
-			const proof = await executePowInWorker('discussion-comment', (status) => {
-				powState = applyPowStatus(powState, status);
+			const proof = await executeRecaptcha('discussion-comment', (status) => {
+				verificationState = applyVerificationStatus(verificationState, status);
 			});
-			powState = createPowDisplayState();
+			verificationState = createVerificationState();
 			const newComment = await apiClient.addDiscussionComment(data.threadId, { ...payload, proof });
 			discussionData = {
 				...discussionData,
@@ -292,7 +295,7 @@
 			errorMessage = discussionErrorMessage(err, '의견 등록 중 오류가 발생했습니다.');
 		} finally {
 			isSubmittingComment = false;
-			powState = createPowDisplayState();
+			verificationState = createVerificationState();
 		}
 	}
 
@@ -580,7 +583,7 @@
 						{thread}
 						{comments}
 						{isSubmittingComment}
-						{powState}
+						{verificationState}
 						isRateLimited={rateLimitRemaining > 0}
 						{rateLimitRemaining}
 						onRetryRateLimit={reloadThread}
