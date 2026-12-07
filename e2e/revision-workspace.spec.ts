@@ -108,7 +108,23 @@ test('starts a mobile comparison from a record and returns to the same action on
 	await page.goto('/notices/2210001?timeline=true');
 	const action = page.getByTestId('revision-previous-2');
 	await action.focus();
-	const before = await page.evaluate(() => scrollY);
+	const before = await page.evaluate(() => ({
+		scroll: scrollY,
+		header: document.querySelector('[data-testid="site-header"]')!.getBoundingClientRect().height,
+		action: document.querySelector('[data-testid="revision-previous-2"]')!.getBoundingClientRect()
+			.top
+	}));
+	async function expectReadingPosition() {
+		const after = await page.evaluate(() => ({
+			scroll: scrollY,
+			header: document.querySelector('[data-testid="site-header"]')!.getBoundingClientRect().height,
+			action: document.querySelector('[data-testid="revision-previous-2"]')!.getBoundingClientRect()
+				.top
+		}));
+		// Native anchoring compensates for the intentional header height change.
+		expect(Math.abs(after.scroll - before.scroll - (after.header - before.header))).toBeLessThan(3);
+		expect(Math.abs(after.action - before.action)).toBeLessThan(3);
+	}
 	await page.evaluate(async () => {
 		await Reflect.get(window, 'releaseHistoryFonts')();
 		await new Promise<void>((resolve) =>
@@ -117,13 +133,13 @@ test('starts a mobile comparison from a record and returns to the same action on
 			)
 		);
 	});
-	expect(Math.abs((await page.evaluate(() => scrollY)) - before)).toBeLessThan(3);
+	await expectReadingPosition();
 	await page.keyboard.press('Enter');
 	await expect(page.getByTestId('revision-comparison')).toBeVisible();
 	await expect(page.getByTestId('revision-records')).toBeHidden();
 	await page.getByTestId('compare-clear').click();
 	await expect(action).toBeFocused();
-	expect(Math.abs((await page.evaluate(() => scrollY)) - before)).toBeLessThan(3);
+	await expectReadingPosition();
 });
 
 test('retains selection and visible actions across responsive layout changes', async ({ page }) => {
