@@ -4,6 +4,9 @@ import { auditResponsiveLayout, responsiveCases } from 'lawcast-frontend-mcp/res
 import { waitForHydratedThemeSwitch } from './helpers/hydration.ts';
 import { expectHeadMetadata } from './helpers/head-metadata.ts';
 
+// Retain the exact browser API and network timeline when a complete audit stalls.
+test.use({ trace: 'retain-on-failure' });
+
 // Consent UI has its own suite; these flows model a visitor who declined analytics.
 test.beforeEach(async ({ page }) => {
 	await page.addInitScript(() => localStorage.setItem('lawcast-cookie-consent', 'declined'));
@@ -272,8 +275,7 @@ for (const path of ['/legal', '/legal/versions/2026-12-06.1']) {
 	test(`keeps the third-party notice responsive across the full matrix on ${path}`, async ({
 		page
 	}, testInfo) => {
-		// Budget all 40 reload, scroll, font-settlement and full-page capture states on CI.
-		test.setTimeout(responsiveCases.length * 15_000);
+		test.setTimeout(240_000);
 		await page.goto(path);
 		await expect(page.getByTestId('legal-version')).toContainText('2026-12-06.1');
 		const result = await auditResponsiveLayout(page, testInfo.outputPath('responsive'));

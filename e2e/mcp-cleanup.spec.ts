@@ -1,6 +1,9 @@
 import { test, expect } from '@playwright/test';
 import { auditResponsiveLayout } from 'lawcast-frontend-mcp/responsive-audit';
 
+// Retain the exact browser API and network timeline when a complete audit stalls.
+test.use({ trace: 'retain-on-failure' });
+
 // Each public template exercises the same fixed 40-case MCP runner.
 for (const route of [
 	'/',
