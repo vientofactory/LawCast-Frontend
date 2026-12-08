@@ -1262,3 +1262,45 @@ details[data-disclosure-state='closing'] > .lc-disclosure-trigger > .lc-disclosu
 		padding: 10px 12px;
 	}
 }
+
+/* The app shell owns system insets; nested content retains its existing gutters. */
+:root {
+	--lc-viewport-height: 100dvh;
+	--lc-keyboard-inset: 0px;
+	--lc-viewport-top: 0px;
+	--lc-app-nav-height: 0px;
+}
+body {
+	padding-bottom: max(env(safe-area-inset-bottom), var(--lc-app-nav-height));
+}
+.lc-header-container,
+.lc-main {
+	padding-inline-start: max(var(--lc-page-gutter), env(safe-area-inset-left));
+	padding-inline-end: max(var(--lc-page-gutter), env(safe-area-inset-right));
+}
+.lc-header-shell {
+	padding-top: env(safe-area-inset-top);
+}
+.lc-filter-dialog {
+	max-height: min(90dvh, 52rem, calc(var(--lc-viewport-height) - 2rem));
+	inset-block-start: var(--lc-viewport-top);
+	inset-block-end: var(--lc-keyboard-inset);
+}
+.lc-mobile-menu-panel {
+	max-height: var(--lc-viewport-height);
+	padding-top: max(1.5rem, env(safe-area-inset-top));
+	padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+.lc-mobile-menu-overlay {
+	top: var(--lc-viewport-top);
+	bottom: auto;
+	height: var(--lc-viewport-height);
+}
+footer > div:has([data-testid='footer-brand']) {
+	padding-inline-start: max(var(--lc-page-gutter), env(safe-area-inset-left));
+	padding-inline-end: max(var(--lc-page-gutter), env(safe-area-inset-right));
+}
+.lc-cookie-consent {
+	bottom: var(--lc-app-nav-height);
+}

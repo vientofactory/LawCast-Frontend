@@ -1,5 +1,9 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
+	import { attachAppViewport } from '#lib/utils/app-viewport.ts';
+	onMount(attachAppViewport);
 	import '../app.css';
+	import AppConnectionStatus from '#lib/components/AppConnectionStatus.svelte';
 	import ServerOfflineState from '#lib/components/ServerOfflineState.svelte';
 	import { isServerUnavailable } from '#lib/utils/request-failure.ts';
 	import { refreshAll } from '$app/navigation';
@@ -44,11 +48,7 @@
 	afterNavigate((navigation) => {
 		if (navigation.shallow && navigation.type === 'goto') return;
 
-		// Let SvelteKit reset normal navigation and honor explicit noScroll options.
-		// Override history restoration only; hash destinations keep native behavior.
-		if (navigation.type === 'popstate' && !navigation.to?.url.hash) {
-			window.scrollTo({ left: 0, top: 0, behavior: 'instant' });
-		}
+		// SvelteKit owns normal, noScroll, hash and history scroll restoration.
 
 		// Report initial and SPA page views only after analytics consent.
 		if (!GTM_CONTAINER_ID) return;
@@ -152,6 +152,7 @@
 
 <PwaInstallPrompt />
 
+<AppConnectionStatus />
 <NotificationViewport />
 
 {#if import.meta.env.DEV}

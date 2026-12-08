@@ -1,4 +1,4 @@
-import { measureContrast } from './helpers/contrast';
+import { measureContrast } from './helpers/contrast.ts';
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
@@ -302,12 +302,23 @@ test.describe('PWA', () => {
 				await caches.open('lawcast-pwa-v2')
 			).put('/brand/icon-192.png', new Response('old icon'));
 			await caches.open('unrelated-cache');
+			await (
+				await caches.open('lawcast-saved-notices-v1')
+			).put('/__saved-notices/2210001', new Response('selected original'));
 		});
 		await openApp(page);
 		const names = await page.evaluate(() => caches.keys());
-		expect(names).toContain('lawcast-pwa-v9');
+		expect(names).toContain('lawcast-pwa-v10');
+		expect(names).toContain('lawcast-saved-notices-v1');
 		expect(names).toContain('unrelated-cache');
 		expect(names).not.toContain('lawcast-pwa-v2');
+		expect(
+			await page.evaluate(async () =>
+				(
+					await (await caches.open('lawcast-saved-notices-v1')).match('/__saved-notices/2210001')
+				)?.text()
+			)
+		).toBe('selected original');
 	});
 
 	test('uses reachable brand assets in push notification options', async ({ request }) => {
@@ -1171,4 +1182,126 @@ test.describe('PWA', () => {
 		await expect(page.getByTestId('pwa-install-error')).toHaveCount(0);
 		await expect(page.getByTestId('pwa-install-prompt')).toBeHidden();
 	});
+});
+
+test('saves only a selected original and reads and deletes it offline', async ({
+	page,
+	context
+}) => {
+	await openApp(page);
+	await page.goto('/notices/2210001');
+	const save = page.getByTestId('save-notice');
+	await expect(save).toBeEnabled();
+	expect(await page.evaluate(() => caches.has('lawcast-saved-notices-v1'))).toBe(false);
+	await save.click();
+	await expect(save).toHaveText('저장한 원문 삭제');
+	const saved = await page.evaluate(async () =>
+		(await (
+			await caches.open('lawcast-saved-notices-v1')
+		).match('/__saved-notices/2210001'))!.json()
+	);
+	expect(Object.keys(saved).sort()).toEqual(['content', 'num', 'revision', 'savedAt', 'title']);
+	expect(saved.num).toBe(2210001);
+	expect(saved.content).toBeTruthy();
+	await page.reload();
+	await expect(save).toHaveText('저장한 원문 삭제');
+	await context.setOffline(true);
+	await page.goto('/notices/2210001');
+	await expect(page.getByTestId('pwa-offline-page')).toBeVisible();
+	await expect(page.getByTestId('saved-notice-reader')).toBeVisible();
+	await expect(page.getByTestId('saved-notice-content')).toHaveText(saved.content);
+	await expect(page.getByTestId('saved-notice-source')).toHaveAttribute('href', '/notices/2210001');
+	await page.getByTestId('delete-saved-2210001').click();
+	await expect(page.getByTestId('saved-notice-reader')).toBeHidden();
+	expect(
+		await page.evaluate(async () =>
+			(await caches.open('lawcast-saved-notices-v1')).keys().then((keys) => keys.length)
+		)
+	).toBe(0);
+	await page.reload();
+	await expect(page.getByTestId('saved-notice-reader')).toBeHidden();
+});
+
+test('renders stored originals as text rather than executable markup', async ({
+	page,
+	context
+}) => {
+	await openApp(page);
+	await page.evaluate(async () => {
+		await (
+			await caches.open('lawcast-saved-notices-v1')
+		).put(
+			'/__saved-notices/2210001',
+			new Response(
+				JSON.stringify({
+					num: 2210001,
+					title: '<img src=x onerror="window.savedInjection=true">',
+					content: '<script>window.savedInjection=true</script>원문',
+					revision: null,
+					savedAt: new Date().toISOString()
+				})
+			)
+		);
+	});
+	await context.setOffline(true);
+	await page.goto('/notices/2210001');
+	await expect(page.getByTestId('saved-notice-content')).toHaveText(
+		'<script>window.savedInjection=true</script>원문'
+	);
+	expect(await page.evaluate(() => Reflect.get(window, 'savedInjection'))).toBeUndefined();
+	await expect(page.locator('#saved-title img')).toHaveCount(0);
+});
+
+test('keeps an editor intact until an available update is explicitly accepted', async ({
+	page
+}) => {
+	await openApp(page);
+	await page.goto('/notices');
+	const input = page.getByTestId('notices-search-input');
+	await input.fill('작성 중인 검색어');
+	await page.route('**/_app/version.json', (route) =>
+		route.fulfill({
+			contentType: 'application/json',
+			body: JSON.stringify({ version: 'explicit-update-regression' })
+		})
+	);
+	const version = page.waitForResponse(
+		(response) => new URL(response.url()).pathname === '/_app/version.json'
+	);
+	await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+	await version;
+	const notice = page.getByTestId('app-update-status');
+	await expect(notice).toBeVisible();
+	await expect(input).toHaveValue('작성 중인 검색어');
+	page.once('dialog', (dialog) => dialog.dismiss());
+	await notice.getByRole('button', { name: '새로고침', exact: true }).click();
+	await expect(input).toHaveValue('작성 중인 검색어');
+	await expect(page).toHaveURL('/notices');
+});
+
+test('reports a failed local save without claiming success or losing the original', async ({
+	page
+}) => {
+	await openApp(page);
+	await page.goto('/notices/2210001');
+	const save = page.getByTestId('save-notice');
+	await expect(save).toBeEnabled();
+	await page.evaluate(() => {
+		Object.defineProperty(caches, 'open', {
+			configurable: true,
+			value: async () => {
+				throw new DOMException('Full', 'QuotaExceededError');
+			}
+		});
+	});
+	await save.click();
+	await expect(
+		page.getByText(
+			'원문 저장을 변경하지 못했습니다. 기기 저장 공간과 브라우저 설정을 확인해 주세요.',
+			{ exact: true }
+		)
+	).toBeVisible();
+	await expect(save).toHaveText('오프라인 저장');
+	await expect(page.getByTestId('notice-detail-proposal-reason')).toBeVisible();
+	expect(await page.evaluate(() => caches.has('lawcast-saved-notices-v1'))).toBe(false);
 });

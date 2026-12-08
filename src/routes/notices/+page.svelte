@@ -1,4 +1,10 @@
 <script lang="ts">
+	import {
+		captureNoticeListPosition,
+		rememberNoticeListPosition,
+		restoreNoticeListPosition,
+		type NoticeListPosition
+	} from '#lib/utils/notice-list-return.ts';
 	import NoticeConsultationStatus from '#lib/components/NoticeConsultationStatus.svelte';
 	import WeakSearchResultsTail from '#lib/components/WeakSearchResultsTail.svelte';
 	import type { LoadErrorPayload } from '#lib/utils/request-failure.ts';
@@ -40,7 +46,7 @@
 		normalizeBoardSearchMode,
 		WEAK_RESULT_PAGE_SIZE
 	} from '#lib/utils/semantic-search.ts';
-	import { afterNavigate, beforeNavigate, goto, refreshAll } from '$app/navigation';
+	import { afterNavigate, beforeNavigate, goto, refreshAll, snapshot } from '$app/navigation';
 	import { SvelteDate, SvelteURLSearchParams } from 'svelte/reactivity';
 	import { FontAwesomeIcon } from '@fortawesome/svelte-fontawesome';
 	import {
@@ -104,7 +110,13 @@
 
 	$effect(() => retry.sync(data.loadError));
 
-	beforeNavigate(({ to }) => {
+	let outgoingPosition: NoticeListPosition | null = null;
+	beforeNavigate(({ to, shallow }) => {
+		if (!shallow) {
+			// Capture before the loading indicator changes layout and native scroll anchoring.
+			outgoingPosition = captureNoticeListPosition(page.url, window.scrollX, window.scrollY);
+			rememberNoticeListPosition(page.url, window.scrollX, window.scrollY);
+		}
 		isServerLoading = !!to?.url && to.url.pathname.replace(/\/+$/, '') === '/notices';
 		// Read the destination: the previous results may use a different search mode.
 		isSemanticLoading =
@@ -114,7 +126,17 @@
 			normalizeBoardSearchMode(to?.url.searchParams.get('searchMode') ?? null, true) !== 'keyword';
 	});
 
+	snapshot({
+		id: 'notice-list-reading-position',
+		capture: () =>
+			outgoingPosition ?? captureNoticeListPosition(page.url, window.scrollX, window.scrollY),
+		restore: (position) => {
+			void restoreNoticeListPosition(position, false);
+		}
+	});
+
 	afterNavigate(() => {
+		outgoingPosition = null;
 		currentUrl = new URL(page.url.href);
 		filtersOpen = false;
 		isServerLoading = false;

@@ -26,6 +26,11 @@ export const playwrightSuites = [
 	{ id: 'ip-forwarding', config: 'playwright.ip-forwarding.config.ts', env: { E2E_IP_ECHO: '1' } },
 	{ id: 'legal-notices', config: 'playwright.legal-notices.config.ts' },
 	{ id: 'load-failures', config: 'playwright.load-failures.config.ts' },
+	{
+		id: 'mobile-pwa',
+		config: 'playwright.mobile-pwa.config.ts',
+		env: { PLAYWRIGHT_BASE_URL: 'http://127.0.0.1:5290' }
+	},
 	{ id: 'notifications', config: 'playwright.notifications.config.ts' },
 	{
 		id: 'nsm-degraded',

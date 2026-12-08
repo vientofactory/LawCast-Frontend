@@ -20,7 +20,7 @@ test('resets scroll when following a link from the footer', async ({ page }) => 
 	await expectScrollOrigin(page);
 });
 
-test('resets pagination and history navigation to the origin', async ({ page }) => {
+test('resets pagination but restores each history reading position', async ({ page }) => {
 	await page.goto('/notices?limit=10');
 	await waitForHydratedThemeSwitch(page.getByRole('switch', { name: /테마로 전환/ }).first());
 	const nextPage = page.getByTestId('notices-pagination').getByRole('link', {
@@ -29,19 +29,22 @@ test('resets pagination and history navigation to the origin', async ({ page }) 
 	});
 	await nextPage.scrollIntoViewIfNeeded();
 	expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+	await page.waitForTimeout(300);
+	const firstPosition = await page.evaluate(() => scrollY);
 	await nextPage.click();
 	await expect(page).toHaveURL(/page=2/);
 	await expectScrollOrigin(page);
 
 	await page.locator('footer').scrollIntoViewIfNeeded();
+	await page.waitForTimeout(300);
+	const secondPosition = await page.evaluate(() => scrollY);
 	await page.goBack();
 	await expect(page).toHaveURL('/notices?limit=10');
-	await expectScrollOrigin(page);
+	await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(firstPosition, 0);
 
-	await page.locator('footer').scrollIntoViewIfNeeded();
 	await page.goForward();
 	await expect(page).toHaveURL(/page=2/);
-	await expectScrollOrigin(page);
+	await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(secondPosition, 0);
 });
 
 test('preserves in-page anchor destinations', async ({ page }) => {

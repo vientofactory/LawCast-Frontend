@@ -68,6 +68,7 @@
 	let headerScrolled = $state(false);
 	let headerCompact = $state(false);
 	let menuButton = $state<HTMLButtonElement>();
+	let menuInvoker = $state<HTMLButtonElement>();
 
 	onMount(() => {
 		const updateHeaderScrollState = () => {
@@ -80,7 +81,8 @@
 		updateHeaderScrollState();
 		window.addEventListener('scroll', updateHeaderScrollState, { passive: true });
 		const resize = new ResizeObserver(() => {
-			if (mobileMenuOpen && menuButton && getComputedStyle(menuButton).display === 'none')
+			const desktop = menuButton?.parentElement?.querySelector('.lc-desktop-navigation');
+			if (mobileMenuOpen && desktop && getComputedStyle(desktop).display !== 'none')
 				closeMobileMenu();
 		});
 		if (menuButton?.parentElement) resize.observe(menuButton.parentElement);
@@ -91,7 +93,8 @@
 		};
 	});
 
-	function toggleMobileMenu() {
+	function toggleMobileMenu(event: MouseEvent) {
+		menuInvoker = event.currentTarget as HTMLButtonElement;
 		mobileMenuOpen = !mobileMenuOpen;
 	}
 	function closeMobileMenu() {
@@ -106,7 +109,7 @@
 	const urgentNotice = $derived(urgentNoticeRead?.data?.item ?? null);
 
 	function trapFocus(node: HTMLElement) {
-		const focus = modalFocus(node, { returnFocus: menuButton });
+		const focus = modalFocus(node, { returnFocus: menuInvoker ?? menuButton });
 		const escape = (event: KeyboardEvent) => {
 			if (event.key === 'Escape') {
 				event.preventDefault();
@@ -118,6 +121,24 @@
 			destroy() {
 				node.removeEventListener('keydown', escape);
 				focus.destroy();
+			}
+		};
+	}
+
+	function reserveAppNavigation(node: HTMLElement) {
+		const root = document.documentElement;
+		const update = () => {
+			const height = `${node.getBoundingClientRect().height}px`;
+			if (root.style.getPropertyValue('--lc-app-nav-height') !== height)
+				root.style.setProperty('--lc-app-nav-height', height);
+		};
+		const observer = new ResizeObserver(update);
+		observer.observe(node);
+		update();
+		return {
+			destroy() {
+				observer.disconnect();
+				root.style.removeProperty('--lc-app-nav-height');
 			}
 		};
 	}
@@ -223,6 +244,33 @@
 	</div>
 </header>
 
+<nav
+	class="lc-app-navigation"
+	aria-label="앱 메뉴"
+	data-testid="app-navigation"
+	use:reserveAppNavigation
+>
+	{#each menuItems.slice(1, 4) as item (item.href)}
+		<a
+			href={item.href}
+			aria-current={isActive(item.href) ? 'page' : undefined}
+			data-testid={`app-nav-${item.href.replace(/[/]+/g, '-')}`}
+		>
+			<FontAwesomeIcon icon={item.icon} class="h-5 w-5" />
+			<span>{item.label}</span>
+		</a>
+	{/each}
+	<button
+		type="button"
+		onclick={toggleMobileMenu}
+		aria-expanded={mobileMenuOpen}
+		aria-controls="mobile-menu-panel"
+		data-testid="app-nav-more"
+	>
+		<FontAwesomeIcon icon={faBars} class="h-5 w-5" /><span>더보기</span>
+	</button>
+</nav>
+
 {#if urgentNotice}
 	<UrgentNoticeBanner notice={urgentNotice} />
 {/if}
@@ -270,6 +318,11 @@
 					</span>
 				</button>
 			</div>
+			<a
+				href="/offline.html#saved"
+				class="lc-link mb-3 inline-flex min-h-11 items-center"
+				data-testid="mobile-saved-notices">저장한 법안 보기</a
+			>
 			<ul class="flex flex-col gap-2 text-base font-semibold">
 				{#each menuItems as item (item.href)}
 					<li>
@@ -301,6 +354,49 @@
 {/if}
 
 <style>
+	.lc-app-navigation {
+		display: none;
+	}
+	@media (max-width: 767px) {
+		:global(html[data-app-display='standalone']:not([data-keyboard-visible='true']))
+			.lc-app-navigation {
+			display: flex;
+		}
+		:global(html[data-app-display='standalone']) .lc-header-menu-toggle {
+			display: none;
+		}
+	}
+	.lc-app-navigation {
+		position: fixed;
+		inset-inline: 0;
+		bottom: 0;
+		z-index: 1000;
+		border-top: 1px solid var(--lc-border-soft);
+		background: var(--lc-header-gradient);
+		padding: 0.25rem max(0.5rem, env(safe-area-inset-right))
+			calc(0.25rem + env(safe-area-inset-bottom)) max(0.5rem, env(safe-area-inset-left));
+	}
+	.lc-app-navigation > :is(a, button) {
+		display: flex;
+		flex: 1;
+		min-width: 0;
+		min-height: 3.5rem;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 0.25rem;
+		border: 0;
+		border-bottom: 2px solid transparent;
+		background: transparent;
+		color: var(--lc-text-secondary);
+		font-size: 0.875rem;
+		text-align: center;
+		cursor: pointer;
+	}
+	.lc-app-navigation > a[aria-current='page'] {
+		color: var(--lc-text-accent);
+		border-bottom-color: currentColor;
+	}
 	a {
 		text-decoration: none;
 		color: inherit;

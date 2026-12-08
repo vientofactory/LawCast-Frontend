@@ -1,6 +1,10 @@
 <script lang="ts">
+	import SaveNoticeButton from '#lib/components/SaveNoticeButton.svelte';
 	import {
 		legacyNoticeListReturn,
+		noticeListPosition,
+		restoreNoticeListPosition,
+		type NoticeListPosition,
 		resolveNoticeListReturn
 	} from '#lib/utils/notice-list-return.ts';
 	import { getNoticeConsultation } from '#lib/utils/notice-consultation.ts';
@@ -238,6 +242,7 @@
 	// after client-side navigation. A plain let stays stale forever in runes mode.
 	let currentUrl = $state<URL>(new URL(page.url.href));
 	let backLink = $state(legacyNoticeListReturn(new URL(page.url.href)));
+	let backPosition = $state.raw<NoticeListPosition | null>(null);
 
 	afterNavigate(({ shallow, type, from }) => {
 		if (shallow && type === 'goto') return;
@@ -250,19 +255,45 @@
 			referrer: document.referrer,
 			previous: backLink
 		});
-		if (page.state.noticeListReturnTo !== backLink) {
+		const storedPosition = page.state.noticeListReturnPosition;
+		backPosition =
+			from?.url.pathname === '/notices'
+				? noticeListPosition(backLink, currentUrl)
+				: storedPosition?.href === backLink
+					? storedPosition
+					: from?.url.pathname === currentUrl.pathname
+						? backPosition
+						: null;
+		if (
+			page.state.noticeListReturnTo !== backLink ||
+			page.state.noticeListReturnPosition !== backPosition
+		) {
 			// SvelteKit owns history metadata; persist only this entry's return destination.
 			void goto(currentUrl, {
 				shallow: true,
 				replace: true,
 				persistState: true,
-				state: { ...page.state, noticeListReturnTo: backLink }
+				state: {
+					...page.state,
+					noticeListReturnTo: backLink,
+					noticeListReturnPosition: backPosition ?? undefined
+				}
 			});
 		}
 		const token = ++timelineScrollToken;
 		// Comparison controls explicitly preserve the user's current reading position.
 		if (!comparisonPending) void scrollToRequestedHistory(new URL(page.url.href), token);
 	});
+
+	async function returnToList(event: MouseEvent) {
+		if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+			return;
+		const position = backPosition ?? noticeListPosition(backLink, page.url);
+		if (!position) return;
+		event.preventDefault();
+		await goto(backLink, { reset: false });
+		await restoreNoticeListPosition(position);
+	}
 
 	function buildExcerpt(content: string, maxLength = 180): string {
 		const normalized = content.replace(/\s+/g, ' ').trim();
@@ -880,6 +911,7 @@
 			<a
 				href={backLink}
 				data-testid="notice-detail-back-link"
+				onclick={returnToList}
 				class="lc-button-neutral inline-flex items-center rounded-lg border px-3 py-2 transition-all duration-200"
 			>
 				<FontAwesomeIcon icon={faArrowLeft} class="mr-2 h-4 w-4" />
@@ -1141,6 +1173,12 @@
 						</h2>
 					</div>
 
+					<SaveNoticeButton
+						num={detail.notice.num}
+						title={displayContent.title}
+						content={displayContent.proposalReason}
+						revision={detail.revision?.resolvedRev ?? null}
+					/>
 					{#if displayContent.proposalReason}
 						<p
 							class="lc-text-primary text-sm leading-7 whitespace-pre-line"
