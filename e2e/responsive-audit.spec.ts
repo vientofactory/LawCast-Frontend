@@ -112,3 +112,36 @@ test('waits for fonts requested when deferred content is materialized', async ({
 	expect(result.runs).toHaveLength(40);
 	expect(result.passed, JSON.stringify(result.invalid)).toBe(true);
 });
+
+test('settles real license fonts and the full matrix when the public font CDN stalls', async ({
+	page
+}, testInfo) => {
+	test.setTimeout(90_000);
+	// Match Linux CI even when the developer machine has Pretendard installed.
+	const cdp = await page.context().newCDPSession(page);
+	await cdp.send('DOM.enable');
+	await cdp.send('CSS.enable');
+	await cdp.send('CSS.setLocalFontsEnabled', { enabled: false });
+	let release!: () => void;
+	const stalled = new Promise<void>((resolve) => {
+		release = resolve;
+	});
+	const externalFonts: string[] = [];
+	await page.route('https://cdnjs.cloudflare.com/ajax/libs/pretendard/**', async (route) => {
+		externalFonts.push(route.request().url());
+		await stalled;
+		await route.abort().catch(() => {});
+	});
+	try {
+		await page.goto('/license', { waitUntil: 'domcontentloaded' });
+		await expect
+			.poll(() => page.evaluate(() => document.fonts.check('400 16px Pretendard', '법률안')))
+			.toBe(true);
+		const result = await auditResponsiveLayout(page, testInfo.outputPath('license-fonts'));
+		expect(result.runs).toHaveLength(40);
+		expect(result.passed, JSON.stringify(result.invalid)).toBe(true);
+		expect(externalFonts).toEqual([]);
+	} finally {
+		release();
+	}
+});

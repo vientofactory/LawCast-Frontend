@@ -363,3 +363,24 @@ test('isolates the default mock backend and preserves the explicit live opt-out'
 		}
 	}
 });
+
+test('delegates all template audits to an independently required suite without skipping them', async () => {
+	const { default: shared } = await import('../playwright-configs/playwright.config.ts');
+	const { default: templates } =
+		await import('../playwright-configs/playwright.templates.config.ts');
+	assert.ok(Array.isArray(shared.testIgnore) && shared.testIgnore.includes('mcp-cleanup.spec.ts'));
+	assert.equal(templates.testMatch, 'mcp-cleanup.spec.ts');
+	assert.deepEqual(templates.testIgnore, []);
+	assert.equal(shared.workers, 1);
+	assert.equal(templates.workers, 1);
+	assert.ok(
+		playwrightSuites.some(
+			({ id, config }) => id === 'templates' && config === 'playwright.templates.config.ts'
+		)
+	);
+	assert.ok(
+		manifest.scripts['test:e2e'].includes(
+			'--config playwright-configs/playwright.templates.config.ts'
+		)
+	);
+});

@@ -272,7 +272,8 @@ for (const path of ['/legal', '/legal/versions/2026-12-06.1']) {
 	test(`keeps the third-party notice responsive across the full matrix on ${path}`, async ({
 		page
 	}, testInfo) => {
-		test.setTimeout(240_000);
+		// Budget all 40 reload, scroll, font-settlement and full-page capture states on CI.
+		test.setTimeout(responsiveCases.length * 15_000);
 		await page.goto(path);
 		await expect(page.getByTestId('legal-version')).toContainText('2026-12-06.1');
 		const result = await auditResponsiveLayout(page, testInfo.outputPath('responsive'));
