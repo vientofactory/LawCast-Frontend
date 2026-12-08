@@ -66,9 +66,10 @@ for (const width of [320, 390, 768, 1440]) {
 				expect(geometry.buttons).toBe(0);
 				if (width === 320)
 					await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
-				expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
-					true
-				);
+				// Root text scaling updates responsive layout asynchronously on the browser frame.
+				await expect
+					.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+					.toBe(true);
 				await skeleton.scrollIntoViewIfNeeded();
 				await page.screenshot({ path: testInfo.outputPath(`skeleton-${width}-${theme}.png`) });
 			} finally {

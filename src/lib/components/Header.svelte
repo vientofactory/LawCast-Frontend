@@ -66,11 +66,15 @@
 
 	let mobileMenuOpen = $state(false);
 	let headerScrolled = $state(false);
+	let headerCompact = $state(false);
 	let menuButton = $state<HTMLButtonElement>();
 
 	onMount(() => {
 		const updateHeaderScrollState = () => {
 			headerScrolled = window.scrollY > 10;
+			// Keep the thresholds farther apart than the header height change to avoid scroll anchoring loops.
+			if (window.scrollY > 160) headerCompact = true;
+			else if (window.scrollY < 48) headerCompact = false;
 		};
 
 		updateHeaderScrollState();
@@ -120,6 +124,8 @@
 </script>
 
 <header
+	class:lc-header-compact={headerCompact}
+	data-compact={headerCompact}
 	class={`lc-header-shell border-b ${headerScrolled ? 'is-scrolled' : 'is-at-top'}`}
 	data-testid="site-header"
 >
@@ -132,12 +138,14 @@
 			>
 				<div class="lc-brand-heading" data-testid="brand-heading">
 					<BrandLogo animate />
-					<p
-						class="lc-brand-tagline mt-1 text-sm font-medium text-[var(--lc-text-secondary)]"
-						data-testid="brand-tagline"
-					>
-						국회 입법예고 스냅샷 아카이브
-					</p>
+					<div class="lc-header-caption" aria-hidden={headerCompact}>
+						<p
+							class="lc-brand-tagline text-sm font-medium text-[var(--lc-text-secondary)]"
+							data-testid="brand-tagline"
+						>
+							국회 입법예고 스냅샷 아카이브
+						</p>
+					</div>
 				</div>
 			</a>
 
@@ -326,5 +334,76 @@
 		box-shadow: none;
 		backdrop-filter: none;
 		-webkit-backdrop-filter: none;
+	}
+
+	/* Scroll density stays local to the shared header. */
+	.lc-header-row {
+		transition:
+			min-height 220ms ease,
+			padding-block 220ms ease,
+			gap 220ms ease;
+	}
+	.lc-header-row [data-testid='site-brand'] :global(.lc-brand-logo) {
+		transition: width 220ms ease;
+	}
+	.lc-header-caption {
+		display: grid;
+		grid-template-rows: 1fr;
+		margin-top: 0.25rem;
+		visibility: visible;
+		transition:
+			grid-template-rows 220ms ease,
+			margin-top 220ms ease,
+			visibility 0s;
+	}
+	.lc-header-caption > .lc-brand-tagline {
+		transition: none;
+		min-height: 0;
+		overflow: hidden;
+	}
+	.lc-header-compact .lc-header-row {
+		min-height: 4rem;
+		padding-block: 0.5rem;
+		gap: 0.75rem;
+	}
+	.lc-header-compact [data-testid='site-brand'] :global(.lc-brand-logo) {
+		width: calc(2rem * 259 / 64);
+	}
+	.lc-header-compact .lc-header-caption {
+		grid-template-rows: 0fr;
+		margin-top: 0;
+		visibility: hidden;
+		transition:
+			grid-template-rows 220ms ease,
+			margin-top 220ms ease,
+			visibility 0s 220ms;
+	}
+	@container lc-header (min-width: 60rem) {
+		.lc-desktop-navigation .lc-nav-link {
+			padding-block: 0.5rem;
+		}
+		.lc-desktop-navigation .lc-nav-link > span:first-child {
+			width: 0.875rem;
+			margin-inline-end: 0;
+			overflow: hidden;
+			opacity: 1;
+			transition:
+				width 220ms ease,
+				margin-inline-end 220ms ease,
+				opacity 180ms ease;
+		}
+		.lc-header-compact .lc-desktop-navigation .lc-nav-link > span:first-child {
+			width: 0;
+			margin-inline-end: -0.5rem;
+			opacity: 0;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.lc-header-shell .lc-header-row,
+		.lc-header-shell [data-testid='site-brand'] :global(.lc-brand-logo),
+		.lc-header-shell .lc-header-caption,
+		.lc-header-shell .lc-desktop-navigation .lc-nav-link > span:first-child {
+			transition: none;
+		}
 	}
 </style>
