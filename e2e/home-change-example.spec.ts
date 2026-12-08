@@ -233,3 +233,35 @@ test('does not label crop-boundary differences as source deletions', async ({ pa
 	await expect(page.getByTestId('home-example-after').locator('ins')).toHaveText('추가 내용');
 	await expect(page.getByTestId('home-example-before').locator('del')).toHaveCount(0);
 });
+
+test('loads the illustrative example once per visit while live notices continue refreshing', async ({
+	page
+}) => {
+	const calls: string[] = [];
+	page.on('request', (request) => {
+		const url = new URL(request.url());
+		if (url.pathname.startsWith('/api/')) calls.push(url.pathname + url.search);
+	});
+	await page.clock.install();
+	await mockExample(page);
+	await page.goto('/');
+	await expect(page.getByTestId('home-example-before')).toHaveText(detail.beforeValue);
+	const exampleCalls = () =>
+		calls.filter((path) => /\/notices\/(?:changes|2210001\/changes)\?/.test(path));
+	expect(exampleCalls()).toHaveLength(2);
+	const urgentCalls = () =>
+		calls.filter((path) => path.includes('/announcements/top?urgent=true')).length;
+	await expect.poll(urgentCalls).toBeGreaterThan(0);
+	for (let minute = 0; minute < 3; minute++) {
+		const previous = urgentCalls();
+		await page.clock.runFor(61000);
+		await expect.poll(urgentCalls).toBeGreaterThan(previous);
+		await expect(page.getByTestId('home-example-before')).toHaveText(detail.beforeValue);
+		expect(exampleCalls()).toHaveLength(2);
+	}
+	await page.evaluate(() => {
+		window.dispatchEvent(new Event('focus'));
+		document.dispatchEvent(new Event('visibilitychange'));
+	});
+	expect(exampleCalls()).toHaveLength(2);
+});

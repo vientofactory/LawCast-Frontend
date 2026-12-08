@@ -39,7 +39,8 @@
 		loadExample,
 		'변경 사례를 불러오지 못했습니다.'
 	);
-	activateRealtimeRead(read, 60000);
+	// Keep this illustration stable for the visit; retain countdown and explicit retry handling.
+	activateRealtimeRead(read, Infinity);
 	let example = $derived(read.data);
 	let excerpts = $derived.by(() => {
 		if (!example) return null;
