@@ -139,7 +139,10 @@ test('starts a mobile comparison from a record and returns to the same action on
 	await expect(page.getByTestId('revision-records')).toBeHidden();
 	await page.getByTestId('compare-clear').click();
 	await expect(action).toBeFocused();
-	await expectReadingPosition();
+	// Style invalidation after a pane switch can finish after focus restoration.
+	await expect(async () => {
+		await expectReadingPosition();
+	}).toPass({ timeout: 5000 });
 });
 
 test('retains selection and visible actions across responsive layout changes', async ({ page }) => {

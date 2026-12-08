@@ -1,0 +1,26 @@
+import { defineConfig, devices } from '@playwright/test';
+import base from './playwright.config.ts';
+
+export default defineConfig({
+	...base,
+	testMatch: [
+		'mobile-pwa.spec.ts',
+		'notice-return-navigation.spec.ts',
+		'navigation-scroll.spec.ts'
+	],
+	timeout: 60_000,
+	retries: 0,
+	// The owning Chromium suite runs every responsive case; these projects own engine behavior.
+	projects: [
+		{
+			name: 'firefox-mobile-ux',
+			grepInvert: /entire installed-app responsive matrix/,
+			use: { ...devices['Desktop Firefox'] }
+		},
+		{
+			name: 'webkit-mobile-ux',
+			grepInvert: /entire installed-app responsive matrix/,
+			use: { ...devices['Desktop Safari'] }
+		}
+	]
+});

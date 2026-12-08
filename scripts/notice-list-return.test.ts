@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
 	legacyNoticeListReturn,
+	noticeListPosition,
+	rememberNoticeListPosition,
 	resolveNoticeListReturn
 } from '../src/lib/utils/notice-list-return.ts';
 
@@ -83,4 +85,45 @@ test('restores the destination entry instead of the board being left on popstate
 		}),
 		'/notices'
 	);
+});
+
+test('keeps bounded tab-local positions and tolerates unavailable storage', () => {
+	const previous = Object.getOwnPropertyDescriptor(globalThis, 'sessionStorage');
+	let saved = '';
+	Object.defineProperty(globalThis, 'sessionStorage', {
+		configurable: true,
+		value: {
+			getItem: () => saved || null,
+			setItem: (_key: string, value: string) => {
+				saved = value;
+			}
+		}
+	});
+	try {
+		for (let i = 0; i < 25; i++)
+			rememberNoticeListPosition(new URL(`/notices?page=${i}`, detail), 0, i * 100);
+		assert.equal(JSON.parse(saved).length, 20);
+		assert.equal(noticeListPosition('/notices?page=0', detail), null);
+		assert.deepEqual(noticeListPosition('/notices?page=24', detail), {
+			href: '/notices?page=24',
+			x: 0,
+			y: 2400
+		});
+		assert.equal(noticeListPosition('https://evil.example/notices?page=24', detail), null);
+		rememberNoticeListPosition(source, 0, -1);
+		assert.equal(noticeListPosition(expected, detail), null);
+		saved = '[{"href":"/notices","x":0,"y":"500"}]';
+		assert.equal(noticeListPosition('/notices', detail), null);
+		Object.defineProperty(globalThis, 'sessionStorage', {
+			configurable: true,
+			get() {
+				throw new Error('Blocked');
+			}
+		});
+		assert.doesNotThrow(() => rememberNoticeListPosition(source, 0, 500));
+		assert.equal(noticeListPosition(expected, detail), null);
+	} finally {
+		if (previous) Object.defineProperty(globalThis, 'sessionStorage', previous);
+		else Reflect.deleteProperty(globalThis, 'sessionStorage');
+	}
 });

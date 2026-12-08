@@ -1,0 +1,94 @@
+<script lang="ts">
+	import { onMount } from 'svelte';
+	import { savedNotice, saveNotice, deleteSavedNotice } from '#lib/utils/saved-notices.ts';
+	import { useNotifications } from '#lib/utils/notifications.ts';
+	let {
+		num,
+		title,
+		content,
+		revision = null
+	}: { num: number; title: string; content: string; revision?: number | null } = $props();
+	const notifications = useNotifications();
+	let available = $state<boolean | null>(null);
+	let savedAt = $state<string | null>(null);
+	let pending = $state(false);
+	onMount(() => {
+		available = 'caches' in window && window.isSecureContext;
+	});
+	$effect(() => {
+		const id = num;
+		let active = true;
+		savedAt = null;
+		if (available)
+			void savedNotice(id)
+				.then((record) => {
+					if (active) savedAt = record?.savedAt ?? null;
+				})
+				.catch(() => {
+					if (active)
+						notifications.push({
+							type: 'error',
+							message: '저장한 법안의 상태를 확인하지 못했습니다.'
+						});
+				});
+		return () => {
+			active = false;
+		};
+	});
+	async function toggleSave() {
+		if (pending) return;
+		const id = num;
+		const removing = savedAt !== null;
+		pending = true;
+		try {
+			if (removing) {
+				await deleteSavedNotice(id);
+				if (id === num) savedAt = null;
+			} else {
+				const record = await saveNotice({ num: id, title, content, revision });
+				if (id === num) savedAt = record.savedAt;
+			}
+			notifications.push({
+				type: 'success',
+				message: removing
+					? '기기에 저장한 법안 원문을 삭제했습니다.'
+					: '법안 제목과 원문을 이 기기에 저장했습니다.'
+			});
+		} catch {
+			notifications.push({
+				type: 'error',
+				message: '원문 저장을 변경하지 못했습니다. 기기 저장 공간과 브라우저 설정을 확인해 주세요.'
+			});
+		} finally {
+			pending = false;
+		}
+	}
+</script>
+
+<div class="mb-4 flex flex-wrap items-center gap-3" data-testid="offline-save-controls">
+	<button
+		type="button"
+		class="lc-button-neutral min-h-11 cursor-pointer px-3 py-2 text-sm"
+		data-testid="save-notice"
+		onclick={toggleSave}
+		disabled={available !== true || !content.trim() || pending}
+		aria-busy={pending}
+	>
+		{pending ? '처리 중…' : savedAt ? '저장한 원문 삭제' : '오프라인 저장'}
+	</button>
+	<a
+		href="/offline.html#saved"
+		class="lc-link inline-flex min-h-11 items-center text-sm"
+		data-testid="saved-notices-link">저장한 법안 보기</a
+	>
+	<p class="lc-text-muted w-full text-sm">
+		제목과 원문만 이 기기에 저장합니다. 브라우저 데이터 정리 시 저장본도 삭제됩니다.
+	</p>
+	{#if available === false}<p class="lc-text-muted w-full text-sm">
+			이 브라우저에서는 오프라인 저장을 지원하지 않습니다.
+		</p>{/if}
+	{#if savedAt}<p class="lc-text-muted w-full text-sm" data-testid="notice-saved-at">
+			기기 저장: {new Date(savedAt).toLocaleString('ko-KR')} · 저장 이후 변경 사항은 온라인에서 확인해
+			주세요.
+		</p>{/if}
+</div>

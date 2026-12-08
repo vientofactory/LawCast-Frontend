@@ -2,7 +2,10 @@ import { expect, type Page } from '@playwright/test';
 import { maxTextNodeLines } from './responsive-layout.ts';
 
 export async function expectResponsiveNavigation(page: Page, width: number): Promise<void> {
-	const mobileMenuButton = page.locator('button[aria-controls="mobile-menu-panel"]');
+	const mobileMenuButton = page
+		.getByTestId('site-header')
+		.locator('button[aria-controls="mobile-menu-panel"]');
+	await expect(page.getByTestId('app-navigation')).toBeHidden();
 	if (width < 768) {
 		await expect(mobileMenuButton).toBeVisible();
 		await expect(page.getByTestId('primary-navigation')).toBeHidden();

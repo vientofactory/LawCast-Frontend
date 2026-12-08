@@ -47,6 +47,11 @@
 		"e2e/legal.spec.ts",
 		"e2e/legal-notices.spec.ts",
 		"e2e/header-scroll.spec.ts",
-		"e2e/revision-workspace.spec.ts"
+		"e2e/revision-workspace.spec.ts",
+		"e2e/navigation-scroll.spec.ts",
+		"e2e/navigation.spec.ts",
+		"e2e/mobile-pwa.spec.ts",
+		"e2e/pwa.spec.ts",
+		"playwright-configs/playwright.mobile-pwa.config.ts"
 	]
 }

@@ -1,21 +1,8 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import { useNotifications } from '#lib/utils/notifications.ts';
 	import NotificationItem from './NotificationItem.svelte';
 	let { scope = 'page' }: { scope?: string } = $props();
-	let keyboardInset = $state(0);
-	onMount(() => {
-		const view = window.visualViewport;
-		const resize = () =>
-			(keyboardInset = view ? Math.max(0, window.innerHeight - view.height - view.offsetTop) : 0);
-		resize();
-		view?.addEventListener('resize', resize);
-		view?.addEventListener('scroll', resize);
-		return () => {
-			view?.removeEventListener('resize', resize);
-			view?.removeEventListener('scroll', resize);
-		};
-	});
+
 	const center = useNotifications();
 	const entries = center.entries;
 	let pending = $derived($entries.filter((entry) => entry.scope === scope));
@@ -23,7 +10,6 @@
 
 <div
 	class="lc-notification-viewport"
-	style:--lc-notification-keyboard-inset={`${keyboardInset}px`}
 	data-testid="notification-viewport"
 	data-notification-scope-host={scope}
 	class:empty={pending.length === 0}
@@ -45,7 +31,8 @@
 	.lc-notification-viewport[data-notification-scope-host='page'] {
 		--lc-notification-obstacle: max(
 			var(--lc-consent-banner-height, 0px),
-			var(--lc-install-prompt-space, 0px)
+			var(--lc-install-prompt-space, 0px),
+			var(--lc-app-nav-height, 0px)
 		);
 	}
 	.lc-notification-viewport.empty {
@@ -58,7 +45,7 @@
 		--lc-notification-bottom: max(
 			1rem,
 			env(safe-area-inset-bottom),
-			calc(var(--lc-notification-keyboard-inset, 0px) + 1rem),
+			calc(var(--lc-keyboard-inset, 0px) + 1rem),
 			calc(var(--lc-notification-obstacle, 0px) + 0.75rem)
 		);
 		bottom: var(--lc-notification-bottom);

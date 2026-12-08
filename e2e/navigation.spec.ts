@@ -188,7 +188,9 @@ test.describe('Global Navigation', () => {
 
 		await expect(page.getByTestId('primary-navigation')).toBeHidden();
 
-		const menuButton = page.locator('button[aria-controls="mobile-menu-panel"]');
+		const menuButton = page
+			.getByTestId('site-header')
+			.locator('button[aria-controls="mobile-menu-panel"]');
 		await expect(menuButton).toBeVisible();
 		await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
 		await expect(page.getByTestId('mobile-navigation')).toHaveCount(0);

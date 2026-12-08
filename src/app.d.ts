@@ -1,3 +1,4 @@
+import type { NoticeListPosition } from '#lib/utils/notice-list-return.ts';
 import type { FailureKind } from '#lib/utils/request-failure.ts';
 // See https://svelte.dev/docs/kit/types#app.d.ts
 // for information about these interfaces
@@ -17,6 +18,7 @@ declare global {
 		// interface PageData {}
 		interface PageState {
 			noticeListReturnTo?: string;
+			noticeListReturnPosition?: NoticeListPosition;
 		}
 		// interface Platform {}
 	}
