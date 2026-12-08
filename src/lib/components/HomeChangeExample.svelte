@@ -1,4 +1,6 @@
 <script lang="ts">
+	import AsyncReadStatus from '#lib/components/AsyncReadStatus.svelte';
+	import AsyncReadSkeleton from '#lib/components/AsyncReadSkeleton.svelte';
 	import { FontAwesomeIcon } from '@fortawesome/svelte-fontawesome';
 	import { faArrowRight } from '@fortawesome/free-solid-svg-icons';
 	import { apiClient } from '#lib/api/client.ts';
@@ -71,12 +73,7 @@
 	});
 </script>
 
-<div
-	class="lc-home-change-example"
-	data-testid="home-change-example"
-	data-loading-region
-	aria-busy={read.loading}
->
+<div class="lc-home-change-example" data-testid="home-change-example">
 	<div class="lc-home-example-heading">
 		<div>
 			<p class="lc-text-muted text-sm font-semibold">실제 기록으로 살펴보기</p>
@@ -89,86 +86,89 @@
 			>수집 현황 확인하기 <FontAwesomeIcon icon={faArrowRight} class="ml-2 h-3 w-3" /></a
 		>
 	</div>
-	{#if read.error}
-		<div class="lc-home-example-feedback">
-			<LoadFailureState
-				error={read.error}
-				retryAfter={read.retryAfter}
-				onRetry={read.refresh}
-				isRetrying={read.loading}
-				testId="home-example-error"
-			/>
-		</div>
-	{/if}
-	{#if example && excerpts}
-		<p class="lc-text-secondary text-sm leading-7" data-testid="home-example-subject">
-			{example.event.subject || `의안번호 ${example.event.noticeNum}`}
-		</p>
-		<p class="lc-text-muted text-sm">
-			{revisionFieldLabel(example.detail.fieldPath)} 변경 ·
-			<time datetime={example.event.detectedAt}>{formatDateTimeKST(example.event.detectedAt)}</time> 감지
-		</p>
-		<dl class="lc-home-example-values" data-testid="home-example-values">
-			<div>
-				<dt class="lc-text-muted text-sm font-semibold">
-					변경 전 · 기록 #{example.event.eventHeight - 1}
-				</dt>
-				<dd class="lc-text-primary mt-3 text-sm leading-7" data-testid="home-example-before">
-					{#each excerpts.beforeSegments as segment, index (index)}{#if segment.kind === 'removed'}<del
-								class="lc-diff-removed">{segment.text}</del
-							>{:else}{segment.text}{/if}{/each}
-				</dd>
+	<div class="grid gap-4" data-loading-region aria-busy={read.loading}>
+		{#if read.error}
+			<div class="lc-home-example-feedback">
+				<LoadFailureState
+					error={read.error}
+					retryAfter={read.retryAfter}
+					onRetry={read.refresh}
+					isRetrying={read.loading}
+					testId="home-example-error"
+				/>
 			</div>
-			<div>
-				<dt class="lc-text-muted text-sm font-semibold">
-					변경 후 · 기록 #{example.event.eventHeight}
-				</dt>
-				<dd class="lc-text-primary mt-3 text-sm leading-7" data-testid="home-example-after">
-					{#each excerpts.afterSegments as segment, index (index)}{#if segment.kind === 'added'}<ins
-								class="lc-diff-added">{segment.text}</ins
-							>{:else}{segment.text}{/if}{/each}
-				</dd>
-			</div>
-		</dl>
-		<div class="lc-home-example-footer">
+		{/if}
+		{#if example && excerpts}
+			<p class="lc-text-secondary text-sm leading-7" data-testid="home-example-subject">
+				{example.event.subject || `의안번호 ${example.event.noticeNum}`}
+			</p>
 			<p class="lc-text-muted text-sm">
-				변경된 구간 일부입니다. 전체 내용은 비교 화면에서 확인하세요.
+				{revisionFieldLabel(example.detail.fieldPath)} 변경 ·
+				<time datetime={example.event.detectedAt}
+					>{formatDateTimeKST(example.event.detectedAt)}</time
+				> 감지
+			</p>
+			<dl class="lc-home-example-values" data-testid="home-example-values">
+				<div>
+					<dt class="lc-text-muted text-sm font-semibold">
+						변경 전 · 기록 #{example.event.eventHeight - 1}
+					</dt>
+					<dd class="lc-text-primary mt-3 text-sm leading-7" data-testid="home-example-before">
+						{#each excerpts.beforeSegments as segment, index (index)}{#if segment.kind === 'removed'}<del
+									class="lc-diff-removed">{segment.text}</del
+								>{:else}{segment.text}{/if}{/each}
+					</dd>
+				</div>
+				<div>
+					<dt class="lc-text-muted text-sm font-semibold">
+						변경 후 · 기록 #{example.event.eventHeight}
+					</dt>
+					<dd class="lc-text-primary mt-3 text-sm leading-7" data-testid="home-example-after">
+						{#each excerpts.afterSegments as segment, index (index)}{#if segment.kind === 'added'}<ins
+									class="lc-diff-added">{segment.text}</ins
+								>{:else}{segment.text}{/if}{/each}
+					</dd>
+				</div>
+			</dl>
+			<div class="lc-home-example-footer">
+				<p class="lc-text-muted text-sm">
+					변경된 구간 일부입니다. 전체 내용은 비교 화면에서 확인하세요.
+				</p>
+				<a
+					class="lc-link inline-flex min-h-11 items-center text-sm font-semibold"
+					data-testid="home-example-compare"
+					href={`/notices/${example.event.noticeNum}?timeline=true&cmpFrom=${example.event.eventHeight - 1}&cmpTo=${example.event.eventHeight}`}
+					>전체 변경 비교하기 <FontAwesomeIcon icon={faArrowRight} class="ml-2 h-3 w-3" /></a
+				>
+			</div>
+		{:else if read.loading}
+			<div data-testid="home-example-loading"><AsyncReadSkeleton kind="comparison" /></div>
+			<noscript
+				><a
+					class="lc-link inline-flex min-h-11 items-center text-sm"
+					data-testid="home-example-browse"
+					href="/notices/changes"
+					>변경 기록 살펴보기 <FontAwesomeIcon icon={faArrowRight} class="ml-2 h-3 w-3" /></a
+				></noscript
+			>
+		{:else if !read.error}
+			<p class="lc-text-secondary text-sm" data-testid="home-example-empty">
+				지금 표시할 비교 사례가 없습니다.
 			</p>
 			<a
-				class="lc-link inline-flex min-h-11 items-center text-sm font-semibold"
-				data-testid="home-example-compare"
-				href={`/notices/${example.event.noticeNum}?timeline=true&cmpFrom=${example.event.eventHeight - 1}&cmpTo=${example.event.eventHeight}`}
-				>전체 변경 비교하기 <FontAwesomeIcon icon={faArrowRight} class="ml-2 h-3 w-3" /></a
-			>
-		</div>
-	{:else if read.loading}
-		<p class="lc-text-muted text-sm" data-testid="home-example-loading">
-			수집한 원문에서 달라진 내용을 확인할 수 있습니다.
-		</p>
-		<noscript
-			><a
 				class="lc-link inline-flex min-h-11 items-center text-sm"
 				data-testid="home-example-browse"
 				href="/notices/changes"
 				>변경 기록 살펴보기 <FontAwesomeIcon icon={faArrowRight} class="ml-2 h-3 w-3" /></a
-			></noscript
-		>
-	{:else if !read.error}
-		<p class="lc-text-secondary text-sm" data-testid="home-example-empty">
-			지금 표시할 비교 사례가 없습니다.
-		</p>
-		<a
-			class="lc-link inline-flex min-h-11 items-center text-sm"
-			data-testid="home-example-browse"
-			href="/notices/changes"
-			>변경 기록 살펴보기 <FontAwesomeIcon icon={faArrowRight} class="ml-2 h-3 w-3" /></a
-		>
-	{/if}
+			>
+		{/if}
+	</div>
+	<AsyncReadStatus
+		pending={read.loading}
+		label={read.data !== undefined ? '변경 사례를 업데이트하는 중…' : '변경 사례를 불러오는 중...'}
+		testId="home-example-read-status"
+	/>
 </div>
-
-<p class="sr-only" role="status" aria-live="polite">
-	{read.loading ? '변경 사례를 불러오는 중...' : ''}
-</p>
 
 <style>
 	.lc-home-example-feedback {

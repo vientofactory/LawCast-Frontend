@@ -1,4 +1,5 @@
 <script lang="ts">
+	import AsyncReadStatus from '#lib/components/AsyncReadStatus.svelte';
 	import SaveNoticeButton from '#lib/components/SaveNoticeButton.svelte';
 	import {
 		legacyNoticeListReturn,
@@ -1321,6 +1322,11 @@
 								<FontAwesomeIcon icon={faDownload} class="mr-1.5 h-3.5 w-3.5" />
 								{isExportingArchive ? 'ZIP 준비 중...' : '자료 반출 요청(ZIP)'}
 							</button>
+							<AsyncReadStatus
+								pending={isExportingArchive}
+								label="ZIP 자료를 준비하는 중…"
+								testId="archive-export-read-status"
+							/>
 						</div>
 						{#if exportArchiveError}
 							<Alert

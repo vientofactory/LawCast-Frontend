@@ -314,7 +314,11 @@ test.describe('Expired push subscription recovery', () => {
 			);
 		});
 		await page.goto('/webhook');
-		await expect(page.getByRole('switch', { name: '입법예고 알림 켜기' })).toBeVisible();
+		if (options.statusFails) {
+			await expect(page.getByTestId('push-state-read-retry')).toBeVisible();
+		} else {
+			await expect(page.getByRole('switch', { name: '입법예고 알림 켜기' })).toBeVisible();
+		}
 		return registrations;
 	}
 
@@ -349,11 +353,13 @@ test.describe('Expired push subscription recovery', () => {
 
 	test('does not unsubscribe when subscription status is unavailable', async ({ page }) => {
 		const registrations = await setupRecovery(page, { statusFails: true });
-		await page.getByRole('switch', { name: '입법예고 알림 켜기' }).click();
+		await expect(page.getByRole('switch', { name: '입법예고 알림 켜기' })).toHaveCount(0);
+		await page.getByTestId('push-state-read-retry').click();
 		await expect(
 			page.getByText('서버에 일시적인 문제가 발생했습니다. 잠시 후 다시 시도해 주세요.').first()
 		).toBeVisible();
-		await expect(page.getByRole('switch', { name: '입법예고 알림 켜기' })).toBeEnabled();
+		await expect(page.getByTestId('push-state-read-retry')).toBeEnabled();
+		await expect(page.getByRole('switch', { name: '입법예고 알림 켜기' })).toHaveCount(0);
 		expect(registrations).toHaveLength(0);
 		expect(await page.evaluate(() => localStorage.getItem('stub-unsubscribes'))).toBeNull();
 	});

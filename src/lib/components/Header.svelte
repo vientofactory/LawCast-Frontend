@@ -1,4 +1,5 @@
 <script lang="ts">
+	import AsyncReadStatus from '#lib/components/AsyncReadStatus.svelte';
 	import { fly } from 'svelte/transition';
 	import { onMount } from 'svelte';
 	import { modalFocus } from '#lib/utils/modal-focus.ts';
@@ -242,6 +243,24 @@
 			</nav>
 		</div>
 	</div>
+	<div
+		class="pointer-events-none absolute inset-x-0 bottom-0"
+		data-loading-region
+		aria-busy={Boolean(urgentNoticeRead?.loading)}
+		data-testid="urgent-notice-loading"
+	>
+		{#if urgentNoticeRead?.loading}<div
+				class="h-0.5 bg-(--lc-border-strong) motion-safe:animate-pulse"
+				data-loading-skeleton
+				aria-hidden="true"
+			></div>{/if}
+	</div>
+	<AsyncReadStatus
+		pending={Boolean(urgentNoticeRead?.loading)}
+		label="공지를 확인하는 중…"
+		testId="urgent-notice-read-status"
+		visuallyHidden
+	/>
 </header>
 
 <nav

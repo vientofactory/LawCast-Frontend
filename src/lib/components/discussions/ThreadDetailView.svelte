@@ -1,4 +1,5 @@
 <script lang="ts">
+	import AsyncReadStatus from '#lib/components/AsyncReadStatus.svelte';
 	import VerificationStatus from '#lib/components/VerificationStatus.svelte';
 	import {
 		createVerificationState,
@@ -323,14 +324,11 @@
 		{/if}
 	</div>
 
-	<p
-		class="sr-only"
-		role="status"
-		aria-live="polite"
-		data-testid="discussion-comment-loading-status"
-	>
-		{isLoadingMoreComments ? '의견을 불러오는 중' : ''}
-	</p>
+	<AsyncReadStatus
+		pending={isLoadingMoreComments}
+		label="의견을 불러오는 중"
+		testId="discussion-comment-loading-status"
+	/>
 
 	<!-- Reply Box -->
 	{#if thread.status === DiscussionThreadStatus.OPEN}

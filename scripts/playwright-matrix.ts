@@ -4,6 +4,11 @@ export const playwrightSuites = [
 		config: 'playwright.config.ts',
 		env: { PLAYWRIGHT_BASE_URL: 'http://127.0.0.1:4216' }
 	},
+	{
+		id: 'templates',
+		config: 'playwright.templates.config.ts',
+		env: { PLAYWRIGHT_BASE_URL: 'http://127.0.0.1:4219' }
+	},
 	{ id: 'analytics', config: 'playwright.analytics.config.ts' },
 	{
 		id: 'cloudflare-challenge',

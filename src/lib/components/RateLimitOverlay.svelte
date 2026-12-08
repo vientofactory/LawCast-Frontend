@@ -47,7 +47,7 @@
 					>
 						<FontAwesomeIcon
 							icon={faRotateRight}
-							class={`h-3.5 w-3.5 ${isRetrying ? 'animate-spin' : retryAfter > 0 ? 'animate-pulse' : ''}`}
+							class={`h-3.5 w-3.5 ${isRetrying ? 'motion-safe:animate-spin' : retryAfter > 0 ? 'motion-safe:animate-pulse' : ''}`}
 						/>
 						{#if isRetrying}
 							다시 시도 중...

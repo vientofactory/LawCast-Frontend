@@ -1,4 +1,5 @@
 <script lang="ts">
+	import AsyncReadStatus from '#lib/components/AsyncReadStatus.svelte';
 	import {
 		captureNoticeListPosition,
 		rememberNoticeListPosition,
@@ -676,7 +677,13 @@
 						같은 조건의 키워드 결과 건수 보기
 					</button>
 				{:else if keywordCountState === 'loading'}
-					<span data-testid="notices-semantic-scope-count-loading">건수 확인 중…</span>
+					<span data-testid="notices-semantic-scope-count-loading"
+						><AsyncReadStatus
+							pending={true}
+							label="건수 확인 중…"
+							testId="keyword-count-read-status"
+						/></span
+					>
 				{:else if keywordCountState === 'ready'}
 					<span data-testid="notices-semantic-scope-count-result">
 						키워드 검색은 같은 조건에서 {keywordCount?.toLocaleString('ko-KR')}건이에요.

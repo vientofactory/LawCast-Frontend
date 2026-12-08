@@ -1,3 +1,4 @@
+import { auditResponsiveLayout } from 'lawcast-frontend-mcp/responsive-audit';
 import { measureContrast } from './helpers/contrast.ts';
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -308,7 +309,7 @@ test.describe('PWA', () => {
 		});
 		await openApp(page);
 		const names = await page.evaluate(() => caches.keys());
-		expect(names).toContain('lawcast-pwa-v10');
+		expect(names).toContain('lawcast-pwa-v11');
 		expect(names).toContain('lawcast-saved-notices-v1');
 		expect(names).toContain('unrelated-cache');
 		expect(names).not.toContain('lawcast-pwa-v2');
@@ -813,9 +814,9 @@ test.describe('PWA', () => {
 		await context.setOffline(true);
 		await page.goto('/notices/2210001');
 		await expect(page.getByTestId('pwa-offline-page')).toBeVisible();
-		expect(await page.locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(
-			192
-		);
+		const symbol = page.getByTestId('offline-brand').locator('svg');
+		await expect(symbol).toBeVisible();
+		await expect(symbol.locator('path').first()).toHaveAttribute('d', BRAND_ARC);
 		await context.setOffline(false);
 		await page.getByTestId('pwa-offline-retry').click();
 		await expect(page.getByTestId('app-route-container')).toBeVisible();
@@ -1304,4 +1305,167 @@ test('reports a failed local save without claiming success or losing the origina
 	await expect(save).toHaveText('오프라인 저장');
 	await expect(page.getByTestId('notice-detail-proposal-reason')).toBeVisible();
 	expect(await page.evaluate(() => caches.has('lawcast-saved-notices-v1'))).toBe(false);
+});
+
+async function seedOfflineReader(page: Page) {
+	await page.evaluate(async () => {
+		const cache = await caches.open('lawcast-saved-notices-v1');
+		for (const num of [2210001, 2210002]) {
+			await cache.put(
+				'/__saved-notices/' + num,
+				new Response(
+					JSON.stringify({
+						num,
+						title: '개인정보 보호와 국민의 알 권리 보장을 위한 법률 일부개정법률안 ' + num,
+						content:
+							'제안이유\n국민이 쉽게 이해할 수 있는 법률을 만들기 위한 원문입니다.\n\n주요내용\n저장한 원문과 최신 온라인 정보는 다를 수 있습니다. '.repeat(
+								8
+							),
+						revision: 1,
+						savedAt: '2026-12-08T01:00:00.000Z'
+					})
+				)
+			);
+		}
+	});
+}
+
+for (const theme of ['light', 'dark']) {
+	test(`matches the online reading palette and typography in ${theme}`, async ({
+		page,
+		context
+	}) => {
+		await page.addInitScript((value) => localStorage.setItem('lawcast-theme', value), theme);
+		await page.route('https://cdnjs.cloudflare.com/**', (route) => route.abort());
+		await openApp(page);
+		await page.goto('/notices/2210001');
+		const online = await page.evaluate(() => {
+			const css = getComputedStyle(document.documentElement);
+			const content = getComputedStyle(
+				document.querySelector('[data-testid="notice-detail-proposal-reason"]')!
+			);
+			return {
+				tokens: Object.fromEntries(
+					[
+						'--lc-body-bg',
+						'--lc-text-primary',
+						'--lc-text-secondary',
+						'--lc-text-muted',
+						'--lc-text-accent',
+						'--lc-surface-muted',
+						'--lc-border-soft',
+						'--lc-border-strong'
+					].map((name) => [
+						name,
+						css
+							.getPropertyValue(name)
+							.trim()
+							.replace(
+								/^#([0-9a-f]{3})$/i,
+								(_match, hex: string) => '#' + Array.from(hex, (digit) => digit + digit).join('')
+							)
+					])
+				),
+				font: getComputedStyle(document.body).fontFamily,
+				size: content.fontSize,
+				lineHeight: content.lineHeight
+			};
+		});
+		await seedOfflineReader(page);
+		await context.setOffline(true);
+		await page.goto('/notices/2210001');
+		await expect(page.getByTestId('saved-notice-reader')).toBeVisible();
+		const offline = await page.evaluate((names) => {
+			const css = getComputedStyle(document.documentElement);
+			const content = getComputedStyle(document.querySelector('#saved-content')!);
+			return {
+				tokens: Object.fromEntries(
+					names.map((name) => [
+						name,
+						css
+							.getPropertyValue(name)
+							.trim()
+							.replace(
+								/^#([0-9a-f]{3})$/i,
+								(_match, hex: string) => '#' + Array.from(hex, (digit) => digit + digit).join('')
+							)
+					])
+				),
+				font: getComputedStyle(document.body).fontFamily,
+				size: content.fontSize,
+				lineHeight: content.lineHeight
+			};
+		}, Object.keys(online.tokens));
+		expect(offline).toEqual(online);
+		await expect(page.getByTestId('offline-brand')).toHaveAccessibleName('LawCast 홈');
+		await expect(page.locator('#saved-title')).toBeFocused();
+		for (const selector of ['#saved-content', '#saved-time', '#saved-status', '#saved-source'])
+			expect((await measureContrast(page, { selector })).ratio).toBeGreaterThanOrEqual(4.5);
+	});
+}
+
+for (const state of ['fallback', 'library', 'reader'] as const) {
+	test(`audits every offline ${state} responsive state without network assets`, async ({
+		page,
+		context
+	}, testInfo) => {
+		test.setTimeout(180_000);
+		await openApp(page);
+		if (state !== 'fallback') await seedOfflineReader(page);
+		await context.setOffline(true);
+		const assets: string[] = [];
+		page.on('request', (request) => {
+			if (['stylesheet', 'script', 'font', 'image'].includes(request.resourceType()))
+				assets.push(request.url());
+		});
+		await page.goto(
+			state === 'reader'
+				? '/notices/2210001'
+				: state === 'library'
+					? '/offline.html#saved'
+					: '/notices?offline-design'
+		);
+		await expect(page.getByTestId('pwa-offline-page')).toBeVisible();
+		const result = await auditResponsiveLayout(page, testInfo.outputPath('responsive'));
+		expect(result.runs).toHaveLength(40);
+		expect(result.passed, JSON.stringify(result.runs.filter((run) => !run.passed))).toBe(true);
+		expect(assets).toEqual([]);
+	});
+}
+
+test('keeps offline library actions keyboard accessible and restores focus after deletion', async ({
+	page,
+	context
+}) => {
+	await openApp(page);
+	await seedOfflineReader(page);
+	await context.setOffline(true);
+	await page.goto('/offline.html#saved');
+	const open = page.getByTestId('open-saved-2210001');
+	await open.focus();
+	await page.keyboard.press('Enter');
+	await expect(page.locator('#saved-title')).toBeFocused();
+	await page.getByTestId('delete-saved-2210001').click();
+	await expect(page.getByTestId('open-saved-2210002')).toBeFocused();
+	await expect(page.getByTestId('saved-notice-reader')).toBeHidden();
+	await page.getByTestId('delete-saved-2210002').click();
+	await expect(page.locator('#saved-library-heading')).toBeFocused();
+	await expect(page.getByTestId('saved-notices-list').locator('li')).toHaveCount(0);
+	await page.reload();
+	await expect(page.getByTestId('saved-notices-status')).toContainText('저장한 법안이 없습니다');
+});
+
+test('audits the empty offline library at every responsive size', async ({
+	page,
+	context
+}, testInfo) => {
+	test.setTimeout(180_000);
+	await openApp(page);
+	await context.setOffline(true);
+	await page.goto('/offline.html#saved');
+	await expect(page.getByTestId('saved-notices-status')).toContainText('저장한 법안이 없습니다');
+	const result = await auditResponsiveLayout(page, testInfo.outputPath('responsive'));
+	expect(result.runs).toHaveLength(40);
+	expect(result.passed, JSON.stringify(result.runs.filter((run) => !run.passed))).toBe(true);
+	await expect(page.getByTestId('saved-notices-list').locator('button')).toHaveCount(0);
 });

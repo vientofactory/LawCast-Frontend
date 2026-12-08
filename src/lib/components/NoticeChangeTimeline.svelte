@@ -1,4 +1,5 @@
 <script lang="ts">
+	import AsyncReadStatus from '#lib/components/AsyncReadStatus.svelte';
 	import Alert from '#lib/components/Alert.svelte';
 	import { tick } from 'svelte';
 	import DisclosureIndicator from '#lib/components/DisclosureIndicator.svelte';
@@ -480,14 +481,11 @@
 					</div>
 				{:else if !historyReady}
 					<div class="space-y-3" data-testid="revision-history-initial-loading">
-						<p
-							class="lc-text-secondary text-sm font-medium"
-							role="status"
-							aria-live="polite"
-							data-testid="revision-history-initial-status"
-						>
-							변경 기록을 불러오는 중입니다.
-						</p>
+						<AsyncReadStatus
+							pending={true}
+							label="변경 기록을 불러오는 중입니다."
+							testId="revision-history-initial-status"
+						/>
 						<div
 							data-loading-region
 							aria-busy={initialLoading}
@@ -641,9 +639,11 @@
 								{/each}
 							</ol>
 							<div bind:this={loadMoreSentinel} class="h-px" aria-hidden="true"></div>
-							<p class="sr-only" role="status" data-testid="revision-history-loading-status">
-								{loadingMore ? '이전 변경 기록을 불러오는 중입니다.' : ''}
-							</p>
+							<AsyncReadStatus
+								pending={loadingMore}
+								label="이전 변경 기록을 불러오는 중입니다."
+								testId="revision-history-loading-status"
+							/>
 							<div
 								data-loading-region
 								aria-busy={loadingMore}

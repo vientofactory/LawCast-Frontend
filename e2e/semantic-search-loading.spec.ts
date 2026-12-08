@@ -1,4 +1,4 @@
-import { openNoticeFilters } from './helpers/filter-dialog';
+import { openNoticeFilters } from './helpers/filter-dialog.ts';
 import { expect, test, type Page } from '@playwright/test';
 
 /**
@@ -294,5 +294,42 @@ test.describe('Semantic Search loading animation', () => {
 				await expect(page).toHaveURL(new RegExp(`searchMode=${mode}`));
 			});
 		}
+	}
+});
+
+test('reports slow and offline engine reads without blocking search or duplicating health requests', async ({
+	page,
+	context
+}) => {
+	await page.clock.install();
+	let release!: () => void;
+	const gate = new Promise<void>((resolve) => {
+		release = resolve;
+	});
+	let calls = 0;
+	await page.route(HEALTH_API, async (route) => {
+		calls++;
+		await gate;
+		await route.fulfill({ json: healthEnvelope() }).catch(() => {});
+	});
+	try {
+		await page.goto('/notices/semantic-search');
+		await expect.poll(() => calls).toBe(1);
+		await page.getByTestId('semantic-search-engine-status-trigger').click();
+		const status = page.getByTestId('semantic-search-engine-status-loading');
+		await expect(status).toBeVisible();
+		await expect(page.getByTestId('semantic-search-engine-status-chunks')).toHaveCount(0);
+		await page.clock.runFor(5100);
+		await expect(status).toHaveAttribute('data-network-state', 'slow');
+		await context.setOffline(true);
+		await expect(status).toHaveAttribute('data-network-state', 'offline');
+		expect(calls).toBe(1);
+		await context.setOffline(false);
+		release();
+		await expect(status).toHaveCount(0);
+		await expect(page.getByTestId('semantic-search-engine-status-chunks')).toContainText('93,031');
+		expect(calls).toBe(1);
+	} finally {
+		release();
 	}
 });

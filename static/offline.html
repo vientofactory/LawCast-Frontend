@@ -5,25 +5,85 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#ffffff" />
     <meta name="color-scheme" content="light dark" />
+    <meta name="robots" content="noindex" />
     <title>오프라인 - LawCast</title>
     <style>
-      :root { color-scheme: light; --bg: #ffffff; --text: #242624; --muted: #50544f; background: var(--bg); }
-      body { margin: 0; min-height: 100vh; display: grid; place-items: center; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); }
-      main { max-width: 28rem; padding: 2rem; text-align: center; }
-      p { line-height: 1.7; color: var(--muted); }
-      a { display: inline-block; padding: .75rem 1.25rem; background: #1d4ed8; color: white; border-radius: .5rem; text-decoration: none; }
-      @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { color-scheme: dark; --bg: #242526; --text: #f1f2ee; --muted: #d1d3ce; } }
-      :root[data-theme='dark'] { color-scheme: dark; --bg: #242526; --text: #f1f2ee; --muted: #d1d3ce; }
-      button { min-height: 44px; padding: .5rem .75rem; border: 1px solid var(--muted); border-radius: .5rem; background: transparent; color: var(--text); font: inherit; cursor: pointer; }
-      a:focus-visible, button:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+      /* Keep this network-independent subset aligned with app.css and layout.css. */
+      :root {
+        color-scheme: light;
+        --lc-body-bg: #ffffff; --lc-header-gradient: #ffffff;
+        --lc-surface-primary: #ffffff; --lc-surface-muted: #f3f3f1; --lc-surface-hover: #ededeb;
+        --lc-text-primary: #242624; --lc-text-secondary: #50544f; --lc-text-muted: #626660;
+        --lc-text-accent: #1d4ed8; --lc-brand-color: #1d4ed8;
+        --lc-border-soft: #d7d8d4; --lc-border-strong: #a6a8a3;
+        --lc-page-gutter: 1rem;
+        background: var(--lc-body-bg);
+      }
+      :root[data-theme='dark'] {
+        color-scheme: dark;
+        --lc-body-bg: #242526; --lc-header-gradient: #28292a;
+        --lc-surface-primary: #2d2e2f; --lc-surface-muted: #333435; --lc-surface-hover: #3c3d3e;
+        --lc-text-primary: #f1f2ee; --lc-text-secondary: #d1d3ce; --lc-text-muted: #babdb7;
+        --lc-text-accent: #9bb9d9; --lc-brand-color: #60a5fa;
+        --lc-border-soft: #505253; --lc-border-strong: #808283;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0; min-height: 100vh; min-height: 100dvh;
+        display: flex; flex-direction: column;
+        font-family: 'Pretendard', 'Inter', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Segoe UI', 'Helvetica Neue', Arial, system-ui, sans-serif, 'Apple Color Emoji', 'Noto Color Emoji';
+        background: var(--lc-body-bg); color: var(--lc-text-primary); line-height: 1.5;
+      }
       [hidden] { display: none !important; }
-      body.saved-reader { display: block; }
-      body.saved-reader main { max-width: 48rem; margin: auto; text-align: left; padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(2rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left)); }
-      #saved-list { padding: 0; list-style: none; }
-      #saved-list li { border-top: 1px solid var(--muted); padding-block: 1rem; overflow-wrap: anywhere; }
-      #saved-list button { margin: .25rem .5rem .25rem 0; }
-      #saved-content { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.8; font: inherit; }
-      #saved-title { overflow-wrap: anywhere; }
+      h1, h2, h3, p { margin: 0; }
+      a { color: var(--lc-text-accent); text-underline-offset: .2em; }
+      a, button { -webkit-tap-highlight-color: transparent; }
+      a:focus-visible, button:focus-visible, [tabindex='-1']:focus-visible { outline: 2px solid var(--lc-text-accent); outline-offset: 3px; }
+      button { font: inherit; cursor: pointer; }
+      .lc-skip-link { position: absolute; top: -10rem; left: 1rem; padding: .75rem; z-index: 2; background: var(--lc-surface-primary); }
+      .lc-skip-link:focus { top: 1rem; }
+      .lc-header-shell { background: var(--lc-header-gradient); border-bottom: 1px solid var(--lc-border-soft); padding-top: env(safe-area-inset-top); }
+      .lc-header-container { max-width: 80rem; margin-inline: auto; padding-block: 1rem; }
+      .lc-header-container, .lc-main, .lc-footer-content {
+        width: 100%; padding-inline: max(var(--lc-page-gutter), env(safe-area-inset-left)) max(var(--lc-page-gutter), env(safe-area-inset-right));
+      }
+      .lc-brand { display: inline-flex; flex-direction: column; gap: .25rem; max-width: 100%; color: var(--lc-text-primary); text-decoration: none; }
+      .lc-brand-wordmark { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; font-size: 1.75rem; font-weight: 700; line-height: 1.2; }
+      .lc-brand-symbol { width: 2.25rem; height: 2.25rem; flex-shrink: 0; color: var(--lc-brand-color); }
+      .lc-brand-tagline { color: var(--lc-text-secondary); font-size: .75rem; font-weight: 600; }
+      .lc-main { max-width: 54rem; min-width: 0; margin-inline: auto; padding-block: 1rem 3rem; flex: 1; overflow-wrap: anywhere; }
+      .lc-page-heading { margin-bottom: 1.5rem; }
+      .lc-page-title { font-size: clamp(1.75rem, 1.5rem + .6vw, 2rem); line-height: 1.3; text-wrap: balance; font-weight: 700; }
+      .lc-page-heading > p { margin-top: .75rem; color: var(--lc-text-secondary); line-height: 1.75; }
+      .lc-offline-notice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem; background: var(--lc-surface-muted); font-size: .875rem; }
+      .lc-offline-notice p { flex: 1 1 16rem; color: var(--lc-text-secondary); }
+      .lc-button-neutral { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: .5rem .75rem; border: 1px solid var(--lc-border-soft); border-radius: .5rem; background: var(--lc-surface-primary); color: var(--lc-text-secondary); text-decoration: none; font-size: .875rem; }
+      .lc-button-neutral:hover { background: var(--lc-surface-hover); color: var(--lc-text-primary); }
+      .lc-section { margin-top: 2rem; padding-top: 1.25rem; border-top: 2px solid var(--lc-border-strong); }
+      .lc-section-heading { font-size: 1.25rem; line-height: 1.5; font-weight: 700; }
+      .lc-supporting-copy { margin-top: .5rem; color: var(--lc-text-secondary); font-size: .875rem; line-height: 1.75; }
+      #saved-status { margin-top: 1rem; color: var(--lc-text-muted); font-size: .875rem; }
+      #saved-status:empty { display: none; }
+      .lc-flat-list { padding: 0; margin: .5rem 0 0; list-style: none; }
+      .lc-flat-list-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 1rem; padding-block: 1.5rem; border-bottom: 1px solid var(--lc-border-soft); }
+      .lc-flat-list-row:last-child { border-bottom: 0; }
+      .lc-row-content { min-width: 0; }
+      .lc-list-link { display: block; width: 100%; min-height: 2.75rem; padding: 0; border: 0; background: transparent; text-align: left; color: var(--lc-text-primary); overflow-wrap: anywhere; }
+      .lc-list-title { font-size: 1.125rem; line-height: 1.5; font-weight: 600; }
+      .lc-flat-list-row:has(:focus-visible) { background: var(--lc-surface-hover); }
+      .lc-list-link:focus-visible { outline-offset: -3px; }
+      .lc-record-meta { color: var(--lc-text-muted); font-size: .875rem; line-height: 1.75; }
+      .lc-reading-content { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 2px solid var(--lc-border-strong); }
+      #saved-title { font-size: 1.5rem; line-height: 1.5; }
+      #saved-time { margin-top: .5rem; }
+      .lc-saved-note { margin-block: 1rem 1.5rem; padding: 1rem; background: var(--lc-surface-muted); color: var(--lc-text-secondary); font-size: .875rem; line-height: 1.75; }
+      #saved-content { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: 1rem; line-height: 1.9; margin-block: 1rem 1.5rem; }
+      #saved-source { display: inline-flex; align-items: center; min-height: 2.75rem; font-size: .875rem; }
+      .lc-footer { border-top: 1px solid var(--lc-border-soft); background: var(--lc-header-gradient); }
+      .lc-footer-content { max-width: 54rem; margin-inline: auto; padding-block: 1.5rem max(1.5rem, env(safe-area-inset-bottom)); color: var(--lc-text-secondary); font-size: .875rem; line-height: 1.75; }
+      @media (min-width: 640px) { :root { --lc-page-gutter: 1.5rem; } .lc-main { padding-top: 1.5rem; } }
+      @media (min-width: 1024px) { :root { --lc-page-gutter: 2rem; } }
+      @media (max-width: 639px) { .lc-flat-list-row { grid-template-columns: minmax(0, 1fr); gap: .75rem; } .lc-delete { justify-self: start; } }
     </style>
     <script>
       (() => {
@@ -41,23 +101,50 @@
     </script>
   </head>
   <body>
-    <main data-testid="pwa-offline-page">
-      <img src="/brand/v2/icon-192.png" width="96" height="96" alt="LawCast" />
-      <h1>인터넷 연결을 확인해 주세요</h1>
-      <p>최신 입법예고를 확인하려면 인터넷 연결이 필요합니다. 연결 후 다시 시도해 주세요.</p>
-      <a href="/" data-testid="pwa-offline-retry">다시 시도</a>
-      <section id="saved-section" hidden data-testid="saved-notices-library">
-        <h2>기기에 저장한 법안</h2>
-        <p>직접 저장한 제목과 제안이유·주요내용 원문만 표시합니다. 저장 이후의 변경 사항은 온라인에서 확인해 주세요.</p>
-        <p id="saved-status" role="status" data-testid="saved-notices-status"></p>
-        <ul id="saved-list" data-testid="saved-notices-list"></ul>
-        <article id="saved-reader" hidden data-testid="saved-notice-reader">
-          <h2 id="saved-title"></h2><p id="saved-time"></p>
-          <pre id="saved-content" data-testid="saved-notice-content"></pre>
+    <a class="lc-skip-link" href="#main-content">본문 바로가기</a>
+    <header class="lc-header-shell">
+      <div class="lc-header-container">
+        <a class="lc-brand" href="/" aria-label="LawCast 홈" data-testid="offline-brand">
+          <span class="lc-brand-wordmark">
+            <svg class="lc-brand-symbol" viewBox="0 0 64 64" aria-hidden="true">
+              <path d="M48 13a25 25 0 1 0 0 38" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" />
+              <path d="M23 24v17h13" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="51" cy="32" r="6" fill="currentColor" />
+            </svg>
+            <span>LawCast</span>
+          </span>
+          <span class="lc-brand-tagline">국회 입법예고 스냅샷 아카이브</span>
+        </a>
+      </div>
+    </header>
+    <main id="main-content" class="lc-main" data-testid="pwa-offline-page">
+      <div class="lc-page-heading">
+        <h1 id="offline-title" class="lc-page-title">인터넷 연결을 확인해 주세요</h1>
+        <p id="offline-introduction">최신 입법예고를 확인하려면 인터넷 연결이 필요합니다. 연결 후 다시 시도해 주세요.</p>
+      </div>
+      <aside class="lc-offline-notice" aria-label="기기 저장본 안내">
+        <p>이 화면에서는 기기에 저장한 원문만 읽을 수 있습니다. 최신 정보는 온라인에서 확인해 주세요.</p>
+        <a href="/" class="lc-button-neutral" data-testid="pwa-offline-retry">다시 시도</a>
+      </aside>
+      <section id="saved-section" class="lc-section" hidden aria-labelledby="saved-library-heading" data-testid="saved-notices-library">
+        <h2 id="saved-library-heading" class="lc-section-heading" tabindex="-1">기기에 저장한 법안</h2>
+        <p class="lc-supporting-copy">직접 저장한 제목과 제안이유·주요내용 원문만 표시합니다. 저장 이후의 변경 사항은 온라인에서 확인해 주세요.</p>
+        <p id="saved-status" role="status" aria-live="polite" aria-atomic="true" data-testid="saved-notices-status"></p>
+        <ul id="saved-list" class="lc-flat-list" data-testid="saved-notices-list"></ul>
+        <article id="saved-reader" class="lc-reading-content" hidden aria-labelledby="saved-title" data-testid="saved-notice-reader">
+          <h2 id="saved-title" tabindex="-1"></h2>
+          <p id="saved-time" class="lc-record-meta"></p>
+          <p class="lc-saved-note">이 기기에 보관한 저장본입니다. 저장 이후 원문이나 법안 상태가 달라졌을 수 있습니다.</p>
+          <h3 class="lc-section-heading">제안이유 및 주요내용 원문</h3>
+          <div id="saved-content" data-testid="saved-notice-content"></div>
           <a id="saved-source" data-testid="saved-notice-source">최신 법안 온라인에서 열기</a>
         </article>
       </section>
+      <noscript><p class="lc-supporting-copy">저장한 법안을 읽으려면 브라우저에서 JavaScript를 허용해 주세요.</p></noscript>
     </main>
+    <footer class="lc-footer">
+      <div class="lc-footer-content">LawCast · 기기에 저장한 법안 원문<br />브라우저 데이터를 정리하면 저장본도 삭제됩니다.</div>
+    </footer>
     <script>
       (async () => {
         // Mirror the small public-text schema in src/lib/utils/saved-notices.ts.
@@ -73,8 +160,8 @@
           document.body.classList.add('saved-reader');
           if (libraryRequested) {
             document.title = '저장한 법안 - LawCast';
-            document.querySelector('h1').textContent = '기기에 저장한 법안 원문';
-            document.querySelector('main > p').textContent = '인터넷 연결 없이 직접 저장한 원문을 읽을 수 있습니다.';
+            document.getElementById('offline-title').textContent = '기기에 저장한 법안 원문';
+            document.getElementById('offline-introduction').textContent = '인터넷 연결 없이 직접 저장한 원문을 읽을 수 있습니다.';
           }
         }
         function valid(value) {
@@ -94,6 +181,10 @@
             document.getElementById('saved-time').textContent = '기기 저장: ' + new Date(record.savedAt).toLocaleString('ko-KR') + (record.revision ? ' · 저장한 이력 #' + record.revision : '');
             document.getElementById('saved-source').href = '/notices/' + record.num;
             reader.hidden = false;
+            document.title = record.title + ' - 기기 저장본 - LawCast';
+            document.getElementById('offline-title').textContent = '기기에 저장한 법안 원문';
+            document.getElementById('offline-introduction').textContent = '인터넷 연결 없이 직접 저장한 원문을 읽을 수 있습니다.';
+            document.getElementById('saved-title').focus({ preventScroll: true });
             reader.scrollIntoView({ block: 'start', behavior: 'instant' });
           } catch { status.textContent = '저장한 원문을 읽지 못했습니다. 연결 후 다시 저장해 주세요.'; }
         }
@@ -112,12 +203,21 @@
           records.sort((a, b) => b.savedAt.localeCompare(a.savedAt));
           for (const record of records) {
             const row = document.createElement('li');
+            row.className = 'lc-flat-list-row';
+            const info = document.createElement('div');
+            info.className = 'lc-row-content';
             const open = document.createElement('button');
             open.type = 'button'; open.textContent = record.title;
+            open.className = 'lc-list-link lc-list-title';
+            open.setAttribute('aria-controls', 'saved-reader');
+            const time = document.createElement('p');
+            time.className = 'lc-record-meta';
+            time.textContent = '기기 저장: ' + new Date(record.savedAt).toLocaleString('ko-KR');
             open.dataset.testid = 'open-saved-' + record.num;
             open.onclick = () => openNotice(record.num);
             const remove = document.createElement('button');
             remove.type = 'button'; remove.textContent = '삭제';
+            remove.className = 'lc-button-neutral lc-delete';
             remove.setAttribute('aria-label', record.title + ' 저장본 삭제');
             remove.dataset.testid = 'delete-saved-' + record.num;
             remove.onclick = async () => {
@@ -126,9 +226,10 @@
                 reader.hidden = true;
                 await render();
                 status.textContent = '기기에 저장한 원문을 삭제했습니다.';
+                (list.querySelector('button') || document.getElementById('saved-library-heading')).focus();
               } catch { status.textContent = '저장본을 삭제하지 못했습니다. 다시 시도해 주세요.'; }
             };
-            row.append(open, remove); list.append(row);
+            info.append(open, time); row.append(info, remove); list.append(row);
           }
           status.textContent = unreadable ? '일부 저장본을 읽지 못했습니다.' : records.length ? records.length + '개 법안을 이 기기에 저장했습니다.' : '이 기기에 저장한 법안이 없습니다.';
         }
