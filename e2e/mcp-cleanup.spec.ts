@@ -1,3 +1,4 @@
+import { hydratedResponsivePage } from './helpers/hydration.ts';
 import { test, expect } from '@playwright/test';
 import { auditResponsiveLayout } from 'lawcast-frontend-mcp/responsive-audit';
 
@@ -33,7 +34,10 @@ for (const route of [
 		if (route === '/license') {
 			await expect(page.getByRole('heading', { name: '라이선스 고지', exact: true })).toBeVisible();
 		}
-		const result = await auditResponsiveLayout(page, testInfo.outputPath('responsive'));
+		const result = await auditResponsiveLayout(
+			hydratedResponsivePage(page),
+			testInfo.outputPath('responsive')
+		);
 		if (route === '/webhook') {
 			await expect(page.getByTestId('notice-push-toggle')).toBeVisible();
 		}

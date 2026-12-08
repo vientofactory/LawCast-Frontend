@@ -1,3 +1,4 @@
+import { hydratedResponsivePage } from './helpers/hydration.ts';
 import { expect, test } from '@playwright/test';
 import { auditResponsiveLayout } from 'lawcast-frontend-mcp/responsive-audit';
 import { auditRenderedLayout } from 'lawcast-frontend-mcp/layout-audit';
@@ -89,6 +90,9 @@ test('settles interrupted and reduced-motion header transitions', async ({ page 
 test('audits the shared header across the full responsive matrix', async ({ page }, info) => {
 	test.setTimeout(240_000);
 	await page.goto('/');
-	const result = await auditResponsiveLayout(page, info.outputPath('responsive'));
+	const result = await auditResponsiveLayout(
+		hydratedResponsivePage(page),
+		info.outputPath('responsive')
+	);
 	expect(result.passed, JSON.stringify(result.invalid)).toBe(true);
 });

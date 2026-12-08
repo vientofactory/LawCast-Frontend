@@ -1,3 +1,4 @@
+import { hydratedResponsivePage } from './helpers/hydration.ts';
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
@@ -72,7 +73,10 @@ test('runs the complete responsive matrix against the current home page', async 
 }, testInfo) => {
 	test.setTimeout(240_000);
 	await page.goto('/');
-	const result = await auditResponsiveLayout(page, testInfo.outputPath('responsive'));
+	const result = await auditResponsiveLayout(
+		hydratedResponsivePage(page),
+		testInfo.outputPath('responsive')
+	);
 	await testInfo.attach('responsive-report', {
 		body: JSON.stringify(result, null, 2),
 		contentType: 'application/json'
@@ -137,11 +141,51 @@ test('settles real license fonts and the full matrix when the public font CDN st
 		await expect
 			.poll(() => page.evaluate(() => document.fonts.check('400 16px Pretendard', '법률안')))
 			.toBe(true);
-		const result = await auditResponsiveLayout(page, testInfo.outputPath('license-fonts'));
+		const result = await auditResponsiveLayout(
+			hydratedResponsivePage(page),
+			testInfo.outputPath('license-fonts')
+		);
 		expect(result.runs).toHaveLength(40);
 		expect(result.passed, JSON.stringify(result.invalid)).toBe(true);
 		expect(externalFonts).toEqual([]);
 	} finally {
 		release();
 	}
+});
+
+test('waits for client hydration on every responsive reload', async ({ page }, testInfo) => {
+	test.setTimeout(180_000);
+	await page.route('**/responsive-hydration-fixture', (route) =>
+		route.fulfill({
+			contentType: 'text/html; charset=utf-8',
+			body: `<!doctype html><html><head><meta charset="utf-8"><script>
+			const root=document.documentElement;
+			root.dataset.theme=localStorage.getItem('lawcast-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+			addEventListener('scroll',()=>{if(scrollY>0&&root.dataset.clientReady!=='true')sessionStorage.setItem('scrolled-before-client','true')});
+			</script><style>body{margin:0}main{padding:16px;min-height:1800px}button{min-height:44px;max-width:100%}</style></head><body><main><h1>기록 확인</h1><button role="switch" aria-label="테마로 전환" aria-checked="false">테마</button></main><script>
+			const control=document.querySelector('button');
+			setTimeout(()=>{
+				control.setAttribute('aria-checked',String(root.dataset.theme==='dark'));
+				control.addEventListener('click',()=>{
+					root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';
+					localStorage.setItem('lawcast-theme',root.dataset.theme);
+					control.setAttribute('aria-checked',String(root.dataset.theme==='dark'));
+				});
+				root.dataset.clientReady='true';
+			},250);
+			</script></body></html>`
+		})
+	);
+	await page.goto('/responsive-hydration-fixture');
+	expect(
+		await page.evaluate(() => document.documentElement.dataset.clientReady ?? null)
+	).toBeNull();
+	const result = await auditResponsiveLayout(
+		hydratedResponsivePage(page),
+		testInfo.outputPath('hydration-responsive')
+	);
+	expect(result.runs).toHaveLength(40);
+	expect(result.passed, JSON.stringify(result.invalid)).toBe(true);
+	expect(await page.evaluate(() => sessionStorage.getItem('scrolled-before-client'))).toBeNull();
+	expect(await page.evaluate(() => localStorage.getItem('lawcast-theme'))).toBeNull();
 });

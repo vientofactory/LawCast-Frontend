@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { auditResponsiveLayout, responsiveCases } from 'lawcast-frontend-mcp/responsive-audit';
-import { waitForHydratedThemeSwitch } from './helpers/hydration.ts';
+import { hydratedResponsivePage, waitForHydratedThemeSwitch } from './helpers/hydration.ts';
 import { expectHeadMetadata } from './helpers/head-metadata.ts';
 
 // Retain the exact browser API and network timeline when a complete audit stalls.
@@ -278,7 +278,10 @@ for (const path of ['/legal', '/legal/versions/2026-12-06.1']) {
 		test.setTimeout(240_000);
 		await page.goto(path);
 		await expect(page.getByTestId('legal-version')).toContainText('2026-12-06.1');
-		const result = await auditResponsiveLayout(page, testInfo.outputPath('responsive'));
+		const result = await auditResponsiveLayout(
+			hydratedResponsivePage(page),
+			testInfo.outputPath('responsive')
+		);
 		expect(result.runs).toHaveLength(responsiveCases.length);
 		expect(result.passed, JSON.stringify(result.invalid)).toBe(true);
 	});
