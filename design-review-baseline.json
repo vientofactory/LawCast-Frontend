@@ -254,109 +254,109 @@
 			"evidence": "Owner explicitly requested legacy-exception cleanup on 2026-12-02. Exact-source evidence: e2e/mcp-cleanup.spec.ts (40-case fixed matrix per public template); e2e/responsive-audit.spec.ts (real PNG hashes, negative fixtures and deferred-font regression); owning focus, modal, analytics, loading, 429 and cross-engine suites in npm run test:e2e:all. Full reports: test-results/gate/ and /private/tmp/lawcast-frontend-validation/. Screenshot review covers full light/dark phone/tablet/desktop pages. No static errors are waived."
 		},
 		"src/lib/components/Header.svelte": {
-			"sha256": "113b42a7822b489497368d8900db192b18158576c8d058c81f8aeaae3ec1188d",
+			"sha256": "1c64c0dbf1edb88b62b8595ec6b252ae3ae3fc824baa533992b5449422819d74",
 			"findings": [
 				{
 					"rule": "dynamic-style",
 					"severity": "review",
-					"line": 123,
+					"line": 129,
 					"message": "Dynamic class expression requires runtime review.",
 					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 149,
+					"line": 157,
 					"message": "Arbitrary utility transition-[background-color,color] needs review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "dynamic-style",
 					"severity": "review",
-					"line": 155,
+					"line": 163,
 					"message": "Dynamic class expression requires runtime review.",
 					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
 				},
 				{
 					"rule": "dynamic-style",
 					"severity": "review",
-					"line": 156,
+					"line": 164,
 					"message": "Dynamic class expression requires runtime review.",
 					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
 				},
 				{
 					"rule": "custom-style",
-					"severity": "review",
-					"line": 171,
-					"message": "Arbitrary utility transition-[background-color,color] needs review.",
-					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
-				},
-				{
-					"rule": "dynamic-style",
 					"severity": "review",
 					"line": 179,
-					"message": "Dynamic class expression requires runtime review.",
-					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
-				},
-				{
-					"rule": "custom-style",
-					"severity": "review",
-					"line": 196,
 					"message": "Arbitrary utility transition-[background-color,color] needs review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "dynamic-style",
 					"severity": "review",
-					"line": 196,
+					"line": 187,
 					"message": "Dynamic class expression requires runtime review.",
 					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 249,
+					"line": 204,
 					"message": "Arbitrary utility transition-[background-color,color] needs review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "dynamic-style",
 					"severity": "review",
-					"line": 254,
-					"message": "Dynamic class expression requires runtime review.",
-					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
-				},
-				{
-					"rule": "dynamic-style",
-					"severity": "review",
-					"line": 255,
+					"line": 204,
 					"message": "Dynamic class expression requires runtime review.",
 					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 273,
+					"line": 257,
 					"message": "Arbitrary utility transition-[background-color,color] needs review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "dynamic-style",
 					"severity": "review",
-					"line": 273,
+					"line": 262,
+					"message": "Dynamic class expression requires runtime review.",
+					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
+				},
+				{
+					"rule": "dynamic-style",
+					"severity": "review",
+					"line": 263,
 					"message": "Dynamic class expression requires runtime review.",
 					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 295,
+					"line": 281,
+					"message": "Arbitrary utility transition-[background-color,color] needs review.",
+					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
+				},
+				{
+					"rule": "dynamic-style",
+					"severity": "review",
+					"line": 281,
+					"message": "Dynamic class expression requires runtime review.",
+					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
+				},
+				{
+					"rule": "custom-style",
+					"severity": "review",
+					"line": 303,
 					"message": "Component-local CSS requires cascade, layout and theme review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				}
 			],
-			"reason": "Error-free runtime/custom styling requires rendered theme, focus, state and responsive review; it is not a static UX certification.",
-			"evidence": "Owner explicitly requested legacy-exception cleanup on 2026-12-02. Exact-source evidence: e2e/mcp-cleanup.spec.ts (40-case fixed matrix per public template); e2e/responsive-audit.spec.ts (real PNG hashes, negative fixtures and deferred-font regression); owning focus, modal, analytics, loading, 429 and cross-engine suites in npm run test:e2e:all. Full reports: test-results/gate/ and /private/tmp/lawcast-frontend-validation/. Screenshot review covers full light/dark phone/tablet/desktop pages. No static errors are waived."
+			"reason": "Owner explicitly approved header density review on 2026-12-07; final geometry-only caption preserves contrast throughout motion. See docs/header-scroll-review.md.",
+			"evidence": "docs/header-scroll-review.md; e2e/header-scroll.spec.ts; e2e/brand-animation.spec.ts; e2e/hard-reload-styles.spec.ts; existing readability and open-layout axe audits; full 40-case responsive runner and light/dark phone/tablet/desktop screenshots."
 		},
 		"src/lib/components/HomeChangeExample.svelte": {
 			"sha256": "44055071df7becb87189e1b58e38691e6173d89398875ee690593d7f76623e81",
