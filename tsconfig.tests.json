@@ -53,6 +53,8 @@
 		"e2e/navigation.spec.ts",
 		"e2e/mobile-pwa.spec.ts",
 		"e2e/pwa.spec.ts",
-		"playwright-configs/playwright.mobile-pwa.config.ts"
+		"playwright-configs/playwright.mobile-pwa.config.ts",
+		"e2e/async-read-feedback.spec.ts",
+		"e2e/semantic-search-loading.spec.ts"
 	]
 }

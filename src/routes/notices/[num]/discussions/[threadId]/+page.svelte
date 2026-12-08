@@ -1,4 +1,5 @@
 <script lang="ts">
+	import AsyncReadStatus from '#lib/components/AsyncReadStatus.svelte';
 	import { executeRecaptcha } from '#lib/recaptcha.ts';
 	import {
 		applyVerificationStatus,
@@ -88,6 +89,7 @@
 	let successMessage = $state('');
 	let threadDetailViewComponent: ThreadDetailView | undefined = $state();
 	let isLoading = $state(false);
+	let isCheckingPushConfig = $state(true);
 	let isRetryingLoad = $state(false);
 	let isLoadingMoreComments = $state(false);
 	let rateLimitRemaining = $state(0);
@@ -163,6 +165,8 @@
 			isWebPushAvailableByServer = config.enabled && !!config.publicKey;
 		} catch {
 			isWebPushAvailableByServer = false;
+		} finally {
+			isCheckingPushConfig = false;
 		}
 
 		if (sessionStorage.getItem(newThreadMarkerKey) === '1') {
@@ -552,7 +556,7 @@
 					>
 						<FontAwesomeIcon
 							icon={faRotateRight}
-							class={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`}
+							class={`h-3.5 w-3.5 ${isLoading ? 'motion-safe:animate-spin' : ''}`}
 						/>
 						<span class="hidden sm:inline">새로고침</span>
 					</button>
@@ -574,9 +578,24 @@
 			/>
 		{/if}
 
+		<AsyncReadStatus
+			pending={isLoading}
+			label="토론 내용을 업데이트하는 중…"
+			testId="thread-read-status"
+		/>
+		<AsyncReadStatus
+			pending={isCheckingPushConfig}
+			label="알림 기능을 확인하는 중…"
+			testId="thread-push-config-read-status"
+		/>
 		<!-- Thread Detail View -->
 		{#if discussionData}
-			<section class="lc-discussion-body" aria-label="토론 본문">
+			<section
+				class="lc-discussion-body"
+				aria-label="토론 본문"
+				data-loading-region
+				aria-busy={isLoading}
+			>
 				{#key thread.status}
 					<ThreadDetailView
 						bind:this={threadDetailViewComponent}

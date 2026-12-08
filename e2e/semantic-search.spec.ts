@@ -665,7 +665,7 @@ test.describe('Semantic Search UI', () => {
 		// entered (SPA pushState vs. plain GET form submit), so the landing
 		// page differs — every landing must still be self-consistent.
 		const beforeBack = page.url();
-		await page.evaluate(() => history.back());
+		await page.goBack({ waitUntil: 'domcontentloaded' });
 		await expect.poll(() => page.url(), { timeout: 10000 }).not.toBe(beforeBack);
 
 		if (new URL(page.url()).pathname.replace(/\/+$/, '').endsWith('/notices/semantic-search')) {
@@ -681,7 +681,7 @@ test.describe('Semantic Search UI', () => {
 		}
 
 		// Forward must land on the searched entry with URL, input, and results agreeing.
-		await page.evaluate(() => history.forward());
+		await page.goForward({ waitUntil: 'domcontentloaded' });
 		await expect
 			.poll(() => new URL(page.url()).searchParams.get('search'), { timeout: 10000 })
 			.toBe(query);

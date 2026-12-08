@@ -1,4 +1,5 @@
 <script lang="ts">
+	import AsyncReadStatus from '#lib/components/AsyncReadStatus.svelte';
 	import { toUserFacingErrorMessage } from '#lib/utils/error-message.util.ts';
 	import { onMount } from 'svelte';
 	import { modalPanel } from '#lib/utils/modal-motion.ts';
@@ -35,11 +36,11 @@
 	// Green only for a fully ready engine: an in-flight status fetch, an engine
 	// still loading, or a failed engine must never read as healthy.
 	let dotClass = $derived(
-		health?.status === 'ready'
+		!loading && health?.status === 'ready'
 			? 'lc-dot-success'
 			: error || health?.status === 'failed'
 				? 'lc-text-danger bg-current'
-				: 'lc-dot-warning animate-pulse'
+				: 'lc-dot-warning motion-safe:animate-pulse'
 	);
 
 	/**
@@ -104,43 +105,50 @@
 					onclick={() => (open = false)}
 				/>
 			</div>
-			{#if loading}
-				<p
-					class="lc-text-secondary mt-2 text-sm"
-					role="status"
-					aria-live="polite"
-					data-testid={`${testIdPrefix}-loading`}
-				>
-					엔진 상태를 확인하는 중...
-				</p>
-			{:else if error}
-				<p class="lc-text-danger mt-2 text-sm" data-testid={`${testIdPrefix}-error`}>
-					{error}
-				</p>
-			{:else if health}
-				<dl class="mt-2 flex flex-col gap-2 text-sm" data-testid={`${testIdPrefix}-values`}>
-					<div>
-						<dt class="lc-text-dim text-xs">청크 인덱스 개수</dt>
-						<dd class="lc-text-primary font-semibold" data-testid={`${testIdPrefix}-chunks`}>
-							{health.indexedChunks.toLocaleString('ko-KR')}
-						</dd>
+			<AsyncReadStatus
+				pending={loading}
+				label="엔진 상태를 확인하는 중..."
+				testId={`${testIdPrefix}-loading`}
+			/>
+			<div data-loading-region aria-busy={loading}>
+				{#if loading}
+					<div
+						data-loading-skeleton
+						aria-hidden="true"
+						class="mt-3 space-y-3 motion-safe:animate-pulse"
+					>
+						<div class="h-4 w-3/4 rounded bg-(--lc-border-soft)"></div>
+						<div class="h-4 w-1/2 rounded bg-(--lc-surface-muted)"></div>
 					</div>
-					<div>
-						<dt class="lc-text-dim text-xs">마지막 업데이트</dt>
-						<dd class="lc-text-primary" data-testid={`${testIdPrefix}-last-update`}>
-							{health.lastUpdateAt ? formatDateTimeKST(health.lastUpdateAt) : '기록 없음'}
-						</dd>
-					</div>
-					<div>
-						<dt class="lc-text-dim text-xs">마지막 업데이트 실행 시간</dt>
-						<dd class="lc-text-primary" data-testid={`${testIdPrefix}-last-update-run`}>
-							{health.lastUpdateTriggeredAt
-								? formatDateTimeKST(health.lastUpdateTriggeredAt)
-								: '기록 없음'}
-						</dd>
-					</div>
-				</dl>
-			{/if}
+				{:else if error}
+					<p class="lc-text-danger mt-2 text-sm" data-testid={`${testIdPrefix}-error`}>
+						{error}
+					</p>
+				{:else if health}
+					<dl class="mt-2 flex flex-col gap-2 text-sm" data-testid={`${testIdPrefix}-values`}>
+						<div>
+							<dt class="lc-text-dim text-xs">청크 인덱스 개수</dt>
+							<dd class="lc-text-primary font-semibold" data-testid={`${testIdPrefix}-chunks`}>
+								{health.indexedChunks.toLocaleString('ko-KR')}
+							</dd>
+						</div>
+						<div>
+							<dt class="lc-text-dim text-xs">마지막 업데이트</dt>
+							<dd class="lc-text-primary" data-testid={`${testIdPrefix}-last-update`}>
+								{health.lastUpdateAt ? formatDateTimeKST(health.lastUpdateAt) : '기록 없음'}
+							</dd>
+						</div>
+						<div>
+							<dt class="lc-text-dim text-xs">마지막 업데이트 실행 시간</dt>
+							<dd class="lc-text-primary" data-testid={`${testIdPrefix}-last-update-run`}>
+								{health.lastUpdateTriggeredAt
+									? formatDateTimeKST(health.lastUpdateTriggeredAt)
+									: '기록 없음'}
+							</dd>
+						</div>
+					</dl>
+				{/if}
+			</div>
 		</div>
 	{/if}
 	<button

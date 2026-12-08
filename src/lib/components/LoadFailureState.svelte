@@ -56,7 +56,7 @@
 						>
 							<FontAwesomeIcon
 								icon={faRotateRight}
-								class={isRetrying ? 'h-4 w-4 animate-spin' : 'h-4 w-4'}
+								class={isRetrying ? 'h-4 w-4 motion-safe:animate-spin' : 'h-4 w-4'}
 							/>
 							{isRetrying ? '다시 시도 중...' : '다시 시도'}
 						</button>

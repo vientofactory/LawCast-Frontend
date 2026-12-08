@@ -7,8 +7,8 @@ const useMockBackend = (process.env.DIFFCHAIN_UI_MOCK ?? '1') !== '0';
 export default defineConfig({
 	testDir: '../e2e',
 	testIgnore: [
-		'mcp-cleanup.spec.ts',
 		// These suites require their dedicated server fixtures and run there without skips.
+		'mcp-cleanup.spec.ts',
 		'cloudflare-challenge.spec.ts',
 		'ip-forwarding.spec.ts',
 		'rate-limit-ssr.spec.ts',
@@ -22,6 +22,7 @@ export default defineConfig({
 		'pwa.spec.ts',
 		'web-vitals.spec.ts',
 		'api-consumers.spec.ts',
+		'async-read-feedback.spec.ts',
 		'open-layout.spec.ts',
 		'notifications.spec.ts',
 		'load-failures.spec.ts'

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import AsyncReadStatus from '#lib/components/AsyncReadStatus.svelte';
 	import NoticeConsultationStatus from '#lib/components/NoticeConsultationStatus.svelte';
 	import WeakSearchResultsTail from '#lib/components/WeakSearchResultsTail.svelte';
 	import { onDestroy } from 'svelte';
@@ -424,16 +425,15 @@
 				>
 					<h2 id="semantic-search-results-heading" class="sr-only">의미 검색 결과</h2>
 					{#if isLoading}
-						<div
-							class="lc-inline-loading text-center"
-							data-testid="semantic-search-loading-state"
-							role="status"
-							aria-live="polite"
-						>
+						<div class="lc-inline-loading text-center" data-testid="semantic-search-loading-state">
 							<div class="mx-auto w-full max-w-[260px]">
 								<OpenSignalLoader />
 							</div>
-							<p class="lc-text-secondary text-sm">의미가 가까운 법률안을 찾고 있습니다</p>
+							<AsyncReadStatus
+								pending={isLoading}
+								label="의미가 가까운 법률안을 찾고 있습니다"
+								testId="semantic-query-read-status"
+							/>
 						</div>
 					{:else if hasQuery && !isLoading && response && response.results.length === 0 && !showingWeak}
 						<div class="lc-open-empty-state" data-testid="semantic-search-empty-state">
@@ -497,6 +497,8 @@
 							class="lc-flat-list border-t-2 border-[var(--lc-border-strong)]"
 							class:opacity-85={isLoading}
 							data-testid="semantic-search-results-list"
+							data-loading-region
+							aria-busy={isLoading}
 						>
 							{#each displayedResults as result (result.noticeNum)}
 								{@render resultCard(result)}

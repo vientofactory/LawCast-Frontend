@@ -65,25 +65,34 @@
 	}
 </script>
 
-<div class="mb-4 flex flex-wrap items-center gap-3" data-testid="offline-save-controls">
-	<button
-		type="button"
-		class="lc-button-neutral min-h-11 cursor-pointer px-3 py-2 text-sm"
-		data-testid="save-notice"
-		onclick={toggleSave}
-		disabled={available !== true || !content.trim() || pending}
-		aria-busy={pending}
-	>
-		{pending ? '처리 중…' : savedAt ? '저장한 원문 삭제' : '오프라인 저장'}
-	</button>
-	<a
-		href="/offline.html#saved"
-		class="lc-link inline-flex min-h-11 items-center text-sm"
-		data-testid="saved-notices-link">저장한 법안 보기</a
-	>
-	<p class="lc-text-muted w-full text-sm">
-		제목과 원문만 이 기기에 저장합니다. 브라우저 데이터 정리 시 저장본도 삭제됩니다.
-	</p>
+<aside
+	aria-label="오프라인 열람"
+	class="mb-6 space-y-3 bg-(--lc-surface-muted) p-4 sm:p-5"
+	data-testid="offline-save-controls"
+>
+	<div class="space-y-1">
+		<p class="lc-text-primary text-sm font-semibold">오프라인으로 읽기</p>
+		<p class="lc-text-secondary text-sm">
+			제목과 원문만 이 기기에 저장합니다. 브라우저 데이터 정리 시 저장본도 삭제됩니다.
+		</p>
+	</div>
+	<div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+		<button
+			type="button"
+			class="lc-button-neutral min-h-11 cursor-pointer border px-3 py-2 text-sm"
+			data-testid="save-notice"
+			onclick={toggleSave}
+			disabled={available !== true || !content.trim() || pending}
+			aria-busy={pending}
+		>
+			{pending ? '처리 중…' : savedAt ? '저장한 원문 삭제' : '오프라인 저장'}
+		</button>
+		<a
+			href="/offline.html#saved"
+			class="lc-link inline-flex min-h-11 items-center text-sm"
+			data-testid="saved-notices-link">저장한 법안 보기</a
+		>
+	</div>
 	{#if available === false}<p class="lc-text-muted w-full text-sm">
 			이 브라우저에서는 오프라인 저장을 지원하지 않습니다.
 		</p>{/if}
@@ -91,4 +100,4 @@
 			기기 저장: {new Date(savedAt).toLocaleString('ko-KR')} · 저장 이후 변경 사항은 온라인에서 확인해
 			주세요.
 		</p>{/if}
-</div>
+</aside>

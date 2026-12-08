@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { auditResponsiveLayout } from 'lawcast-frontend-mcp/responsive-audit';
 import AxeBuilder from '@axe-core/playwright';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -1895,3 +1896,44 @@ test('coarse-pointer list hover remains passive', async ({ browser }) => {
 		await context.close();
 	}
 });
+
+for (const route of ['/notices/2210001', '/notices/2210001?rev=1']) {
+	test(`offline storage panel separates tools from original text on ${route}`, async ({
+		page
+	}, testInfo) => {
+		test.setTimeout(180_000);
+		await page.goto(route);
+		const panel = page.getByTestId('offline-save-controls');
+		await expect(panel).toHaveRole('complementary');
+		await expect(panel).toHaveAccessibleName('오프라인 열람');
+		await expect(panel).toContainText('오프라인으로 읽기');
+		const original = page.getByTestId('notice-detail-proposal-reason');
+		await expect(original).toBeVisible();
+		expect(
+			await original.evaluate((node) => node.closest('[data-testid="offline-save-controls"]'))
+		).toBeNull();
+		const style = await panel.evaluate((node) => {
+			const css = getComputedStyle(node);
+			return {
+				background: css.backgroundColor,
+				gap: parseFloat(css.marginBottom),
+				padding: parseFloat(css.paddingTop)
+			};
+		});
+		expect(style.background).not.toBe('rgba(0, 0, 0, 0)');
+		expect(style.gap).toBeGreaterThanOrEqual(24);
+		expect(style.padding).toBeGreaterThanOrEqual(16);
+		const button = panel.getByTestId('save-notice');
+		await expect(button).toBeEnabled();
+		expect(
+			await button.evaluate((node) => parseFloat(getComputedStyle(node).borderTopWidth))
+		).toBeGreaterThan(0);
+		await button.focus();
+		await expect(button).toBeFocused();
+		await page.keyboard.press('Tab');
+		await expect(panel.getByTestId('saved-notices-link')).toBeFocused();
+		const result = await auditResponsiveLayout(page, testInfo.outputPath('responsive'));
+		expect(result.runs).toHaveLength(40);
+		expect(result.passed, JSON.stringify(result.runs.filter((run) => !run.passed))).toBe(true);
+	});
+}

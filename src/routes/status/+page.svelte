@@ -1,4 +1,5 @@
 <script lang="ts">
+	import AsyncReadStatus from '#lib/components/AsyncReadStatus.svelte';
 	import { onMount, onDestroy } from 'svelte';
 	import { browser } from '$app/env';
 	import Header from '#lib/components/Header.svelte';
@@ -480,13 +481,19 @@
 					>
 						<FontAwesomeIcon
 							icon={faArrowsRotate}
-							class={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin' : ''}`}
+							class={`h-3.5 w-3.5 ${isRefreshing ? 'motion-safe:animate-spin' : ''}`}
 						/>
 						새로고침
 					</button>
 				</div>
 			</div>
 		</div>
+
+		<AsyncReadStatus
+			pending={isRefreshing}
+			label="최신 시스템 상태를 확인하는 중…"
+			testId="system-stats-read-status"
+		/>
 
 		{#if loadError}
 			<LoadFailureState

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import AsyncReadStatus from '#lib/components/AsyncReadStatus.svelte';
 	import Alert from '#lib/components/Alert.svelte';
 	import DevDebugPanel from '#lib/components/DevDebugPanel.svelte';
 	import DisclosureIndicator from '#lib/components/DisclosureIndicator.svelte';
@@ -50,6 +51,8 @@
 	let isNoticeNotificationsEnabled = $state(false);
 	let isDiscussionBound = $state(false);
 	let isLoading = $state(true);
+	let stateCheckFailed = $state(false);
+	let refreshInFlight = false;
 	let isSubmitting = $state(false);
 	let swScope: string | null = $state(null);
 	let swActiveState: string | null = $state(null);
@@ -175,6 +178,10 @@
 	}
 
 	async function refreshState() {
+		if (refreshInFlight) return;
+		if (stateCheckFailed) clearFeedback();
+		refreshInFlight = true;
+		stateCheckFailed = false;
 		isLoading = true;
 		try {
 			const config = await apiClient.getWebPushPublicConfig();
@@ -200,12 +207,14 @@
 			}
 			await refreshDebugState(subscription);
 		} catch (error) {
+			stateCheckFailed = true;
 			showFeedback(
 				'error',
 				error instanceof Error ? error.message : '웹 푸시 상태 확인에 실패했습니다.'
 			);
 		} finally {
 			isLoading = false;
+			refreshInFlight = false;
 		}
 	}
 
@@ -418,7 +427,7 @@
      until then would leave a blank gap with no title or spinner. -->
 <div
 	data-testid="web-push-consent"
-	class:hidden={!isPushEnabledByServer && !isLoading}
+	class:hidden={!isPushEnabledByServer && !isLoading && !stateCheckFailed}
 	class={compact ? 'space-y-4' : 'lc-form-section'}
 >
 	{#if !compact}
@@ -441,14 +450,39 @@
 	{/if}
 
 	{#if showInlineFeedback && feedback}
-		<Alert type={feedback.type} message={feedback.message} onDismiss={() => (feedback = null)} />
+		<Alert
+			type={feedback.type}
+			message={feedback.message}
+			autoHide={!stateCheckFailed}
+			testId={stateCheckFailed ? 'push-state-read-error' : undefined}
+			onDismiss={() => (feedback = null)}
+		/>
 	{/if}
 
 	{#if isLoading}
-		<div class="lc-text-muted flex items-center justify-center gap-2 py-4 text-sm" role="status">
-			<FontAwesomeIcon icon={faSpinner} class="h-4 w-4 animate-spin" />
-			설정 상태를 확인하는 중입니다...
+		<AsyncReadStatus
+			pending={isLoading}
+			label="설정 상태를 확인하는 중입니다..."
+			testId="push-config-read-status"
+		/>
+		<div data-loading-region aria-busy={isLoading}>
+			<div
+				data-loading-skeleton
+				aria-hidden="true"
+				class="space-y-3 py-4 motion-safe:animate-pulse"
+			>
+				<div class="h-4 w-3/4 rounded bg-(--lc-border-soft)"></div>
+				<div class="h-4 w-1/2 rounded bg-(--lc-surface-muted)"></div>
+			</div>
 		</div>
+	{:else if stateCheckFailed}
+		<button
+			type="button"
+			onclick={refreshState}
+			data-testid="push-state-read-retry"
+			class="lc-button-neutral inline-flex min-h-11 items-center rounded-lg border px-4 py-2 text-sm"
+			>설정 상태 다시 확인</button
+		>
 	{:else if !isSupported}
 		<div
 			class="lc-text-danger flex items-center gap-2 rounded-xl border border-(--lc-border-soft) px-3 py-2 text-sm"
