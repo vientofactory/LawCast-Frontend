@@ -12,7 +12,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { playwrightSuites, suiteEnvironment } from './playwright-matrix.ts';
+import { playwrightSuites, suiteEnvironment, ciPlaywrightMatrix } from './playwright-matrix.ts';
 
 const hook = resolve('.githooks/pre-commit');
 // Hook tests must not inherit Git paths pointing at the caller's repository.
@@ -48,7 +48,7 @@ test('covers every Playwright config and both PWA runtimes without test filters'
 	const runner = readFileSync('scripts/run-playwright.ts', 'utf8');
 	assert.match(runner, /'--forbid-only',\s*'--retries=0'/);
 	assert.match(runner, /required-tests-reporter/);
-	assert.doesNotMatch(runner, /'--(?:grep|project|shard|last-failed|only-changed)'/);
+	assert.doesNotMatch(runner, /'--(?:grep|project|last-failed|only-changed)'/);
 	assert.equal(
 		suiteEnvironment(
 			playwrightSuites.find(({ id }) => id === 'integration')!,
@@ -220,8 +220,13 @@ test('writes default theme reports into ignored output rather than the config so
 test('CI consumes the same complete matrix and requires every dependency to succeed', () => {
 	const workflow = readFileSync('.github/workflows/web-vitals.yml', 'utf8');
 	assert.match(workflow, /node scripts\/run-playwright.ts --list/);
-	assert.match(workflow, /node scripts\/run-playwright.ts --suite/);
+	assert.match(workflow, /args=\(--suite "\$REQUIRED_SUITE"\)/);
+	assert.match(workflow, /node scripts\/run-playwright.ts "\$\{args\[@\]\}"/);
 	assert.match(workflow, /fromJSON\(needs.matrix.outputs.suites\)/);
+	assert.match(workflow, /--list-ci/);
+	assert.match(workflow, /SHARD: \$\{\{ matrix\.shard \}\}/);
+	assert.match(workflow, /check-default-shards\.ts/);
+	assert.match(workflow, /SHARDS: \$\{\{ needs\.default-coverage\.result \}\}/);
 	assert.match(workflow, /if: \$\{\{ always\(\) \}\}/);
 	assert.match(workflow, /test "\$result" = success/);
 	assert.match(workflow, /npm run check:design/);
@@ -311,7 +316,8 @@ test('isolates authenticated origin credentials from every fixture suite', () =>
 
 test('CI uses the local backend contract while the commit gate retains live integration', () => {
 	const workflow = readFileSync('.github/workflows/web-vitals.yml', 'utf8');
-	assert.match(workflow, /exclude:\s+- suite: integration/);
+	assert.ok(ciPlaywrightMatrix().include.every(({ suite }) => suite !== 'integration'));
+	assert.match(workflow, /--list-ci/);
 	assert.doesNotMatch(workflow, /API_SERVICE_|PLAYWRIGHT_BACKEND_URL|ci-integration|secrets\./);
 	assert.doesNotMatch(workflow, / {2}integration:/);
 	const contract = playwrightSuites.find(({ id }) => id === 'backend-contract')!;
@@ -369,7 +375,17 @@ test('delegates all template audits to an independently required suite without s
 	const { default: templates } =
 		await import('../playwright-configs/playwright.templates.config.ts');
 	assert.ok(Array.isArray(shared.testIgnore) && shared.testIgnore.includes('mcp-cleanup.spec.ts'));
-	assert.equal(templates.testMatch, 'mcp-cleanup.spec.ts');
+	assert.deepEqual(templates.testMatch, ['mcp-cleanup.spec.ts', 'revision-responsive.spec.ts']);
+	assert.ok(shared.testIgnore.includes('revision-responsive.spec.ts'));
+	const { default: framework } =
+		await import('../playwright-configs/playwright.framework-cloudflare.config.ts');
+	assert.ok(Array.isArray(framework.testMatch));
+	assert.ok(framework.testMatch.includes('revision-workspace.spec.ts'));
+	assert.ok(framework.testMatch.includes('revision-responsive.spec.ts'));
+	const revision = readFileSync('e2e/revision-responsive.spec.ts', 'utf8');
+	assert.ok(revision.includes("['cmpFrom=1&cmpTo=2', 'cmpFrom=2&cmpTo=1']"));
+	assert.match(revision, /expect\(result\.runs\)\.toHaveLength\(40\)/);
+	assert.match(revision, /expect\(result\.passed/);
 	assert.deepEqual(templates.testIgnore, []);
 	assert.equal(shared.workers, 1);
 	assert.equal(templates.workers, 1);
@@ -383,4 +399,40 @@ test('delegates all template audits to an independently required suite without s
 			'--config playwright-configs/playwright.templates.config.ts'
 		)
 	);
+});
+
+test('requires both default shards and every other mock suite while keeping local integration', () => {
+	const matrix = ciPlaywrightMatrix().include;
+	assert.equal(new Set(matrix.map(({ id }) => id)).size, matrix.length);
+	assert.deepEqual(
+		matrix.filter(({ suite }) => suite === 'default').map(({ shard }) => shard),
+		['1/2', '2/2']
+	);
+	assert.deepEqual(
+		[...new Set(matrix.map(({ suite }) => suite))].sort(),
+		playwrightSuites
+			.filter(({ id }) => id !== 'integration')
+			.map(({ id }) => id)
+			.sort()
+	);
+	for (const suite of playwrightSuites.filter(({ id }) => !['default', 'integration'].includes(id)))
+		assert.deepEqual(
+			matrix.filter(({ suite: id }) => id === suite.id),
+			[{ id: suite.id, suite: suite.id, shard: '' }]
+		);
+	assert.ok(playwrightSuites.some(({ id }) => id === 'integration'));
+});
+
+test('rejects unknown shards and shard requests outside the configured default partitions', () => {
+	for (const args of [
+		['--suite', 'default', '--shard', '3/2'],
+		['--suite', 'templates', '--shard', '1/2'],
+		['--suite', 'integration', '--shard', '1/2']
+	]) {
+		const result = spawnSync(process.execPath, ['scripts/run-playwright.ts', ...args], {
+			encoding: 'utf8'
+		});
+		assert.notEqual(result.status, 0);
+		assert.match(result.stderr, /Unknown required CI shard/);
+	}
 });

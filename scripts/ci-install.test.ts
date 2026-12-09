@@ -27,8 +27,9 @@ test('preserves every regression suite and fails rather than ignoring test error
 		'npm run lint && git diff --exit-code',
 		'npm run check',
 		'npm run test:unit',
-		'node scripts/run-playwright.ts --list',
-		'node scripts/run-playwright.ts --suite',
+		'node scripts/run-playwright.ts --list-ci',
+		'args=(--suite "$REQUIRED_SUITE")',
+		'node scripts/run-playwright.ts "${args[@]}"',
 		'npm run check:design'
 	])
 		assert.ok(workflow.includes(command), command);
@@ -177,13 +178,15 @@ test('labels intentional HTTP errors without hiding application error output', (
 
 test('runs specialized shared UI suites in independent cross-engine jobs', () => {
 	assert.match(workflow, /shared-ui:[\s\S]*fail-fast: false/);
-	assert.match(workflow, /suite: \$\{\{ fromJSON\(needs.matrix.outputs.suites\).suite \}\}/);
+	assert.match(workflow, /matrix: \$\{\{ fromJSON\(needs.matrix.outputs.suites\) \}\}/);
 	assert.match(workflow, /needs: \[matrix, web-vitals, prepare-shared-browsers\]/);
 	assert.equal((workflow.match(/browsers: chromium firefox webkit/g) || []).length, 2);
 	assert.ok(workflow.indexOf('prepare-shared-browsers:') < workflow.indexOf('  shared-ui:'));
 	assert.ok(action.includes('install-browser-deps.sh'));
 	assert.ok(action.includes('npx --no-install playwright install'));
-	assert.ok(workflow.includes('node scripts/run-playwright.ts --suite'));
+	assert.ok(workflow.includes('args=(--suite "$REQUIRED_SUITE")'));
+	assert.ok(workflow.includes('node scripts/run-playwright.ts "${args[@]}"'));
+	assert.match(workflow, /SHARD: \$\{\{ matrix\.shard \}\}/);
 	const matrix = readFileSync(join(root, 'scripts/playwright-matrix.ts'), 'utf8');
 	for (const id of [
 		'notifications',

@@ -82,3 +82,19 @@ export function suiteEnvironment(
 	}
 	return { ...env, DIFFCHAIN_UI_MOCK: '1', ...suite.env };
 }
+
+/** Keep CI partitions derived from the same complete local-suite inventory. */
+export function ciPlaywrightMatrix() {
+	return {
+		include: playwrightSuites.flatMap(({ id }) =>
+			id === 'integration'
+				? []
+				: id === 'default'
+					? [
+							{ id: 'default-1-of-2', suite: id, shard: '1/2' },
+							{ id: 'default-2-of-2', suite: id, shard: '2/2' }
+						]
+					: [{ id, suite: id, shard: '' }]
+		)
+	};
+}

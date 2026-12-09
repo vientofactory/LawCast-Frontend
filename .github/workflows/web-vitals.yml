@@ -25,7 +25,7 @@ jobs:
         with:
           node-version: '24.22.1'
       - id: suites
-        run: echo "matrix=$(node scripts/run-playwright.ts --list)" >> "$GITHUB_OUTPUT"
+        run: echo "matrix=$(node scripts/run-playwright.ts --list-ci)" >> "$GITHUB_OUTPUT"
 
   web-vitals:
     runs-on: ubuntu-24.04
@@ -61,16 +61,13 @@ jobs:
           browsers: chromium firefox webkit
 
   shared-ui:
-    name: Shared UI (${{ matrix.suite }})
+    name: Shared UI (${{ matrix.id }})
     needs: [matrix, web-vitals, prepare-shared-browsers]
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     strategy:
       fail-fast: false
-      matrix:
-        suite: ${{ fromJSON(needs.matrix.outputs.suites).suite }}
-        exclude:
-          - suite: integration
+      matrix: ${{ fromJSON(needs.matrix.outputs.suites) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
@@ -85,18 +82,49 @@ jobs:
       - name: Run the complete required suite
         env:
           REQUIRED_SUITE: ${{ matrix.suite }}
-        run: node scripts/run-playwright.ts --suite "$REQUIRED_SUITE"
+          SHARD: ${{ matrix.shard }}
+        run: |
+          args=(--suite "$REQUIRED_SUITE")
+          if [ -n "$SHARD" ]; then args+=(--shard "$SHARD"); fi
+          node scripts/run-playwright.ts "${args[@]}"
       - name: Upload execution results and failure evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: shared-ui-${{ matrix.suite }}
+          name: shared-ui-${{ matrix.id }}
           path: test-results/
           retention-days: 7
 
+      - name: Upload compact default shard summaries
+        if: ${{ always() && matrix.suite == 'default' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: shared-ui-default-summary-${{ matrix.id }}
+          path: test-results/gate/${{ matrix.id }}/*.json
+          if-no-files-found: error
+          retention-days: 7
+
+  default-coverage:
+    name: Shared UI (default)
+    needs: shared-ui
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: '24.22.1'
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          pattern: shared-ui-default-summary-*
+          path: test-results/ci-shards
+      - name: Require complete and disjoint default coverage
+        run: node scripts/check-default-shards.ts test-results/ci-shards
+
   required-checks:
     name: Frontend required checks
-    needs: [matrix, web-vitals, prepare-shared-browsers, shared-ui]
+    needs: [matrix, web-vitals, prepare-shared-browsers, shared-ui, default-coverage]
     if: ${{ always() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 1
@@ -107,7 +135,8 @@ jobs:
           QUALITY: ${{ needs.web-vitals.result }}
           BROWSERS: ${{ needs.prepare-shared-browsers.result }}
           TESTS: ${{ needs.shared-ui.result }}
+          SHARDS: ${{ needs.default-coverage.result }}
         run: |
-          for result in "$MATRIX" "$QUALITY" "$BROWSERS" "$TESTS"; do
+          for result in "$MATRIX" "$QUALITY" "$BROWSERS" "$TESTS" "$SHARDS"; do
             test "$result" = success || exit 1
           done

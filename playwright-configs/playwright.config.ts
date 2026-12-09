@@ -9,6 +9,7 @@ export default defineConfig({
 	testIgnore: [
 		// These suites require their dedicated server fixtures and run there without skips.
 		'mcp-cleanup.spec.ts',
+		'revision-responsive.spec.ts',
 		'cloudflare-challenge.spec.ts',
 		'ip-forwarding.spec.ts',
 		'rate-limit-ssr.spec.ts',
