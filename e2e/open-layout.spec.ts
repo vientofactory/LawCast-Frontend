@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { hydratedResponsivePage } from './helpers/hydration.ts';
 import { auditResponsiveLayout } from 'lawcast-frontend-mcp/responsive-audit';
 import AxeBuilder from '@axe-core/playwright';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -1912,11 +1913,19 @@ for (const route of ['/notices/2210001', '/notices/2210001?rev=1']) {
 		expect(
 			await original.evaluate((node) => node.closest('[data-testid="offline-save-controls"]'))
 		).toBeNull();
+		expect(
+			await original.evaluate((node) => node.nextElementSibling?.getAttribute('data-testid'))
+		).toBe('offline-save-controls');
+		const originalBounds = await original.boundingBox();
+		const panelBounds = await panel.boundingBox();
+		expect(panelBounds!.y - (originalBounds!.y + originalBounds!.height)).toBeGreaterThanOrEqual(
+			24
+		);
 		const style = await panel.evaluate((node) => {
 			const css = getComputedStyle(node);
 			return {
 				background: css.backgroundColor,
-				gap: parseFloat(css.marginBottom),
+				gap: parseFloat(css.marginTop),
 				padding: parseFloat(css.paddingTop)
 			};
 		});
@@ -1933,6 +1942,24 @@ for (const route of ['/notices/2210001', '/notices/2210001?rev=1']) {
 		await page.keyboard.press('Tab');
 		await expect(panel.getByTestId('saved-notices-link')).toBeFocused();
 		const result = await auditResponsiveLayout(page, testInfo.outputPath('responsive'));
+		expect(result.runs).toHaveLength(40);
+		expect(result.passed, JSON.stringify(result.runs.filter((run) => !run.passed))).toBe(true);
+	});
+}
+
+for (const route of [
+	'/notices/2210004',
+	'/notices/2210004?rev=1',
+	'/notices/2210004?timeline=1&cmpFrom=1&cmpTo=2'
+]) {
+	test(`passes the complete reading layout matrix for ${route}`, async ({ page }, testInfo) => {
+		test.setTimeout(180_000);
+		await page.addInitScript(() => localStorage.setItem('lawcast-cookie-consent', 'declined'));
+		await page.goto(route);
+		const result = await auditResponsiveLayout(
+			hydratedResponsivePage(page),
+			testInfo.outputPath('responsive')
+		);
 		expect(result.runs).toHaveLength(40);
 		expect(result.passed, JSON.stringify(result.runs.filter((run) => !run.passed))).toBe(true);
 	});

@@ -30,11 +30,42 @@
 	});
 
 	async function moveChange(direction: number) {
+		const invoker = document.activeElement;
 		selectedChange = Math.max(0, Math.min(diff.changeCount - 1, selectedChange + direction));
 		await tick();
+		// Expanding context changes hunk geometry until its height transition settles.
+		await Promise.allSettled(
+			[...root.querySelectorAll<HTMLDetailsElement>('details[data-disclosure-state]')]
+				.flatMap((details) => details.getAnimations())
+				.map((animation) => animation.finished)
+		);
+		await tick();
+		if (!root.isConnected) return;
+		// A newer user focus choice takes precedence over navigation waiting for motion.
+		if (document.activeElement !== invoker && document.activeElement !== document.body) return;
 		const target = root.querySelectorAll<HTMLElement>('[data-diff-hunk]')[selectedChange];
-		target?.focus({ preventScroll: true });
-		target?.scrollIntoView({ block: 'start', behavior: 'instant' });
+		if (!target) return;
+		target.focus({ preventScroll: true });
+		// Native scrollIntoView also moves outer ancestors of a bounded reader.
+		// Keep desktop navigation inside its scroll owner; mobile still uses the document.
+		for (
+			let parent = root.parentElement;
+			parent && parent !== document.body;
+			parent = parent.parentElement
+		) {
+			if (!['auto', 'scroll'].includes(getComputedStyle(parent).overflowY)) continue;
+			const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+			parent.scrollBy({
+				top:
+					target.getBoundingClientRect().top -
+					parent.getBoundingClientRect().top -
+					parent.clientTop -
+					margin,
+				behavior: 'instant'
+			});
+			return;
+		}
+		target.scrollIntoView({ block: 'start', behavior: 'instant' });
 	}
 </script>
 
@@ -48,24 +79,24 @@
 		<nav
 			class="lc-diff-navigation"
 			bind:clientHeight={navigationHeight}
-			aria-label="변경 위치 이동"
+			aria-label={`${fieldLabel} 변경 위치 이동`}
 			data-testid="diff-navigation"
 		>
 			<button
 				data-testid="lib-components-revisiontextdiff-button-47"
 				type="button"
-				class="lc-button-neutral min-h-11 px-3 py-2 text-sm"
+				class="lc-button-neutral min-h-11 min-w-11 px-3 py-2 text-sm"
 				disabled={selectedChange === 0}
 				aria-label="이전 변경"
 				onclick={() => moveChange(-1)}>이전</button
 			>
-			<span class="lc-text-secondary text-center text-sm" role="status"
-				>변경 {selectedChange + 1} / {diff.changeCount}</span
+			<span class="lc-text-secondary text-center text-sm whitespace-nowrap" role="status"
+				><span class="sr-only">변경&nbsp;</span>{selectedChange + 1} / {diff.changeCount}</span
 			>
 			<button
 				data-testid="lib-components-revisiontextdiff-button-57"
 				type="button"
-				class="lc-button-neutral min-h-11 px-3 py-2 text-sm"
+				class="lc-button-neutral min-h-11 min-w-11 px-3 py-2 text-sm"
 				disabled={selectedChange === diff.changeCount - 1}
 				aria-label="다음 변경"
 				onclick={() => moveChange(1)}>다음</button
@@ -163,12 +194,19 @@
 		display: grid;
 		grid-template-columns: auto minmax(0, 1fr) auto;
 		align-items: center;
-		gap: 0.5rem;
+		gap: clamp(0.25rem, 1vw, 0.5rem);
 		padding-block: 0.25rem;
 		background: var(--lc-surface-primary);
 		border-bottom: 1px solid var(--lc-border-soft);
 	}
-	.lc-diff-content .lc-diff-hunk {
+	.lc-diff-navigation button {
+		min-width: 44px;
+		min-height: 44px;
+		padding-inline: clamp(0.25rem, 1vw, 0.75rem);
+	}
+	.lc-diff-content .lc-diff-hunk,
+	.lc-diff-content :global(summary) {
+		scroll-margin-bottom: 0.75rem;
 		scroll-margin-top: calc(
 			var(--lc-diff-navigation-top, 0px) + var(--lc-diff-navigation-height) + 0.75rem
 		);
