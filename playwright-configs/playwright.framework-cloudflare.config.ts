@@ -10,6 +10,7 @@ export default defineConfig({
 		'proxy-encoding.spec.ts',
 		'navigation-scroll.spec.ts',
 		'revision-workspace.spec.ts',
+		'revision-responsive.spec.ts',
 		'legal.spec.ts'
 	],
 	workers: 1,

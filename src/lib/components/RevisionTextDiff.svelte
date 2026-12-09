@@ -20,6 +20,7 @@
 	let diff = $derived(buildRevisionTextDiff(before, after));
 	let selectedChange = $derived(diff.changeCount ? 0 : -1);
 	let root: HTMLDivElement;
+	let navigationHeight = $state(0);
 	let numberedBlocks = $derived.by(() => {
 		let changeNumber = 0;
 		return diff.blocks.map((block) => ({
@@ -37,28 +38,34 @@
 	}
 </script>
 
-<div bind:this={root} class="mt-3 min-w-0 space-y-3" data-testid={`text-diff-${fieldPath}`}>
+<div
+	bind:this={root}
+	class="lc-diff-content mt-3 min-w-0 space-y-3"
+	style:--lc-diff-navigation-height={`${navigationHeight}px`}
+	data-testid={`text-diff-${fieldPath}`}
+>
 	{#if diff.changeCount > 1}
 		<nav
-			class="lc-panel-card sticky top-24 z-10 flex flex-wrap items-center justify-between gap-2 rounded-lg border p-2"
+			class="lc-diff-navigation"
+			bind:clientHeight={navigationHeight}
 			aria-label="변경 위치 이동"
 			data-testid="diff-navigation"
 		>
 			<button
 				data-testid="lib-components-revisiontextdiff-button-47"
 				type="button"
-				class="lc-button-neutral min-h-11 rounded-lg border px-3 py-2 text-sm"
+				class="lc-button-neutral min-h-11 px-3 py-2 text-sm"
 				disabled={selectedChange === 0}
 				aria-label="이전 변경"
 				onclick={() => moveChange(-1)}>이전</button
 			>
-			<span class="lc-text-secondary text-sm" role="status"
+			<span class="lc-text-secondary text-center text-sm" role="status"
 				>변경 {selectedChange + 1} / {diff.changeCount}</span
 			>
 			<button
 				data-testid="lib-components-revisiontextdiff-button-57"
 				type="button"
-				class="lc-button-neutral min-h-11 rounded-lg border px-3 py-2 text-sm"
+				class="lc-button-neutral min-h-11 px-3 py-2 text-sm"
 				disabled={selectedChange === diff.changeCount - 1}
 				aria-label="다음 변경"
 				onclick={() => moveChange(1)}>다음</button
@@ -144,6 +151,28 @@
 </div>
 
 <style>
+	.lc-diff-content {
+		/* The enclosing reader owns the sticky origin across this component boundary. */
+		--lc-diff-navigation-top: inherit;
+		min-width: 0;
+	}
+	.lc-diff-navigation {
+		position: sticky;
+		top: var(--lc-diff-navigation-top, 0px);
+		z-index: 10;
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		align-items: center;
+		gap: 0.5rem;
+		padding-block: 0.25rem;
+		background: var(--lc-surface-primary);
+		border-bottom: 1px solid var(--lc-border-soft);
+	}
+	.lc-diff-content .lc-diff-hunk {
+		scroll-margin-top: calc(
+			var(--lc-diff-navigation-top, 0px) + var(--lc-diff-navigation-height) + 0.75rem
+		);
+	}
 	.lc-diff-pair {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);

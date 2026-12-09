@@ -53,6 +53,12 @@ PUBLIC_CF_UNDER_ATTACK_RELOAD_ENABLED=false
 
 그 밖의 값은 [.env.example](.env.example)을 참고하되 API 연결에는 위의 `API_BASE_URL`을 명시하세요. `PUBLIC_*` 값은 브라우저에 공개되므로 비밀키를 넣지 않습니다. Cloudflare에서는 런타임 바인딩, Node 서버에서는 시작 시 환경변수로 연결 값을 전달합니다.
 
+### 인증된 서버 간 원본 경로
+
+프로덕션의 서버 측 API 호출은 `API_SERVICE_URL`과 `API_SERVICE_TOKEN`을 함께 설정하면 인증된 HTTPS 원본을 사용합니다. 두 값은 서버 전용 런타임 바인딩이며 브라우저에 공개하지 않습니다. 기존 `API_BASE_URL`은 로컬 개발과 명시적 롤백을 위해 유지합니다.
+
+프론트엔드는 방문자가 보낸 서비스 인증 헤더를 제거하고 서버의 키만 사용합니다. 방문자 IP 전달과 백엔드의 기존 호출 제한·reCAPTCHA 검증은 유지하며 인증키 누출을 막기 위해 상위 API의 리다이렉트는 따르지 않습니다. 프로덕션 원본은 HTTPS가 필수입니다. 원본 프록시와 자동 인증서 갱신 운영 절차는 루트 저장소 `ops/lawcast-origin/README.md`에 기록합니다.
+
 ## 화면과 검색
 
 - `/`: 빠른 검색, 최근 입법예고와 서비스 개요.
@@ -148,7 +154,7 @@ npx playwright test --config playwright-configs/playwright.analytics.config.ts
 
 ## PWA와 방문 통계
 
-HTTPS 또는 localhost에서 PWA 설치와 Web Push 서비스워커(`/sw.js`)를 사용합니다. 오프라인에서는 안내와 재시도를 제공하며 최신 입법예고와 API 응답을 오프라인 검색용으로 저장하지 않습니다. 설치 안내의 노출 여부와 실제 설치 방식은 브라우저에 따라 다릅니다.
+HTTPS 또는 localhost에서 PWA 설치와 Web Push 서비스워커(`/sw.js`)를 사용합니다. 오프라인에서는 안내와 재시도를 제공하며 최신 입법예고와 API 응답을 자동으로 저장하지 않습니다. 사용자가 직접 선택한 법안의 제목과 원문은 기기에 저장하고 `/offline.html#saved`에서 읽을 수 있습니다. 댓글·작성자 정보와 전송 요청은 저장하지 않으며, 브라우저 데이터를 정리하면 저장본도 삭제됩니다. 설치 안내의 노출 여부와 실제 설치 방식은 브라우저에 따라 다릅니다.
 
 방문 통계는 분석 동의 후에만 페이지뷰를 전송하며 광고 동의는 허용하지 않습니다. GTM 컨테이너에는 `virtual_pageview`를 받는 GA4 `page_view` 이벤트를 설정하고 자동 History 페이지뷰와의 중복을 피해야 합니다. 동의 처리와 페이지뷰 계약은 [gtm.ts](src/lib/utils/gtm.ts), [consent.ts](src/lib/utils/consent.ts)와 전용 테스트에서 확인합니다.
 
@@ -162,12 +168,6 @@ HTTPS 또는 localhost에서 PWA 설치와 Web Push 서비스워커(`/sw.js`)를
 - `static/`: 아이콘·폰트·서비스워커 등 정적 파일.
 - `e2e/`, `playwright-configs/`: 브라우저 테스트와 실행 환경.
 
-### 인증된 서버 간 원본 경로
-
-프로덕션의 서버 측 API 호출은 `API_SERVICE_URL`과 `API_SERVICE_TOKEN`을 함께 설정하면 인증된 HTTPS 원본을 사용합니다. 두 값은 서버 전용 런타임 바인딩이며 브라우저에 공개하지 않습니다. 기존 `API_BASE_URL`은 로컬 개발과 명시적 롤백을 위해 유지합니다.
-
-프론트엔드는 방문자가 보낸 서비스 인증 헤더를 제거하고 서버의 키만 사용합니다. 방문자 IP 전달과 백엔드의 기존 호출 제한·reCAPTCHA 검증은 유지하며 인증키 누출을 막기 위해 상위 API의 리다이렉트는 따르지 않습니다. 프로덕션 원본은 HTTPS가 필수입니다. 원본 프록시와 자동 인증서 갱신 운영 절차는 루트 저장소 `ops/lawcast-origin/README.md`에 기록합니다.
-
 ## 라이선스
 
-MIT
+배포 조건은 [MIT License](LICENSE)를 참고하세요.

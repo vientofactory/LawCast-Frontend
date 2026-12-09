@@ -1,3 +1,4 @@
+import { hydratedResponsivePage } from './helpers/hydration.ts';
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
@@ -202,4 +203,88 @@ test('keeps an exit and reading space available with enlarged text on a short mo
 		.toBe(true);
 	await page.getByTestId('compare-clear').click();
 	await expect(page.getByTestId('revision-comparison')).toHaveCount(0);
+});
+
+test.describe('Attached change navigation', () => {
+	test.skip(process.env.DIFFCHAIN_UI_MOCK !== '1', 'Requires pinned comparison records.');
+	for (const [width, height] of [
+		[320, 900],
+		[390, 844],
+		[768, 900],
+		[1440, 900],
+		[1440, 600],
+		[844, 390]
+	] as const) {
+		for (const theme of ['light', 'dark'] as const) {
+			test(`embeds change navigation at ${width}x${height} in ${theme}`, async ({
+				page
+			}, testInfo) => {
+				await page.setViewportSize({ width, height });
+				await page.emulateMedia({ reducedMotion: 'reduce' });
+				await page.addInitScript((value) => localStorage.setItem('lawcast-theme', value), theme);
+				await page.goto('/notices/2210004?cmpFrom=1&cmpTo=2');
+				await hydratedResponsivePage(page).reload();
+				const field = page.getByTestId('text-diff-proposalReason');
+				const navigation = field.getByTestId('diff-navigation');
+				await expect(navigation).toBeVisible();
+				const surface = await navigation.evaluate((node) => {
+					const style = getComputedStyle(node);
+					return {
+						position: style.position,
+						radius: style.borderRadius,
+						edges: [style.borderTopWidth, style.borderRightWidth, style.borderLeftWidth],
+						bottom: style.borderBottomWidth,
+						shadow: style.boxShadow,
+						height: node.getBoundingClientRect().height
+					};
+				});
+				expect(surface.position).toBe('sticky');
+				expect(surface.radius).toBe('0px');
+				expect(surface.edges).toEqual(['0px', '0px', '0px']);
+				expect(surface.bottom).toBe('1px');
+				expect(surface.shadow).toBe('none');
+				expect(surface.height).toBeLessThanOrEqual(56);
+				for (const button of await navigation.getByRole('button').all()) {
+					const box = (await button.boundingBox())!;
+					expect(box.height).toBeGreaterThanOrEqual(44);
+					expect(box.width).toBeGreaterThanOrEqual(44);
+				}
+				await field.getByTestId('diff-fold').nth(1).locator('summary').click();
+				await navigation.getByRole('button', { name: '다음 변경' }).click();
+				await expect(field.getByTestId('diff-hunk').nth(1)).toBeFocused();
+				await expect(navigation.getByRole('status')).toHaveText('변경 2 / 2');
+				await expect(async () => {
+					const geometry = await navigation.evaluate((node) => {
+						const reader = node.closest('.lc-history-result-pane')!;
+						const nav = node.getBoundingClientRect();
+						const hunk = node
+							.closest('[data-testid^="text-diff-"]')!
+							.querySelectorAll('[data-diff-hunk]')[1]
+							.getBoundingClientRect();
+						const ownScroll = getComputedStyle(reader).overflowY === 'auto';
+						const edge = ownScroll
+							? reader.getBoundingClientRect().top
+							: Math.max(
+									document.querySelector('.lc-header-shell')!.getBoundingClientRect().bottom,
+									document.querySelector('.lc-history-selection')!.getBoundingClientRect().bottom
+								);
+						return { top: nav.top, bottom: nav.bottom, edge, hunkTop: hunk.top };
+					});
+					expect(Math.abs(geometry.top - geometry.edge)).toBeLessThanOrEqual(2);
+					expect(geometry.hunkTop).toBeGreaterThanOrEqual(geometry.bottom + 8);
+				}).toPass({ timeout: 5000 });
+				await page.screenshot({ path: testInfo.outputPath('attached-navigation.png') });
+				await navigation.getByRole('button', { name: '이전 변경' }).focus();
+				await page.keyboard.press('Enter');
+				await expect(field.getByTestId('diff-hunk').first()).toBeFocused();
+				await expect(navigation.getByRole('status')).toHaveText('변경 1 / 2');
+				await expect(navigation.getByRole('button', { name: '이전 변경' })).toBeDisabled();
+				const audit = await new AxeBuilder({ page })
+					.include('[data-testid="revision-comparison"]')
+					.withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+					.analyze();
+				expect(audit.violations).toEqual([]);
+			});
+		}
+	}
 });
