@@ -1174,12 +1174,6 @@
 						</h2>
 					</div>
 
-					<SaveNoticeButton
-						num={detail.notice.num}
-						title={displayContent.title}
-						content={displayContent.proposalReason}
-						revision={detail.revision?.resolvedRev ?? null}
-					/>
 					{#if displayContent.proposalReason}
 						<p
 							class="lc-text-primary text-sm leading-7 whitespace-pre-line"
@@ -1199,6 +1193,12 @@
 							</p>
 						</div>
 					{/if}
+					<SaveNoticeButton
+						num={detail.notice.num}
+						title={displayContent.title}
+						content={displayContent.proposalReason}
+						revision={detail.revision?.resolvedRev ?? null}
+					/>
 				</section>
 			</div>
 			<aside aria-label="입법예고 상세정보">

@@ -74,6 +74,17 @@
 		}
 	}
 
+	let olderPagePending = false;
+	async function loadOlderRecords() {
+		if (olderPagePending) return;
+		olderPagePending = true;
+		try {
+			await onLoadMore();
+		} finally {
+			olderPagePending = false;
+		}
+	}
+
 	let records = $derived([...changes.items].sort((a, b) => b.eventHeight - a.eventHeight));
 	let latest = $derived(records[0]);
 	let loadMoreSentinel = $state<HTMLDivElement | null>(null);
@@ -91,7 +102,7 @@
 		let disposed = false;
 		const observer = new IntersectionObserver(
 			(entries) => {
-				if (!disposed && entries.some((entry) => entry.isIntersecting)) void onLoadMore();
+				if (!disposed && entries.some((entry) => entry.isIntersecting)) void loadOlderRecords();
 			},
 			{ rootMargin: '0px 0px 240px 0px' }
 		);
@@ -168,21 +179,70 @@
 		};
 	});
 
-	function revealSettings(event: FocusEvent) {
+	function revealFocusedControl(event: FocusEvent) {
 		const target = event.target;
-		if (!(target instanceof HTMLSelectElement)) return;
-		requestAnimationFrame(() => {
-			if (document.activeElement !== target || !toolbar) return;
-			const headerBottom =
-				document.querySelector('.lc-header-shell')?.getBoundingClientRect().bottom ?? 0;
-			const rect = target.getBoundingClientRect();
-			if (rect.top < headerBottom || rect.bottom > window.innerHeight) {
-				window.scrollBy({
-					top: toolbar.getBoundingClientRect().top - headerBottom,
-					behavior: 'instant'
-				});
-			}
-		});
+		if (
+			!(target instanceof HTMLElement) ||
+			!target.matches('button, a[href], input, select, textarea, summary')
+		)
+			return;
+		// The route restores a load button with preventScroll before its request settles.
+		const isPageLoadControl = target.dataset.testid?.startsWith('revision-history-load-older');
+		if (olderPagePending && isPageLoadControl) return;
+		// Native focus scrolling and ResizeObserver-driven sticky offsets settle after layout.
+		requestAnimationFrame(() =>
+			requestAnimationFrame(() => {
+				// Focus can precede the click that starts loading, so recheck before scrolling.
+				if (
+					document.activeElement !== target ||
+					!workspace?.contains(target) ||
+					(olderPagePending && isPageLoadControl)
+				)
+					return;
+				const headerBottom =
+					document.querySelector('.lc-header-shell')?.getBoundingClientRect().bottom ?? 0;
+				if (target instanceof HTMLSelectElement && toolbar?.contains(target)) {
+					const rect = target.getBoundingClientRect();
+					if (rect.top < headerBottom || rect.bottom > window.innerHeight)
+						window.scrollBy({
+							top: toolbar.getBoundingClientRect().top - headerBottom,
+							behavior: 'instant'
+						});
+				}
+				const reader =
+					resultReader?.contains(target) && getComputedStyle(resultReader).overflowY === 'auto'
+						? resultReader
+						: null;
+				const settings = toolbar?.getBoundingClientRect();
+				const navigation = target
+					.closest('.lc-diff-content')
+					?.querySelector<HTMLElement>('[data-testid="diff-navigation"]');
+				const nav =
+					navigation && !navigation.contains(target) ? navigation.getBoundingClientRect() : null;
+				const top =
+					Math.max(
+						headerBottom,
+						reader?.getBoundingClientRect().top ?? 0,
+						isCompareMode &&
+							settings &&
+							!toolbar?.contains(target) &&
+							settings.top <= headerBottom + 1
+							? settings.bottom
+							: 0,
+						nav && nav.top < window.innerHeight && nav.bottom > 0 ? nav.bottom : 0
+					) + 8;
+				const bottom =
+					Math.min(
+						window.innerHeight,
+						reader?.getBoundingClientRect().bottom ?? window.innerHeight
+					) - 8;
+				const rect = target.getBoundingClientRect();
+				const delta =
+					rect.top < top ? rect.top - top : rect.bottom > bottom ? rect.bottom - bottom : 0;
+				// Native focus scrolling does not account for sticky overlays consistently across engines.
+				if (delta) (reader ?? window).scrollBy({ top: delta, behavior: 'instant' });
+			})
+		);
 	}
 
 	async function switchPane(view: 'records' | 'comparison', captureRecordPosition = true) {
@@ -257,6 +317,7 @@
 	class:lc-history-comparing={isCompareMode}
 	class:lc-history-show-result={mobileView === 'comparison'}
 	bind:this={workspace}
+	onfocusin={revealFocusedControl}
 	data-testid="revision-history"
 >
 	<summary class="lc-disclosure-trigger" data-testid="revision-history-toggle">
@@ -300,7 +361,7 @@
 							type="button"
 							class="lc-link ml-1 underline disabled:cursor-wait"
 							disabled={loadingMore}
-							onclick={onLoadMore}
+							onclick={loadOlderRecords}
 							data-testid="revision-history-load-older-top"
 							>{loadingMore ? '불러오는 중…' : '이전 기록 불러오기'}</button
 						>
@@ -311,7 +372,6 @@
 					<section
 						class="lc-history-selection space-y-3"
 						bind:this={toolbar}
-						onfocusin={revealSettings}
 						aria-labelledby="revision-selection-heading"
 						aria-busy={comparisonPending}
 						data-testid="revision-selection"
@@ -664,7 +724,7 @@
 										type="button"
 										class="lc-button-neutral mt-4 w-full rounded-lg border px-4 py-3 text-sm disabled:cursor-wait"
 										disabled={loadingMore}
-										onclick={onLoadMore}
+										onclick={loadOlderRecords}
 										data-testid="revision-history-load-older"
 										>{loadingMore
 											? '이전 기록 불러오는 중…'
@@ -763,6 +823,13 @@
 	.lc-history-result-pane {
 		min-width: 0;
 	}
+	.lc-history-records-pane :is(button, a, summary) {
+		scroll-margin-bottom: 0.75rem;
+		scroll-margin-top: calc(var(--lc-history-header) + 0.75rem);
+	}
+	.lc-history-comparing .lc-history-records-pane :is(button, a, summary) {
+		scroll-margin-top: calc(var(--lc-history-header) + var(--lc-history-toolbar-visible) + 0.75rem);
+	}
 	.lc-history-result-pane :global(#revision-comparison) {
 		scroll-margin-top: calc(var(--lc-history-header) + var(--lc-history-toolbar-visible) + 1rem);
 	}
@@ -801,6 +868,8 @@
 			gap: 0.25rem;
 		}
 		.lc-history-comparing .lc-history-actions :global(button) {
+			/* Preserve the physical hit target without doubling empty space with root text scaling. */
+			min-height: 44px;
 			padding-inline: 0.25rem;
 		}
 	}

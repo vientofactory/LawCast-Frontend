@@ -1,5 +1,5 @@
 import { hydratedResponsivePage } from './helpers/hydration.ts';
-import { test, expect } from '@playwright/test';
+import { test, expect, type Locator } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 // Consent UI has its own suite; these flows model a visitor who declined analytics.
@@ -250,7 +250,16 @@ test.describe('Attached change navigation', () => {
 					expect(box.width).toBeGreaterThanOrEqual(44);
 				}
 				await field.getByTestId('diff-fold').nth(1).locator('summary').click();
-				await navigation.getByRole('button', { name: '다음 변경' }).click();
+				const next = navigation.getByRole('button', { name: '다음 변경' });
+				await next.scrollIntoViewIfNeeded();
+				const independentReader = await field.evaluate(
+					(node) => getComputedStyle(node.closest('.lc-history-result-pane')!).overflowY === 'auto'
+				);
+				const pageScrollBeforeNext = await page.evaluate(() => window.scrollY);
+				await next.click();
+				if (independentReader) {
+					expect(await page.evaluate(() => window.scrollY)).toBe(pageScrollBeforeNext);
+				}
 				await expect(field.getByTestId('diff-hunk').nth(1)).toBeFocused();
 				await expect(navigation.getByRole('status')).toHaveText('변경 2 / 2');
 				await expect(async () => {
@@ -275,7 +284,11 @@ test.describe('Attached change navigation', () => {
 				}).toPass({ timeout: 5000 });
 				await page.screenshot({ path: testInfo.outputPath('attached-navigation.png') });
 				await navigation.getByRole('button', { name: '이전 변경' }).focus();
+				const pageScrollBeforePrevious = await page.evaluate(() => window.scrollY);
 				await page.keyboard.press('Enter');
+				if (independentReader) {
+					expect(await page.evaluate(() => window.scrollY)).toBe(pageScrollBeforePrevious);
+				}
 				await expect(field.getByTestId('diff-hunk').first()).toBeFocused();
 				await expect(navigation.getByRole('status')).toHaveText('변경 1 / 2');
 				await expect(navigation.getByRole('button', { name: '이전 변경' })).toBeDisabled();
@@ -287,4 +300,149 @@ test.describe('Attached change navigation', () => {
 			});
 		}
 	}
+});
+
+test.describe('History scroll access', () => {
+	async function expectUncovered(control: Locator, height: number) {
+		await expect(control).toBeFocused();
+		await expect(async () => {
+			const geometry = await control.evaluate((node) => {
+				const rect = node.getBoundingClientRect();
+				const x = rect.left + rect.width / 2;
+				const points = [rect.top + 4, rect.top + rect.height / 2, rect.bottom - 4];
+				const hits = points.map((y) => document.elementFromPoint(x, y));
+				return {
+					top: rect.top,
+					bottom: rect.bottom,
+					uncovered: hits.every((hit) => hit && node.contains(hit)),
+					coveredBy: hits.map((hit) => hit?.outerHTML.slice(0, 140))
+				};
+			});
+			expect(geometry.top, JSON.stringify(geometry)).toBeGreaterThanOrEqual(0);
+			expect(geometry.bottom, JSON.stringify(geometry)).toBeLessThanOrEqual(height);
+			expect(geometry.uncovered, JSON.stringify(geometry)).toBe(true);
+		}).toPass({ timeout: 1500 });
+	}
+
+	for (const [width, height, textScale] of [
+		[1440, 900, 1],
+		[390, 844, 1],
+		[844, 390, 1],
+		[320, 568, 2],
+		[768, 900, 2],
+		[1440, 900, 2]
+	] as const) {
+		for (const theme of ['light', 'dark'] as const) {
+			test(`keeps focused reading controls exposed at ${width}x${height} text${textScale} in ${theme}`, async ({
+				page
+			}, testInfo) => {
+				await page.setViewportSize({ width, height });
+				await page.emulateMedia({ reducedMotion: 'reduce' });
+				await page.addInitScript((value) => localStorage.setItem('lawcast-theme', value), theme);
+				await page.goto('/notices/2210004?cmpFrom=1&cmpTo=2');
+				await hydratedResponsivePage(page).reload();
+				if (textScale !== 1)
+					await page.addStyleTag({
+						content: `html { font-size: ${textScale * 100}% !important; }`
+					});
+				await page.evaluate(() => document.fonts.ready);
+				const field = page.getByTestId('text-diff-proposalReason');
+				const fold = field.getByTestId('diff-fold').nth(1).locator('summary');
+				await fold.click();
+				await field.getByRole('button', { name: '다음 변경' }).click();
+				await expect(field.getByTestId('diff-hunk').nth(1)).toBeFocused();
+				await fold.focus();
+				await expectUncovered(fold, height);
+				await page.screenshot({ path: testInfo.outputPath('focused-reading-control.png') });
+			});
+			test(`keeps record and selection controls exposed at ${width}x${height} text${textScale} in ${theme}`, async ({
+				page
+			}, testInfo) => {
+				await page.setViewportSize({ width, height });
+				await page.emulateMedia({ reducedMotion: 'reduce' });
+				await page.addInitScript((value) => localStorage.setItem('lawcast-theme', value), theme);
+				await page.goto('/notices/2210004?cmpFrom=1&cmpTo=2');
+				await hydratedResponsivePage(page).reload();
+				if (textScale !== 1)
+					await page.addStyleTag({
+						content: `html { font-size: ${textScale * 100}% !important; }`
+					});
+				await page.evaluate(() => document.fonts.ready);
+				if (width < 1024) await page.getByTestId('history-show-records').click();
+				await page.getByTestId('revision-record-1').scrollIntoViewIfNeeded();
+				for (const id of [
+					'revision-previous-2',
+					'revision-base-1',
+					'revision-metadata-toggle-1',
+					'compare-from-select',
+					'compare-to-select',
+					'compare-clear'
+				]) {
+					const control = page.getByTestId(id);
+					await control.focus();
+					await expectUncovered(control, height);
+				}
+				await page.screenshot({ path: testInfo.outputPath('focused-record-control.png') });
+			});
+		}
+	}
+});
+
+for (const width of [390, 1440]) {
+	test(`keeps the selected change visible after expanding context with motion at ${width}px`, async ({
+		page
+	}, testInfo) => {
+		await page.setViewportSize({ width, height: 900 });
+		await page.emulateMedia({ reducedMotion: 'no-preference' });
+		await page.goto('/notices/2210004?cmpFrom=1&cmpTo=2');
+		await hydratedResponsivePage(page).reload();
+		const field = page.getByTestId('text-diff-proposalReason');
+		const fold = field.getByTestId('diff-fold').nth(1);
+		await fold.locator('summary').click();
+		await field.getByRole('button', { name: '다음 변경' }).click();
+		await expect(fold).not.toHaveAttribute('data-disclosure-state', /.+/);
+		await expect(field.getByTestId('diff-hunk').nth(1)).toBeFocused();
+		const geometry = await field.evaluate((node) => {
+			const target = node.querySelectorAll('[data-diff-hunk]')[1].getBoundingClientRect();
+			const navigation = node
+				.querySelector('[data-testid="diff-navigation"]')!
+				.getBoundingClientRect();
+			const reader = node.closest('.lc-history-result-pane')!;
+			return {
+				top: target.top,
+				navBottom: navigation.bottom,
+				bottom:
+					getComputedStyle(reader).overflowY === 'auto'
+						? reader.getBoundingClientRect().bottom
+						: innerHeight
+			};
+		});
+		expect(geometry.top).toBeGreaterThanOrEqual(geometry.navBottom + 8);
+		expect(geometry.top).toBeLessThan(geometry.bottom - 16);
+		await page.screenshot({ path: testInfo.outputPath('context-motion-change.png') });
+	});
+}
+
+test('preserves a newer focus choice while change navigation waits for context motion', async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.emulateMedia({ reducedMotion: 'no-preference' });
+	await page.goto('/notices/2210004?cmpFrom=1&cmpTo=2');
+	await hydratedResponsivePage(page).reload();
+	const field = page.getByTestId('text-diff-proposalReason');
+	const fold = field.getByTestId('diff-fold').nth(1);
+	await fold.locator('summary').click();
+	// Exercise cancellation while a real disclosure transition runs slowly.
+	await fold.evaluate((node) => {
+		for (const animation of node.getAnimations()) animation.updatePlaybackRate(0.1);
+	});
+	await field.getByRole('button', { name: '다음 변경' }).click();
+	const context = page.getByTestId('diff-show-context');
+	await context.focus();
+	await expect(fold).not.toHaveAttribute('data-disclosure-state', /.+/);
+	await fold.evaluate(async (node) =>
+		Promise.allSettled(node.getAnimations().map((animation) => animation.finished))
+	);
+	await expect(context).toBeFocused();
 });

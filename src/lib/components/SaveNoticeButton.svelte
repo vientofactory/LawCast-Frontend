@@ -67,7 +67,7 @@
 
 <aside
 	aria-label="오프라인 열람"
-	class="mb-6 space-y-3 bg-(--lc-surface-muted) p-4 sm:p-5"
+	class="mt-6 space-y-3 bg-(--lc-surface-muted) p-4 sm:p-5"
 	data-testid="offline-save-controls"
 >
 	<div class="space-y-1">

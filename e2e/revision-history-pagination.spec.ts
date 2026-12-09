@@ -135,9 +135,13 @@ test.describe('Progressive revision history (mock fixtures)', () => {
 		await page.getByTestId('revision-history-load-older').scrollIntoViewIfNeeded();
 		await expect(page.getByTestId('revision-history-more-error')).toBeVisible();
 		expect(requests).toBe(1);
-		await page.getByTestId('revision-history-load-older').click();
+		const retry = page.getByTestId('revision-history-load-older');
+		await retry.click();
+		const scrollBeforeAppend = await page.evaluate(() => scrollY);
 		await expect(page.getByTestId('revision-records').locator(':scope > li')).toHaveCount(40);
 		await expect(page.getByTestId('revision-history-more-error')).toHaveCount(0);
+		await expect(retry).toBeFocused();
+		expect(await page.evaluate(() => scrollY)).toBe(scrollBeforeAppend);
 		expect(requests).toBe(2);
 	});
 

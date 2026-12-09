@@ -436,3 +436,13 @@ test('rejects unknown shards and shard requests outside the configured default p
 		assert.match(result.stderr, /Unknown required CI shard/);
 	}
 });
+
+test('keeps history scrolling regressions in the existing cross-engine theme suite', () => {
+	const source = readFileSync('playwright-configs/playwright.theme-states.config.ts', 'utf8');
+	assert.ok(source.includes("'revision-workspace.spec.ts'"));
+	assert.ok(source.includes('History scroll access'));
+	assert.ok(source.includes('after expanding context with motion'));
+	assert.ok(source.includes('preserves a newer focus'));
+	assert.ok(source.includes('320x568'));
+	assert.ok(source.includes('768x900'));
+});
