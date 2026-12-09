@@ -9,6 +9,9 @@ Source: `https://cdnjs.cloudflare.com/ajax/libs/pretendard/1.3.9/static/` with
 `woff-subset/Pretendard-{Weight}.subset.woff`.
 
 Upstream: <https://github.com/orioncactus/pretendard/tree/v1.3.9>.
-License: SIL Open Font License 1.1; see [LICENSE.txt](LICENSE.txt).
-The same license is also shipped with the existing OG font.
 [SHA256SUMS](SHA256SUMS) records the original downloaded bytes.
+
+## License
+
+SIL Open Font License 1.1; see [LICENSE.txt](LICENSE.txt).
+The same license is also shipped with the existing OG font.

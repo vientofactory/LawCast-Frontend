@@ -541,7 +541,7 @@
 			"evidence": "docs/mobile-pwa-review.md: 34 Chromium cases including 160 responsive combinations, 46 Firefox/WebKit cases, 54 Node PWA and 54 Cloudflare PWA cases; representative phone/tablet/desktop light/dark screenshots and offline reader reviewed. Physical-device installation/keyboard verification remains unrun."
 		},
 		"src/lib/components/NoticeChangeTimeline.svelte": {
-			"sha256": "a3d79c69eaebcb3b46f8358c8afd1711b2a4e67d74c23787aeeb429b5724eebd",
+			"sha256": "c009c5878de2b811ebe2d78d4cd2229b7997ee840f7c0aacb7e7ef1c06004014",
 			"findings": [
 				{
 					"rule": "divider-review",
@@ -640,10 +640,31 @@
 					"line": 725,
 					"message": "Token declaration --lc-history-toolbar-visible needs design-owner review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
+				},
+				{
+					"rule": "custom-style",
+					"severity": "review",
+					"line": 770,
+					"message": "Token declaration --lc-diff-navigation-top needs design-owner review.",
+					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
+				},
+				{
+					"rule": "custom-style",
+					"severity": "review",
+					"line": 818,
+					"message": "Token declaration --lc-diff-navigation-top needs design-owner review.",
+					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
+				},
+				{
+					"rule": "custom-style",
+					"severity": "review",
+					"line": 832,
+					"message": "Token declaration --lc-diff-navigation-top needs design-owner review.",
+					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				}
 			],
-			"reason": "Owner approved exact-source loading/offline UI review on 2026-12-08, conditional on browser, full responsive and whole-screen verification.",
-			"evidence": "docs/async-offline-review.md; complete unchanged-source test:e2e:all gate required before commit"
+			"reason": "Owner-approved attached change-navigation treatment; exact-source rendered geometry, light/dark visual hierarchy, keyboard focus and responsive review. Static errors are not waived.",
+			"evidence": "Owner requested MCP snapshot refresh and revalidation on 2026-12-09. Exact-source evidence: /private/tmp/lawcast-diff-navigation/COMPARISON_REGRESSION.json (69 Chromium passes); chromium-artifacts and cross-browser-artifacts (all fixed 40-state forward/reverse matrices on Chromium, Firefox and WebKit); full-page light/dark phone/tablet/desktop PNG review; NAVIGATION_CROSS_BROWSER.json (14 WebKit and 10 Firefox passes, four Firefox narrow-screen axe crashes). Firefox axe crashes reproduced on original source in BASELINE_AXE.log; Firefox accessibility is not certified. Broad cross-browser failures remain disclosed in VERIFICATION.txt. This allowance is not a full commit-gate pass."
 		},
 		"src/lib/components/NoticeRevisionCompare.svelte": {
 			"sha256": "1d953fcae8c5ec227847308c99d4879a5cf0cbceabc9261282124a78ee451a1a",
@@ -1038,32 +1059,46 @@
 			"evidence": "Owner explicitly requested legacy-exception cleanup on 2026-12-02. Exact-source evidence: e2e/mcp-cleanup.spec.ts (40-case fixed matrix per public template); e2e/responsive-audit.spec.ts (real PNG hashes, negative fixtures and deferred-font regression); owning focus, modal, analytics, loading, 429 and cross-engine suites in npm run test:e2e:all. Full reports: test-results/gate/ and /private/tmp/lawcast-frontend-validation/. Screenshot review covers full light/dark phone/tablet/desktop pages. No static errors are waived."
 		},
 		"src/lib/components/RevisionTextDiff.svelte": {
-			"sha256": "294f3fff6207ce07baeb719ac58dd7db06e200de72905e4c7d9dd09d12bc991c",
+			"sha256": "5b63499e28f5edf43512ba9076fb7b7d9e3ad4ea884e682a3c0b755c76dfa723",
 			"findings": [
 				{
+					"rule": "dynamic-style",
+					"severity": "review",
+					"line": 44,
+					"message": "Dynamic style requires runtime review.",
+					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
+				},
+				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 115,
+					"line": 122,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 128,
+					"line": 135,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 146,
+					"line": 153,
 					"message": "Component-local CSS requires cascade, layout and theme review.",
+					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
+				},
+				{
+					"rule": "custom-style",
+					"severity": "review",
+					"line": 156,
+					"message": "Token declaration --lc-diff-navigation-top needs design-owner review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				}
 			],
-			"reason": "Error-free runtime/custom styling requires rendered theme, focus, state and responsive review; it is not a static UX certification.",
-			"evidence": "Owner explicitly requested legacy-exception cleanup on 2026-12-02. Exact-source evidence: e2e/mcp-cleanup.spec.ts (40-case fixed matrix per public template); e2e/responsive-audit.spec.ts (real PNG hashes, negative fixtures and deferred-font regression); owning focus, modal, analytics, loading, 429 and cross-engine suites in npm run test:e2e:all. Full reports: test-results/gate/ and /private/tmp/lawcast-frontend-validation/. Screenshot review covers full light/dark phone/tablet/desktop pages. No static errors are waived."
+			"reason": "Owner-approved attached change-navigation treatment; exact-source rendered geometry, light/dark visual hierarchy, keyboard focus and responsive review. Static errors are not waived.",
+			"evidence": "Owner requested MCP snapshot refresh and revalidation on 2026-12-09. Exact-source evidence: /private/tmp/lawcast-diff-navigation/COMPARISON_REGRESSION.json (69 Chromium passes); chromium-artifacts and cross-browser-artifacts (all fixed 40-state forward/reverse matrices on Chromium, Firefox and WebKit); full-page light/dark phone/tablet/desktop PNG review; NAVIGATION_CROSS_BROWSER.json (14 WebKit and 10 Firefox passes, four Firefox narrow-screen axe crashes). Firefox axe crashes reproduced on original source in BASELINE_AXE.log; Firefox accessibility is not certified. Broad cross-browser failures remain disclosed in VERIFICATION.txt. This allowance is not a full commit-gate pass."
 		},
 		"src/lib/components/SearchTiming.svelte": {
 			"sha256": "0082ddcbf05026a7f08f9af075e6d1f4f12b742de1ec74102d54a76e80850c96",

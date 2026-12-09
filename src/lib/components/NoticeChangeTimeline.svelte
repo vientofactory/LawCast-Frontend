@@ -767,6 +767,7 @@
 		scroll-margin-top: calc(var(--lc-history-header) + var(--lc-history-toolbar-visible) + 1rem);
 	}
 	.lc-history-result-pane {
+		--lc-diff-navigation-top: calc(var(--lc-history-header) + var(--lc-history-toolbar-visible));
 		scrollbar-gutter: stable;
 	}
 	@media (max-width: 1023px) {
@@ -814,6 +815,7 @@
 			gap: 1.75rem;
 		}
 		.lc-history-comparing .lc-history-result-pane {
+			--lc-diff-navigation-top: 0px;
 			position: sticky;
 			top: calc(var(--lc-history-header) + var(--lc-history-toolbar-visible) + 1rem);
 			max-height: max(
@@ -827,6 +829,7 @@
 	}
 	@media (min-width: 1024px) and (max-height: 650px) {
 		.lc-history-comparing .lc-history-result-pane {
+			--lc-diff-navigation-top: calc(var(--lc-history-header) + var(--lc-history-toolbar-visible));
 			position: static;
 			max-height: none;
 			overflow: visible;
