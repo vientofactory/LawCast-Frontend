@@ -56,6 +56,9 @@ export async function handheldScroll(page: Page, engine: string, grip: Grip) {
 	} finally {
 		await cdp.detach();
 	}
+	// A fixed target can look stable while a compositor fling consumes the next tap.
+	// Reuse the reading-position barrier to await fonts, geometry and document scroll.
+	await settleHandheldTarget(page.locator('body'));
 	return 'trusted-cdp-touch-scroll';
 }
 
