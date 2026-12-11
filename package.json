@@ -104,7 +104,7 @@
 		"wrangler": "^4.158.0"
 	},
 	"overrides": {
-		"glob": "^14.0.4",
+		"glob": "^15.0.0",
 		"minimatch": "^11.0.5",
 		"satori": "^0.33.5",
 		"deepmerge": "$deepmerge",
