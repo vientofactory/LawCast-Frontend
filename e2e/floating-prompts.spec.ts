@@ -84,7 +84,7 @@ for (const width of [390, 1440]) {
 					width === 390 ? 'cookie-consent-decline' : 'cookie-consent-accept'
 				);
 				await choice.focus();
-				await choice.evaluate((node) => node.click());
+				await choice.evaluate((node) => (node as HTMLElement).click());
 				if (reducedMotion === 'no-preference') {
 					expect(await freeze(page, 'cookie-consent-banner')).toBeGreaterThan(0);
 					await expect(cookie).toHaveAttribute('inert', '');
@@ -103,8 +103,16 @@ for (const width of [390, 1440]) {
 				}
 				await expect(cookie).toHaveCount(0);
 				await expect(page.getByTestId('cookie-settings-button')).toBeVisible();
+				expect(
+					(await page.getByTestId('cookie-settings-button').boundingBox())!.height
+				).toBeGreaterThanOrEqual(48);
+				expect(
+					(await page.getByTestId('cookie-settings-button').boundingBox())!.width
+				).toBeGreaterThanOrEqual(48);
 				await expect(page.getByTestId('cookie-settings-button')).toBeFocused();
-				await page.getByTestId('pwa-install-dismiss').evaluate((node) => node.click());
+				await page
+					.getByTestId('pwa-install-dismiss')
+					.evaluate((node) => (node as HTMLElement).click());
 				if (reducedMotion === 'no-preference') {
 					expect(await freeze(page, 'pwa-install-prompt')).toBeGreaterThan(0);
 					await expect(install).toHaveAttribute('inert', '');
@@ -141,4 +149,53 @@ test('calls the native prompt once and recovers from a native error', async ({ p
 	await expect(page.locator('html')).toHaveAttribute('data-install-calls', '1');
 	await page.getByTestId('pwa-install-dismiss').click();
 	await expect(page.getByTestId('pwa-install-prompt')).toHaveCount(0);
+});
+
+test('defers optional prompts during editing, comparison and modal use without hiding offline status', async ({
+	page,
+	context
+}) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto('/notices');
+	await expect(page.locator('html')).toHaveAttribute('data-app-display', 'browser');
+	await offer(page);
+	const consent = page.getByTestId('cookie-consent-banner');
+	const install = page.getByTestId('pwa-install-prompt');
+	await expect(consent).toBeVisible();
+	await expect(install).toBeVisible();
+	const input = page.getByTestId('notices-search-input');
+	await input.fill('작성 중인 검색어');
+	await expect(install).toBeHidden();
+	await expect(consent).toBeHidden();
+	await context.setOffline(true);
+	await expect(page.getByTestId('app-offline-status')).toBeVisible();
+	await expect(input).toHaveValue('작성 중인 검색어');
+	await context.setOffline(false);
+	await input.blur();
+	await expect(input).toHaveValue('작성 중인 검색어');
+	await expect(consent).toBeVisible();
+	await expect(install).toBeVisible();
+	await page.getByTestId('notices-filter-toggle').click();
+	await expect(install).toBeHidden();
+	await expect(consent).toBeHidden();
+	await expect(page.getByTestId('notices-filter-dialog')).not.toHaveAttribute(
+		'data-modal-phase',
+		/.+/
+	);
+	await expect(input).toHaveValue('작성 중인 검색어');
+	await expect(page.getByTestId('notices-filter-dialog').locator('h2')).toBeFocused();
+	await page.keyboard.press('Escape');
+	await expect(consent).toBeVisible();
+	await expect(install).toBeVisible();
+	await expect(input).toHaveValue('작성 중인 검색어');
+	await page.goto('/notices/2210004?cmpFrom=1&cmpTo=2');
+	await expect(page.getByTestId('revision-comparison')).toBeVisible();
+	await expect(page.locator('html')).toHaveAttribute('data-app-display', 'browser');
+	await offer(page);
+	await expect(install).toBeAttached();
+	await expect(install).toBeHidden();
+	await expect(consent).toBeHidden();
+	await context.setOffline(true);
+	await expect(page.getByTestId('app-offline-status')).toBeVisible();
+	await context.setOffline(false);
 });

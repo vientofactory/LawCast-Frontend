@@ -557,3 +557,49 @@ test('keeps existing discussion links and focus during background revalidation',
 	await expect(link).toContainText('Live thread 3');
 	await expect(link).toBeFocused();
 });
+
+for (const width of [390, 1440]) {
+	for (const theme of ['light', 'dark']) {
+		test(`keeps the header divider stable during urgent reads at ${width}px in ${theme}`, async ({
+			page
+		}, testInfo) => {
+			await page.setViewportSize({ width, height: 900 });
+			await page.addInitScript((value) => localStorage.setItem('lawcast-theme', value), theme);
+			let release!: () => void;
+			let gate = new Promise<void>((resolve) => {
+				release = resolve;
+			});
+			await page.route('**/api/announcements/top?urgent=true', async (route) => {
+				await gate;
+				await route.fulfill({ json: { success: true, data: { item: null } } }).catch(() => {});
+			});
+			const header = page.getByTestId('site-header');
+			const region = page.getByTestId('urgent-notice-loading');
+			const status = page.getByTestId('urgent-notice-read-status');
+			try {
+				for (let reload = 0; reload < 2; reload++) {
+					if (reload === 0) await page.goto('/');
+					else {
+						gate = new Promise<void>((resolve) => {
+							release = resolve;
+						});
+						await page.reload();
+					}
+					await expect(region).toHaveAttribute('aria-busy', 'true');
+					await expect(status).toHaveAttribute('role', 'status');
+					await expect(header.locator('[data-loading-skeleton]')).toHaveCount(0);
+					await expect(header).toHaveCSS('border-bottom-width', '1px');
+					const pending = await header.boundingBox();
+					await page.screenshot({ path: testInfo.outputPath(`pending-${reload}.png`) });
+					release();
+					await expect(region).toHaveAttribute('aria-busy', 'false');
+					await expect(status).toHaveCount(0);
+					expect(await header.boundingBox()).toEqual(pending);
+					await expect(header).toHaveCSS('border-bottom-width', '1px');
+				}
+			} finally {
+				release();
+			}
+		});
+	}
+}

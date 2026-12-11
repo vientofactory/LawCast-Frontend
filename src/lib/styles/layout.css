@@ -130,6 +130,14 @@
 	border-radius: 0.5rem;
 	overflow-y: auto;
 }
+.lc-filter-dialog[open] {
+	display: flex;
+	flex-direction: column;
+}
+.lc-dialog-heading,
+.lc-filter-dialog > .lc-dialog-actions {
+	flex-shrink: 0;
+}
 .lc-filter-dialog::backdrop {
 	background: rgb(0 0 0 / 55%);
 }
@@ -1270,6 +1278,9 @@ details[data-disclosure-state='closing'] > .lc-disclosure-trigger > .lc-disclosu
 	--lc-viewport-top: 0px;
 	--lc-app-nav-height: 0px;
 }
+html {
+	scroll-padding-bottom: var(--lc-app-nav-height);
+}
 body {
 	padding-bottom: max(env(safe-area-inset-bottom), var(--lc-app-nav-height));
 }
@@ -1303,4 +1314,61 @@ footer > div:has([data-testid='footer-brand']) {
 }
 .lc-cookie-consent {
 	bottom: var(--lc-app-nav-height);
+}
+
+@media (max-width: 767px) {
+	.lc-filter-dialog {
+		width: 100%;
+		max-width: 100%;
+		margin: auto 0 0;
+		border-radius: 0.5rem 0.5rem 0 0;
+		padding: 1rem max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom))
+			max(1rem, env(safe-area-inset-left));
+	}
+	.lc-filter-dialog .lc-dialog-actions {
+		margin-top: 1rem;
+	}
+	.lc-filter-dialog .lc-dialog-actions button {
+		flex: 1 1 auto;
+		min-height: 48px;
+		white-space: nowrap;
+	}
+	.lc-filter-dialog .lc-modal-close {
+		min-width: 48px;
+		min-height: 48px;
+	}
+	.lc-mobile-menu-panel {
+		overscroll-behavior: contain;
+	}
+}
+
+/* Peripheral shortcuts must not paint over the active navigation sheet. */
+body:has(.lc-mobile-menu-panel) .lc-cookie-settings {
+	visibility: hidden;
+}
+.lc-cookie-settings {
+	bottom: calc(var(--lc-app-nav-height) + 1rem);
+}
+
+/* Defer optional prompts during editing, comparison or modal work; retain critical status. */
+body:has(
+		dialog[open],
+		.lc-mobile-menu-panel,
+		[data-testid='revision-comparison'],
+		input:focus,
+		textarea:focus,
+		[contenteditable='true']:focus
+	)
+	:is(
+		[data-testid='pwa-install-prompt'],
+		[data-testid='cookie-consent-banner'],
+		[data-testid='cookie-settings-button'],
+		[data-testid='app-update-status']
+	) {
+	visibility: hidden;
+	pointer-events: none;
+}
+
+.lc-search-toolbar {
+	scroll-margin-top: 7rem;
 }

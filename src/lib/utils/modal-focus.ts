@@ -36,7 +36,17 @@ export function trapModalTab(event: KeyboardEvent, root: HTMLElement) {
 }
 
 /** Isolate a custom modal without changing its existing transition lifecycle. */
-export function modalFocus(node: HTMLElement, { returnFocus }: { returnFocus?: HTMLElement } = {}) {
+export function modalFocus(
+	node: HTMLElement,
+	{ returnFocus, onClose }: { returnFocus?: HTMLElement; onClose?: () => void } = {}
+) {
+	const Watcher = (
+		window as Window & {
+			CloseWatcher?: new () => EventTarget & { destroy(): void };
+		}
+	).CloseWatcher;
+	const watcher = onClose && Watcher ? new Watcher() : null;
+	if (onClose) watcher?.addEventListener('close', onClose);
 	const previousFocus = returnFocus ?? (document.activeElement as HTMLElement | null);
 	const previousOverflow = document.body.style.overflow;
 	const isolated: { element: HTMLElement; inert: boolean }[] = [];
@@ -58,6 +68,7 @@ export function modalFocus(node: HTMLElement, { returnFocus }: { returnFocus?: H
 	node.addEventListener('keydown', trap);
 	return {
 		destroy() {
+			watcher?.destroy();
 			node.removeEventListener('keydown', trap);
 			for (const { element, inert } of isolated) element.inert = inert;
 			document.body.style.overflow = previousOverflow;

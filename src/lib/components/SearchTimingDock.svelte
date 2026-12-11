@@ -198,7 +198,7 @@
 
 {#if visible && selected}
 	<div
-		class="fixed right-2 bottom-[calc(var(--lc-consent-banner-height,0px)+3.5rem)] z-50 flex max-h-[55dvh] flex-col items-end gap-1 sm:top-40 sm:right-4 sm:bottom-auto sm:max-h-[calc(100dvh-11rem-var(--lc-consent-banner-height,0px))]"
+		class="fixed right-2 bottom-[calc(var(--lc-app-nav-height,0px)+var(--lc-consent-banner-height,0px)+3.5rem)] z-50 flex max-h-[55dvh] flex-col items-end gap-1 sm:top-40 sm:right-4 sm:bottom-auto sm:max-h-[calc(100dvh-11rem-var(--lc-consent-banner-height,0px))]"
 		style:width={open ? `min(${effectiveWidth}px, calc(100% - 1rem))` : undefined}
 		data-testid="search-timing-dock"
 		data-search-timing-open={open ? '' : undefined}

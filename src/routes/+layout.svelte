@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { provideMobileTools } from '#lib/utils/mobile-tools.svelte.ts';
+	provideMobileTools();
 	import { onMount } from 'svelte';
 	import { attachAppViewport } from '#lib/utils/app-viewport.ts';
 	onMount(attachAppViewport);

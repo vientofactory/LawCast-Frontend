@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { isIosPlatform } from '#lib/utils/platform.ts';
+	import IosInstallHelp from './IosInstallHelp.svelte';
+	let needsHomeScreen = $state(false);
 	import AsyncReadStatus from '#lib/components/AsyncReadStatus.svelte';
 	import Alert from '#lib/components/Alert.svelte';
 	import DevDebugPanel from '#lib/components/DevDebugPanel.svelte';
@@ -188,7 +191,7 @@
 			isPushEnabledByServer = config.enabled;
 			vapidPublicKey = config.publicKey;
 
-			if (!isSupported) {
+			if (!isSupported || needsHomeScreen) {
 				isSubscribed = false;
 				return;
 			}
@@ -412,6 +415,10 @@
 	}
 
 	onMount(async () => {
+		needsHomeScreen =
+			isIosPlatform(navigator) &&
+			!window.matchMedia('(display-mode: standalone)').matches &&
+			!(navigator as Navigator & { standalone?: boolean }).standalone;
 		isSupported =
 			typeof window !== 'undefined' &&
 			'serviceWorker' in navigator &&
@@ -483,6 +490,13 @@
 			class="lc-button-neutral inline-flex min-h-11 items-center rounded-lg border px-4 py-2 text-sm"
 			>설정 상태 다시 확인</button
 		>
+	{:else if needsHomeScreen}
+		<div data-testid="push-ios-install-help" class="space-y-3">
+			<p class="lc-text-primary text-sm">
+				iPhone·iPad에서는 홈 화면에 추가한 앱에서 웹 푸시를 설정해 주세요.
+			</p>
+			<IosInstallHelp />
+		</div>
 	{:else if !isSupported}
 		<div
 			class="lc-text-danger flex items-center gap-2 rounded-xl border border-(--lc-border-soft) px-3 py-2 text-sm"

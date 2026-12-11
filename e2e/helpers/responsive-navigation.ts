@@ -5,9 +5,11 @@ export async function expectResponsiveNavigation(page: Page, width: number): Pro
 	const mobileMenuButton = page
 		.getByTestId('site-header')
 		.locator('button[aria-controls="mobile-menu-panel"]');
-	await expect(page.getByTestId('app-navigation')).toBeHidden();
 	if (width < 768) {
-		await expect(mobileMenuButton).toBeVisible();
+		await expect(page.getByTestId('app-navigation')).toBeVisible();
+		await expect(mobileMenuButton).toBeHidden();
+		const more = page.getByTestId('app-nav-more');
+		await expect(more).toBeVisible();
 		await expect(page.getByTestId('primary-navigation')).toBeHidden();
 		const mobileNavigation = page.getByTestId('mobile-navigation');
 		// A click before hydration silently does nothing (the panel state lives in
@@ -17,7 +19,7 @@ export async function expectResponsiveNavigation(page: Page, width: number): Pro
 			if (await mobileNavigation.isVisible().catch(() => false)) {
 				return;
 			}
-			await mobileMenuButton.click({ timeout: 2000 });
+			await more.click({ timeout: 2000 });
 			await expect(mobileNavigation).toBeVisible({ timeout: 1500 });
 		}).toPass({ timeout: 20000 });
 		await expect(mobileNavigation).toBeInViewport();
@@ -27,6 +29,7 @@ export async function expectResponsiveNavigation(page: Page, width: number): Pro
 		return;
 	}
 
+	await expect(page.getByTestId('app-navigation')).toBeHidden();
 	await expect(mobileMenuButton).toBeHidden();
 	const desktopNavigation = page.getByTestId('primary-navigation');
 	await expect(desktopNavigation).toBeVisible();

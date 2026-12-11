@@ -154,6 +154,8 @@
 	let totalItems = $derived(archive?.total || 0);
 	let limit = $derived(archive?.limit || DEFAULT_PAGE_SIZE);
 	let searchQuery = $derived(archive?.search || '');
+	// Preserve the editable draft while URL-owned applied filters remain unchanged.
+	let searchDraft = $derived(searchQuery);
 	let proposerQuery = $derived(archive?.proposer || '');
 	let startDate = $derived(archive?.startDate || '');
 	let endDate = $derived(archive?.endDate || '');
@@ -735,7 +737,7 @@
 										id="archive-search"
 										type="search"
 										name="search"
-										value={searchQuery}
+										bind:value={searchDraft}
 										enterkeyhint="search"
 										placeholder="법률안명, 소관위원회, 제안자, 제안이유 검색"
 										data-testid="notices-search-input"
@@ -826,7 +828,11 @@
 									data-testid="notices-filter-toggle"
 									aria-haspopup="dialog"
 									aria-expanded={filtersOpen}
-									onclick={() => (filtersOpen = true)}>상세 필터</button
+									onclick={(event) => {
+										// Safari does not focus pointer invokers before native dialog restoration.
+										event.currentTarget.focus({ preventScroll: true });
+										filtersOpen = true;
+									}}>상세 필터</button
 								><a
 									href="/notices"
 									data-testid="notices-reset-filters"
@@ -840,198 +846,223 @@
 								title="상세 필터"
 								testId="notices-filter-dialog"
 							>
-								{#snippet children(cancel)}
-									<div class="lc-filter-ranges">
-										<span
-											id="notices-quick-date-heading"
-											class="lc-text-muted text-xs font-semibold">빠른 기간</span
-										>
-										<a
-											href={buildFilterLink({
-												startDate: quickStart7Days,
-												endDate: todayInputDate
-											})}
-											data-testid="notices-quick-range-7-days"
-											class={`rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
-												isQuick7DaysActive ? 'lc-chip-blue' : 'lc-button-neutral'
-											}`}
-										>
-											최근 7일
-										</a>
-										<a
-											href={buildFilterLink({
-												startDate: quickStart30Days,
-												endDate: todayInputDate
-											})}
-											data-testid="notices-quick-range-30-days"
-											class={`rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
-												isQuick30DaysActive ? 'lc-chip-blue' : 'lc-button-neutral'
-											}`}
-										>
-											최근 30일
-										</a>
-										<a
-											href={buildFilterLink({
-												startDate: quickMonthStart,
-												endDate: todayInputDate
-											})}
-											data-testid="notices-quick-range-this-month"
-											class={`rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
-												isQuickThisMonthActive ? 'lc-chip-blue' : 'lc-button-neutral'
-											}`}
-										>
-											이번 달
-										</a>
-										<a
-											href={buildFilterLink({ startDate: '', endDate: '' })}
-											data-testid="notices-quick-range-clear"
-											class={`rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
-												isQuickClearRangeActive ? 'lc-chip-blue' : 'lc-button-neutral'
-											}`}
-										>
-											기간 해제
-										</a>
-									</div>
-									<div class="lc-filter-grid">
-										<label for="consultation-status" class="sr-only">의견수렴 상태</label>
-										<select
-											id="consultation-status"
-											name="consultationStatus"
-											class="lc-input lc-input-focus min-h-11 rounded-lg border px-3 py-2 text-sm"
-											data-testid="notices-consultation-filter"
-											title="의견수렴 상태"
-											value={consultationFilter ?? ''}
-										>
-											<option value="">의견수렴 상태: 전체</option>
-											{#each CONSULTATION_KINDS as kind (kind)}
-												<option value={kind}>{CONSULTATION_LABELS[kind]}</option>
-											{/each}
-										</select>
+								<div class="lc-filter-ranges">
+									<span id="notices-quick-date-heading" class="lc-text-muted text-xs font-semibold"
+										>빠른 기간</span
+									>
+									<a
+										href={buildFilterLink({
+											startDate: quickStart7Days,
+											endDate: todayInputDate
+										})}
+										data-testid="notices-quick-range-7-days"
+										class={`rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
+											isQuick7DaysActive ? 'lc-chip-blue' : 'lc-button-neutral'
+										}`}
+									>
+										최근 7일
+									</a>
+									<a
+										href={buildFilterLink({
+											startDate: quickStart30Days,
+											endDate: todayInputDate
+										})}
+										data-testid="notices-quick-range-30-days"
+										class={`rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
+											isQuick30DaysActive ? 'lc-chip-blue' : 'lc-button-neutral'
+										}`}
+									>
+										최근 30일
+									</a>
+									<a
+										href={buildFilterLink({
+											startDate: quickMonthStart,
+											endDate: todayInputDate
+										})}
+										data-testid="notices-quick-range-this-month"
+										class={`rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
+											isQuickThisMonthActive ? 'lc-chip-blue' : 'lc-button-neutral'
+										}`}
+									>
+										이번 달
+									</a>
+									<a
+										href={buildFilterLink({ startDate: '', endDate: '' })}
+										data-testid="notices-quick-range-clear"
+										class={`rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
+											isQuickClearRangeActive ? 'lc-chip-blue' : 'lc-button-neutral'
+										}`}
+									>
+										기간 해제
+									</a>
+								</div>
+								<div class="lc-filter-grid">
+									<label for="consultation-status" class="sr-only">의견수렴 상태</label>
+									<select
+										id="consultation-status"
+										name="consultationStatus"
+										class="lc-input lc-input-focus min-h-11 rounded-lg border px-3 py-2 text-sm"
+										data-testid="notices-consultation-filter"
+										title="의견수렴 상태"
+										value={consultationFilter ?? ''}
+									>
+										<option value="">의견수렴 상태: 전체</option>
+										{#each CONSULTATION_KINDS as kind (kind)}
+											<option value={kind}>{CONSULTATION_LABELS[kind]}</option>
+										{/each}
+									</select>
 
-										<label for="archive-start-date" class="sr-only">시작일</label>
+									<label for="archive-start-date" class="sr-only">시작일</label>
+									<input
+										id="archive-start-date"
+										type="date"
+										name="startDate"
+										value={startDate}
+										max={endDate || undefined}
+										data-testid="notices-start-date"
+										class="lc-input lc-input-focus rounded-lg border px-3 py-2 text-sm"
+										title="시작일"
+									/>
+									<label for="archive-end-date" class="sr-only">종료일</label>
+									<input
+										id="archive-end-date"
+										type="date"
+										name="endDate"
+										value={endDate}
+										min={startDate || undefined}
+										data-testid="notices-end-date"
+										class="lc-input lc-input-focus rounded-lg border px-3 py-2 text-sm"
+										title="종료일"
+									/>
+									{#if archive?.appliedMode === 'semantic'}
+										<span
+											class="lc-chip-purple inline-flex items-center justify-center rounded-lg px-3 py-2 text-sm font-semibold"
+											title="의미 검색은 관련도순으로 정렬됩니다."
+											data-testid="notices-sort-relevance"
+										>
+											관련도순
+										</span>
 										<input
-											id="archive-start-date"
-											type="date"
-											name="startDate"
-											value={startDate}
-											max={endDate || undefined}
-											data-testid="notices-start-date"
-											class="lc-input lc-input-focus rounded-lg border px-3 py-2 text-sm"
-											title="시작일"
+											data-testid="routes-notices-page-input-912"
+											type="hidden"
+											name="sortOrder"
+											value={sortOrder}
 										/>
-										<label for="archive-end-date" class="sr-only">종료일</label>
-										<input
-											id="archive-end-date"
-											type="date"
-											name="endDate"
-											value={endDate}
-											min={startDate || undefined}
-											data-testid="notices-end-date"
-											class="lc-input lc-input-focus rounded-lg border px-3 py-2 text-sm"
-											title="종료일"
-										/>
-										{#if archive?.appliedMode === 'semantic'}
-											<span
-												class="lc-chip-purple inline-flex items-center justify-center rounded-lg px-3 py-2 text-sm font-semibold"
-												title="의미 검색은 관련도순으로 정렬됩니다."
-												data-testid="notices-sort-relevance"
-											>
-												관련도순
-											</span>
-											<input
-												data-testid="routes-notices-page-input-912"
-												type="hidden"
-												name="sortOrder"
-												value={sortOrder}
-											/>
-										{:else}
-											<label for="archive-sort-order" class="sr-only">정렬</label>
-											<select
-												id="archive-sort-order"
-												name="sortOrder"
-												value={sortOrder}
-												data-testid="notices-sort-order"
-												class="lc-input lc-input-focus rounded-lg border px-3 py-2 text-sm"
-											>
-												<option value="desc">내림차순</option>
-												<option value="asc">오름차순</option>
-											</select>
-										{/if}
-										<label for="archive-limit" class="sr-only">페이지당 개수</label>
+									{:else}
+										<label for="archive-sort-order" class="sr-only">정렬</label>
 										<select
-											id="archive-limit"
-											name="limit"
-											value={String(limit)}
-											data-testid="notices-page-size"
+											id="archive-sort-order"
+											name="sortOrder"
+											value={sortOrder}
+											data-testid="notices-sort-order"
 											class="lc-input lc-input-focus rounded-lg border px-3 py-2 text-sm"
-											title="페이지당 개수"
 										>
-											{#each PAGE_SIZE_OPTIONS as size (size)}
-												<option value={String(size)}>{size}개씩</option>
-											{/each}
+											<option value="desc">내림차순</option>
+											<option value="asc">오름차순</option>
 										</select>
-										<input
-											data-testid="routes-notices-page-input-939"
-											type="hidden"
-											name="page"
-											value="1"
-										/>
-										<input
-											data-testid="routes-notices-page-input-940"
-											type="hidden"
-											name="searchMode"
-											value={searchMode}
-										/>
-										{#if isDoneFilter !== undefined}
-											<input
-												data-testid="routes-notices-page-input-942"
-												type="hidden"
-												name="isDone"
-												value={String(isDoneFilter)}
-											/>
-										{/if}
-										{#if proposerQuery.trim()}
-											<input
-												data-testid="routes-notices-page-input-945"
-												type="hidden"
-												name="proposer"
-												value={proposerQuery.trim()}
-											/>
-										{/if}
-									</div>
-									{#if SEMANTIC_SEARCH_ENABLED}
-										<div
-											class="mt-2 flex flex-wrap items-center gap-2"
-											data-testid="notices-search-mode"
-										>
-											<span class="lc-text-muted text-xs font-semibold">검색 방식</span>
-											<div
-												class="lc-chip-group inline-flex items-center rounded-full border p-0.5 text-xs font-semibold"
-												role="group"
-												aria-label="검색 방식"
-											>
-												{#each BOARD_SEARCH_MODES as mode (mode)}
-													<a
-														href={buildFilterLink({ searchMode: mode })}
-														data-testid={`notices-search-mode-${mode}`}
-														aria-current={searchMode === mode ? 'true' : undefined}
-														title={BOARD_SEARCH_MODE_HINTS[mode]}
-														class={`rounded-full px-3 py-1 transition-colors ${
-															searchMode === mode
-																? 'bg-[var(--lc-surface-primary)] text-[var(--lc-text-primary)] '
-																: 'lc-text-muted hover:text-[var(--lc-text-secondary)]'
-														}`}
-													>
-														{BOARD_SEARCH_MODE_LABELS[mode]}
-													</a>
-												{/each}
-											</div>
-											<span class="lc-text-dim text-xs" data-testid="notices-search-mode-hint">
-												{BOARD_SEARCH_MODE_HINTS[searchMode]}
-											</span>
-										</div>
 									{/if}
+									<label for="archive-limit" class="sr-only">페이지당 개수</label>
+									<select
+										id="archive-limit"
+										name="limit"
+										value={String(limit)}
+										data-testid="notices-page-size"
+										class="lc-input lc-input-focus rounded-lg border px-3 py-2 text-sm"
+										title="페이지당 개수"
+									>
+										{#each PAGE_SIZE_OPTIONS as size (size)}
+											<option value={String(size)}>{size}개씩</option>
+										{/each}
+									</select>
+									<input
+										data-testid="routes-notices-page-input-939"
+										type="hidden"
+										name="page"
+										value="1"
+									/>
+									<input
+										data-testid="routes-notices-page-input-940"
+										type="hidden"
+										name="searchMode"
+										value={searchMode}
+									/>
+									{#if isDoneFilter !== undefined}
+										<input
+											data-testid="routes-notices-page-input-942"
+											type="hidden"
+											name="isDone"
+											value={String(isDoneFilter)}
+										/>
+									{/if}
+									{#if proposerQuery.trim()}
+										<input
+											data-testid="routes-notices-page-input-945"
+											type="hidden"
+											name="proposer"
+											value={proposerQuery.trim()}
+										/>
+									{/if}
+								</div>
+								{#if SEMANTIC_SEARCH_ENABLED}
+									<div
+										class="mt-2 flex flex-wrap items-center gap-2"
+										data-testid="notices-search-mode"
+									>
+										<span class="lc-text-muted text-xs font-semibold">검색 방식</span>
+										<div
+											class="lc-chip-group inline-flex items-center rounded-full border p-0.5 text-xs font-semibold"
+											role="group"
+											aria-label="검색 방식"
+										>
+											{#each BOARD_SEARCH_MODES as mode (mode)}
+												<a
+													href={buildFilterLink({ searchMode: mode })}
+													data-testid={`notices-search-mode-${mode}`}
+													aria-current={searchMode === mode ? 'true' : undefined}
+													title={BOARD_SEARCH_MODE_HINTS[mode]}
+													class={`rounded-full px-3 py-1 transition-colors ${
+														searchMode === mode
+															? 'bg-[var(--lc-surface-primary)] text-[var(--lc-text-primary)] '
+															: 'lc-text-muted hover:text-[var(--lc-text-secondary)]'
+													}`}
+												>
+													{BOARD_SEARCH_MODE_LABELS[mode]}
+												</a>
+											{/each}
+										</div>
+										<span class="lc-text-dim text-xs" data-testid="notices-search-mode-hint">
+											{BOARD_SEARCH_MODE_HINTS[searchMode]}
+										</span>
+									</div>
+								{/if}
+
+								{#snippet actions(cancel)}
 									<div class="lc-dialog-actions">
+										<button
+											type="button"
+											class="lc-button-neutral rounded-lg border px-4 py-2"
+											data-testid="notices-filters-reset"
+											onclick={(event) => {
+												const dialog = event.currentTarget.closest('dialog');
+												const defaults: Record<string, string> = {
+													consultationStatus: '',
+													startDate: '',
+													endDate: '',
+													sortOrder: 'desc',
+													limit: String(DEFAULT_PAGE_SIZE)
+												};
+												for (const control of dialog?.querySelectorAll<
+													HTMLInputElement | HTMLSelectElement
+												>('input, select') ?? []) {
+													if (!(control.name in defaults)) continue;
+													if (control instanceof HTMLInputElement && control.type === 'date') {
+														// Reset WebKit's segmented date editor as well as its serialized value.
+														control.valueAsDate = null;
+														control.value = '';
+													} else control.value = defaults[control.name];
+												}
+											}}>필터 초기화</button
+										>
 										<button
 											type="submit"
 											class="lc-button-primary rounded-lg px-4 py-2"

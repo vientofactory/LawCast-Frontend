@@ -1,5 +1,17 @@
 <script lang="ts">
 	import AsyncReadStatus from '#lib/components/AsyncReadStatus.svelte';
+	import { useMobileTools } from '#lib/utils/mobile-tools.svelte.ts';
+	const mobileTools = useMobileTools();
+	$effect(() => {
+		if (!mobileTools || !isOpen || !isCompareMode) return;
+		const exit = () => {
+			void selectComparison(null, null);
+		};
+		mobileTools.comparisonExit = exit;
+		return () => {
+			if (mobileTools.comparisonExit === exit) mobileTools.comparisonExit = null;
+		};
+	});
 	import Alert from '#lib/components/Alert.svelte';
 	import { tick } from 'svelte';
 	import DisclosureIndicator from '#lib/components/DisclosureIndicator.svelte';
@@ -137,6 +149,7 @@
 	}
 	let workspace = $state<HTMLDetailsElement | null>(null);
 	let toolbar = $state<HTMLElement | null>(null);
+	let toolbarInFlow = $state(false);
 	let resultReader = $state<HTMLDivElement | null>(null);
 	$effect(() => {
 		const pair = [selectedFromRev, selectedToRev];
@@ -149,15 +162,25 @@
 		if (!workspace || !toolbar) return;
 		const node = workspace;
 		const header = document.querySelector<HTMLElement>('.lc-header-shell');
+		const appNavigation = document.querySelector<HTMLElement>('[data-testid="app-navigation"]');
 		const update = () => {
 			const headerHeight = header?.getBoundingClientRect().height ?? 0;
 			const toolbarHeight = toolbar?.getBoundingClientRect().height ?? 0;
 			const actionsHeight =
 				node.querySelector('.lc-history-actions')?.getBoundingClientRect().height ?? 0;
-			const visibleHeight =
-				headerHeight + toolbarHeight > window.innerHeight * 0.6 && actionsHeight > 0
+			const appInset =
+				parseFloat(
+					getComputedStyle(document.documentElement).getPropertyValue('--lc-app-nav-height')
+				) || 0;
+			const availableHeight = window.innerHeight - appInset;
+			const compactHeight =
+				headerHeight + toolbarHeight > availableHeight * 0.6 && actionsHeight > 0
 					? Math.min(toolbarHeight, actionsHeight + 24)
 					: toolbarHeight;
+			// Keep selection settings in flow when sticky chrome would consume the reading viewport.
+			const visibleHeight =
+				headerHeight + compactHeight > availableHeight * 0.6 ? 0 : compactHeight;
+			toolbarInFlow = visibleHeight === 0;
 			node.style.setProperty('--lc-history-toolbar-visible', `${visibleHeight}px`);
 			node.style.setProperty(
 				'--lc-history-header',
@@ -170,6 +193,7 @@
 		};
 		const observer = new ResizeObserver(update);
 		if (header) observer.observe(header);
+		if (appNavigation) observer.observe(appNavigation);
 		observer.observe(toolbar);
 		update();
 		window.addEventListener('resize', update);
@@ -201,7 +225,11 @@
 					return;
 				const headerBottom =
 					document.querySelector('.lc-header-shell')?.getBoundingClientRect().bottom ?? 0;
-				if (target instanceof HTMLSelectElement && toolbar?.contains(target)) {
+				if (
+					target instanceof HTMLSelectElement &&
+					toolbar?.contains(target) &&
+					getComputedStyle(toolbar).position === 'sticky'
+				) {
 					const rect = target.getBoundingClientRect();
 					if (rect.top < headerBottom || rect.bottom > window.innerHeight)
 						window.scrollBy({
@@ -231,9 +259,13 @@
 							: 0,
 						nav && nav.top < window.innerHeight && nav.bottom > 0 ? nav.bottom : 0
 					) + 8;
+				const appInset =
+					parseFloat(
+						getComputedStyle(document.documentElement).getPropertyValue('--lc-app-nav-height')
+					) || 0;
 				const bottom =
 					Math.min(
-						window.innerHeight,
+						window.innerHeight - appInset,
 						reader?.getBoundingClientRect().bottom ?? window.innerHeight
 					) - 8;
 				const rect = target.getBoundingClientRect();
@@ -319,6 +351,7 @@
 	bind:this={workspace}
 	onfocusin={revealFocusedControl}
 	data-testid="revision-history"
+	data-toolbar-flow={toolbarInFlow}
 >
 	<summary class="lc-disclosure-trigger" data-testid="revision-history-toggle">
 		<span class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
@@ -793,6 +826,9 @@
 		background: var(--lc-surface-primary);
 		padding: 0.75rem;
 		border: 1px solid var(--lc-border-soft);
+	}
+	.lc-history-disclosure[data-toolbar-flow='true'] .lc-history-selection {
+		position: static;
 	}
 	.lc-history-comparing .lc-history-selection:has(select:focus) {
 		top: var(--lc-history-header);

@@ -91,7 +91,9 @@ for (const theme of ['light', 'dark'] as const) {
 			await page.keyboard.press('Tab');
 
 			if (isMobile) {
-				await expect(page.getByRole('button', { name: '메뉴 열기' })).toBeFocused();
+				await expect(page.getByTestId('lib-components-header-button-167')).toBeHidden();
+				await page.getByTestId('app-nav-more').focus();
+				await expect(page.getByTestId('app-nav-more')).toBeFocused();
 				await page.keyboard.press('Enter');
 				await expect(page.getByTestId('mobile-nav-link-home')).toBeVisible();
 			}
@@ -124,7 +126,7 @@ for (const theme of ['light', 'dark'] as const) {
 				await page.keyboard.press('Escape');
 				// Keep the focus trap until the real mobile-menu outro completes.
 				await expect(page.locator('.lc-mobile-menu-panel')).toHaveCount(0);
-				await expect(page.getByRole('button', { name: '메뉴 열기' })).toBeFocused();
+				await expect(page.getByTestId('app-nav-more')).toBeFocused();
 			}
 			const archive = page.getByTestId('home-status-link-archive');
 			await archive.focus();

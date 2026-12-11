@@ -1,6 +1,15 @@
 <script lang="ts">
+	import { useMobileTools } from '#lib/utils/mobile-tools.svelte.ts';
+	const mobileTools = useMobileTools();
+	$effect(() => {
+		if (!mobileTools || !mobileNavigation || diff.changeCount < 2) return;
+		mobileTools.comparison = comparisonTools;
+		return () => {
+			if (mobileTools.comparison === comparisonTools) mobileTools.comparison = null;
+		};
+	});
 	import DisclosureIndicator from '#lib/components/DisclosureIndicator.svelte';
-	import { disclosureMotion } from '#lib/utils/disclosure-motion.ts';
+	import { disclosureMotion, syncDisclosure } from '#lib/utils/disclosure-motion.ts';
 	import { tick } from 'svelte';
 	import { buildRevisionTextDiff, splitRevisionContext } from '#lib/utils/revision-text-diff.ts';
 
@@ -9,13 +18,15 @@
 		after,
 		fieldPath,
 		fieldLabel = fieldPath,
-		showContext = false
+		showContext = false,
+		mobileNavigation = false
 	}: {
 		before: string;
 		after: string;
 		fieldPath: string;
 		fieldLabel?: string;
 		showContext?: boolean;
+		mobileNavigation?: boolean;
 	} = $props();
 	let diff = $derived(buildRevisionTextDiff(before, after));
 	let selectedChange = $derived(diff.changeCount ? 0 : -1);
@@ -31,6 +42,8 @@
 
 	async function moveChange(direction: number) {
 		const invoker = document.activeElement;
+		const disclosure = root.closest('details');
+		if (disclosure && !disclosure.open) syncDisclosure(disclosure, true);
 		selectedChange = Math.max(0, Math.min(diff.changeCount - 1, selectedChange + direction));
 		await tick();
 		// Expanding context changes hunk geometry until its height transition settles.
@@ -69,6 +82,24 @@
 	}
 </script>
 
+{#snippet comparisonTools()}
+	<button
+		type="button"
+		data-testid="reader-diff-prev"
+		disabled={selectedChange <= 0}
+		onclick={() => moveChange(-1)}>이전 변경</button
+	>
+	<span class="lc-text-secondary self-center px-2 text-sm" aria-live="polite"
+		>{selectedChange + 1}/{diff.changeCount}</span
+	>
+	<button
+		type="button"
+		data-testid="reader-diff-next"
+		disabled={selectedChange >= diff.changeCount - 1}
+		onclick={() => moveChange(1)}>다음 변경</button
+	>
+{/snippet}
+
 <div
 	bind:this={root}
 	class="lc-diff-content mt-3 min-w-0 space-y-3"
@@ -78,6 +109,8 @@
 	{#if diff.changeCount > 1}
 		<nav
 			class="lc-diff-navigation"
+			class:lc-diff-mobile-tools={mobileTools?.enabled &&
+				mobileTools.comparison === comparisonTools}
 			bind:clientHeight={navigationHeight}
 			aria-label={`${fieldLabel} 변경 위치 이동`}
 			data-testid="diff-navigation"
@@ -182,6 +215,11 @@
 </div>
 
 <style>
+	@media (max-width: 767px) {
+		:global(html[data-app-display='standalone']) .lc-diff-mobile-tools {
+			display: none;
+		}
+	}
 	.lc-diff-content {
 		/* The enclosing reader owns the sticky origin across this component boundary. */
 		--lc-diff-navigation-top: inherit;

@@ -1,4 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
+import { auditResponsiveLayout } from 'lawcast-frontend-mcp/responsive-audit';
+import { hydratedResponsivePage } from './helpers/hydration.ts';
 import { expectHeadMetadata } from './helpers/head-metadata.ts';
 
 /**
@@ -463,7 +465,24 @@ test.describe('Semantic Search UI', () => {
 		await page.getByTestId('semantic-search-input').fill('세입자 보호');
 		await page.getByTestId('semantic-search-input').press('Enter');
 		await expect(page.getByTestId('search-timing-toggle')).toContainText('3건');
-		await page.getByTestId('search-timing-toggle').click();
+		const toggle = page.getByTestId('search-timing-toggle');
+		const appNavigation = page.getByTestId('app-navigation');
+		await expect(async () => {
+			const bar = (await appNavigation.boundingBox())!;
+			for (const control of [toggle, page.getByTestId('semantic-search-engine-status-trigger')]) {
+				const box = (await control.boundingBox())!;
+				expect(box.y + box.height).toBeLessThanOrEqual(bar.y);
+				const ownsContact = await control.evaluate((node) => {
+					const box = node.getBoundingClientRect();
+					return node.contains(
+						document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
+					);
+				});
+				expect(ownsContact).toBe(true);
+			}
+		}).toPass();
+		await page.screenshot({ path: test.info().outputPath('mobile-peripheral-clearance.png') });
+		await toggle.click();
 		await expect(compare.getByText('세입자 보호', { exact: true })).toBeVisible();
 		await expect(compare.getByText('이전 기록', { exact: true })).toBeVisible();
 		await expect(row('질의 임베딩').getByTestId('search-comparison-delta')).toHaveText(
@@ -1125,3 +1144,23 @@ test('does not invent an opinion collection state for metadata-free search hits'
 		'/notices/2220607'
 	);
 });
+
+for (const route of ['/notices', '/notices/semantic-search?search=세입자 보호']) {
+	test(`audits peripheral controls across the full responsive matrix on ${route}`, async ({
+		page
+	}, info) => {
+		test.setTimeout(240_000);
+		await page.addInitScript(() => {
+			localStorage.setItem('lawcast-cookie-consent', 'declined');
+			localStorage.setItem('lawcast-pwa-dismissed-at', String(Date.now()));
+		});
+		await page.route(HEALTH_API, (route) => route.fulfill({ json: healthEnvelope() }));
+		await page.goto(route);
+		const result = await auditResponsiveLayout(
+			hydratedResponsivePage(page),
+			info.outputPath('responsive')
+		);
+		expect(result.runs).toHaveLength(40);
+		expect(result.passed, JSON.stringify(result.invalid)).toBe(true);
+	});
+}

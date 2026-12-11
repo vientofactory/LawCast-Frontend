@@ -182,15 +182,14 @@ test.describe('Global Navigation', () => {
 	});
 
 	test('mobile menu opens, navigates and closes itself', async ({ page }) => {
-		// The hamburger only shows below the md breakpoint and the desktop nav is hidden.
+		// The lower More action owns phone navigation; the upper toggle stays hidden.
 		await page.setViewportSize({ width: 390, height: 844 });
 		await page.goto('/');
 
 		await expect(page.getByTestId('primary-navigation')).toBeHidden();
 
-		const menuButton = page
-			.getByTestId('site-header')
-			.locator('button[aria-controls="mobile-menu-panel"]');
+		await expect(page.getByTestId('lib-components-header-button-167')).toBeHidden();
+		const menuButton = page.getByTestId('app-nav-more');
 		await expect(menuButton).toBeVisible();
 		await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
 		await expect(page.getByTestId('mobile-navigation')).toHaveCount(0);

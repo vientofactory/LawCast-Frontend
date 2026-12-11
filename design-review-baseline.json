@@ -72,7 +72,7 @@
 			"evidence": "Owner explicitly requested legacy-exception cleanup on 2026-12-02. Exact-source evidence: e2e/mcp-cleanup.spec.ts (40-case fixed matrix per public template); e2e/responsive-audit.spec.ts (real PNG hashes, negative fixtures and deferred-font regression); owning focus, modal, analytics, loading, 429 and cross-engine suites in npm run test:e2e:all. Full reports: test-results/gate/ and /private/tmp/lawcast-frontend-validation/. Screenshot review covers full light/dark phone/tablet/desktop pages. No static errors are waived."
 		},
 		"src/lib/components/CookieConsentBanner.svelte": {
-			"sha256": "d3e49e3f090cbe3a68f55d31049035bdfb99714a1e0495edf4403e1cecc985ea",
+			"sha256": "26831f6b8f235108af61ac45d1b259a688a4444e853181ea14b5e204a296e6f8",
 			"findings": [
 				{
 					"rule": "custom-style",
@@ -131,8 +131,8 @@
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				}
 			],
-			"reason": "Error-free runtime/custom styling requires rendered theme, focus, state and responsive review; it is not a static UX certification.",
-			"evidence": "Owner explicitly requested legacy-exception cleanup on 2026-12-02. Exact-source evidence: e2e/mcp-cleanup.spec.ts (40-case fixed matrix per public template); e2e/responsive-audit.spec.ts (real PNG hashes, negative fixtures and deferred-font regression); owning focus, modal, analytics, loading, 429 and cross-engine suites in npm run test:e2e:all. Full reports: test-results/gate/ and /private/tmp/lawcast-frontend-validation/. Screenshot review covers full light/dark phone/tablet/desktop pages. No static errors are waived."
+			"reason": "Owner approved these exact-source dynamic/custom-layout findings in chat on 2026-12-10; browser regressions and complete responsive matrices provide runtime evidence.",
+			"evidence": "agent_memories/102-mobile-pwa-experience/roadmap-completion.md; /private/tmp/lawcast-roadmap-completion/design-review.json"
 		},
 		"src/lib/components/DevDebugPanel.svelte": {
 			"sha256": "4b24099344587d26bc42632d319b377b49a21b92824661ef1427a1c93e08ad7d",
@@ -184,25 +184,25 @@
 			"evidence": "Owner explicitly requested legacy-exception cleanup on 2026-12-02. Exact-source evidence: e2e/mcp-cleanup.spec.ts (40-case fixed matrix per public template); e2e/responsive-audit.spec.ts (real PNG hashes, negative fixtures and deferred-font regression); owning focus, modal, analytics, loading, 429 and cross-engine suites in npm run test:e2e:all. Full reports: test-results/gate/ and /private/tmp/lawcast-frontend-validation/. Screenshot review covers full light/dark phone/tablet/desktop pages. No static errors are waived."
 		},
 		"src/lib/components/FilterDialog.svelte": {
-			"sha256": "5e9594c9b6ee1776a771aaac55f7919a8187d59581b5d74e82d4c76dc08a2730",
+			"sha256": "6ad5c32c58d5f59b9f6d2bdecce6922436803db3538afc4cd4f556242898637a",
 			"findings": [
 				{
 					"rule": "dynamic-style",
 					"severity": "review",
-					"line": 97,
+					"line": 101,
 					"message": "Shared modal primitive requires focus, cancellation and motion verification.",
 					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 122,
+					"line": 129,
 					"message": "Component-local CSS requires cascade, layout and theme review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				}
 			],
-			"reason": "Error-free runtime/custom styling requires rendered theme, focus, state and responsive review; it is not a static UX certification.",
-			"evidence": "Owner explicitly requested legacy-exception cleanup on 2026-12-02. Exact-source evidence: e2e/mcp-cleanup.spec.ts (40-case fixed matrix per public template); e2e/responsive-audit.spec.ts (real PNG hashes, negative fixtures and deferred-font regression); owning focus, modal, analytics, loading, 429 and cross-engine suites in npm run test:e2e:all. Full reports: test-results/gate/ and /private/tmp/lawcast-frontend-validation/. Screenshot review covers full light/dark phone/tablet/desktop pages. No static errors are waived."
+			"reason": "Owner approved these exact-source dynamic/custom-layout findings in chat on 2026-12-10; browser regressions and complete responsive matrices provide runtime evidence.",
+			"evidence": "agent_memories/102-mobile-pwa-experience/roadmap-completion.md; /private/tmp/lawcast-roadmap-completion/design-review.json"
 		},
 		"src/lib/components/Footer.svelte": {
 			"sha256": "2103cbe5bf235ac022dc674dd1482bf4e9d4738505454107d68a5306910fcbd3",
@@ -254,109 +254,109 @@
 			"evidence": "Owner explicitly requested legacy-exception cleanup on 2026-12-02. Exact-source evidence: e2e/mcp-cleanup.spec.ts (40-case fixed matrix per public template); e2e/responsive-audit.spec.ts (real PNG hashes, negative fixtures and deferred-font regression); owning focus, modal, analytics, loading, 429 and cross-engine suites in npm run test:e2e:all. Full reports: test-results/gate/ and /private/tmp/lawcast-frontend-validation/. Screenshot review covers full light/dark phone/tablet/desktop pages. No static errors are waived."
 		},
 		"src/lib/components/Header.svelte": {
-			"sha256": "20a410ecad2ae88605d315db0693c2e1fa8bd4f95163052f6ffeb3fbdb425163",
+			"sha256": "6fe925bdfe69dfe1d8437b43fb83a9a697b5c6692c6a6631f1e617c550fb366e",
 			"findings": [
 				{
 					"rule": "dynamic-style",
 					"severity": "review",
-					"line": 151,
+					"line": 176,
 					"message": "Dynamic class expression requires runtime review.",
 					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
 				},
 				{
 					"rule": "custom-style",
-					"severity": "review",
-					"line": 179,
-					"message": "Arbitrary utility transition-[background-color,color] needs review.",
-					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
-				},
-				{
-					"rule": "dynamic-style",
-					"severity": "review",
-					"line": 185,
-					"message": "Dynamic class expression requires runtime review.",
-					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
-				},
-				{
-					"rule": "dynamic-style",
-					"severity": "review",
-					"line": 186,
-					"message": "Dynamic class expression requires runtime review.",
-					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
-				},
-				{
-					"rule": "custom-style",
-					"severity": "review",
-					"line": 201,
-					"message": "Arbitrary utility transition-[background-color,color] needs review.",
-					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
-				},
-				{
-					"rule": "dynamic-style",
 					"severity": "review",
 					"line": 209,
-					"message": "Dynamic class expression requires runtime review.",
-					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
-				},
-				{
-					"rule": "custom-style",
-					"severity": "review",
-					"line": 226,
 					"message": "Arbitrary utility transition-[background-color,color] needs review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "dynamic-style",
 					"severity": "review",
-					"line": 226,
+					"line": 215,
+					"message": "Dynamic class expression requires runtime review.",
+					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
+				},
+				{
+					"rule": "dynamic-style",
+					"severity": "review",
+					"line": 216,
 					"message": "Dynamic class expression requires runtime review.",
 					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 324,
+					"line": 231,
 					"message": "Arbitrary utility transition-[background-color,color] needs review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "dynamic-style",
 					"severity": "review",
-					"line": 329,
-					"message": "Dynamic class expression requires runtime review.",
-					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
-				},
-				{
-					"rule": "dynamic-style",
-					"severity": "review",
-					"line": 330,
+					"line": 239,
 					"message": "Dynamic class expression requires runtime review.",
 					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 353,
+					"line": 256,
 					"message": "Arbitrary utility transition-[background-color,color] needs review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "dynamic-style",
 					"severity": "review",
-					"line": 353,
+					"line": 256,
 					"message": "Dynamic class expression requires runtime review.",
 					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
 				},
 				{
 					"rule": "custom-style",
+					"severity": "review",
+					"line": 369,
+					"message": "Arbitrary utility transition-[background-color,color] needs review.",
+					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
+				},
+				{
+					"rule": "dynamic-style",
+					"severity": "review",
+					"line": 374,
+					"message": "Dynamic class expression requires runtime review.",
+					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
+				},
+				{
+					"rule": "dynamic-style",
 					"severity": "review",
 					"line": 375,
+					"message": "Dynamic class expression requires runtime review.",
+					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
+				},
+				{
+					"rule": "custom-style",
+					"severity": "review",
+					"line": 398,
+					"message": "Arbitrary utility transition-[background-color,color] needs review.",
+					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
+				},
+				{
+					"rule": "dynamic-style",
+					"severity": "review",
+					"line": 398,
+					"message": "Dynamic class expression requires runtime review.",
+					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
+				},
+				{
+					"rule": "custom-style",
+					"severity": "review",
+					"line": 426,
 					"message": "Component-local CSS requires cascade, layout and theme review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				}
 			],
-			"reason": "Owner approved exact-source loading/offline UI review on 2026-12-08, conditional on browser, full responsive and whole-screen verification.",
-			"evidence": "docs/async-offline-review.md; complete unchanged-source test:e2e:all gate required before commit"
+			"reason": "Owner approved the exact source hash after mobile touch, focus, prompt and responsive browser review on 2026-12-11.",
+			"evidence": "Owner approval in the mobile PWA chat; agent_memories/102-mobile-pwa-experience/floating-menu.md and roadmap-completion.md; final related Playwright reports and screenshot SHA-256 records."
 		},
 		"src/lib/components/HomeChangeExample.svelte": {
 			"sha256": "dc30d482d34743c10511a777b36e00acd0ee5862995f15b533be075252ec4f11",
@@ -541,133 +541,133 @@
 			"evidence": "docs/mobile-pwa-review.md: 34 Chromium cases including 160 responsive combinations, 46 Firefox/WebKit cases, 54 Node PWA and 54 Cloudflare PWA cases; representative phone/tablet/desktop light/dark screenshots and offline reader reviewed. Physical-device installation/keyboard verification remains unrun."
 		},
 		"src/lib/components/NoticeChangeTimeline.svelte": {
-			"sha256": "8607baa1b330625c2a942bd8a56843670631adca5b1778881aea17cecd80dfbc",
+			"sha256": "3c2118ef5ed19151010f2633de719e16bc338bcdec270adb9678817db5d846d4",
 			"findings": [
 				{
 					"rule": "divider-review",
 					"severity": "review",
-					"line": 372,
+					"line": 405,
 					"message": "Section divider depends on conditional CSS, dynamic values or an unresolved cascade; run get_layout_audit and inspect whole-page screenshots.",
 					"fix": "Resolve conditional/responsive/important border cascades in a real browser with get_layout_audit. Inspect complete light/dark mobile/desktop screenshots and retain the report for the exact source; static absence of errors is not visual approval."
 				},
 				{
 					"rule": "dynamic-style",
 					"severity": "review",
-					"line": 573,
+					"line": 606,
 					"message": "Dynamic class expression requires runtime review.",
 					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 581,
+					"line": 614,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "dynamic-style",
 					"severity": "review",
-					"line": 581,
+					"line": 614,
 					"message": "Dynamic class expression requires runtime review.",
 					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 585,
+					"line": 618,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 587,
+					"line": 620,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 590,
+					"line": 623,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 593,
+					"line": 626,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 679,
+					"line": 712,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 748,
+					"line": 781,
 					"message": "Compiler suppression requires independent accessibility review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 776,
+					"line": 809,
 					"message": "Component-local CSS requires cascade, layout and theme review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 783,
+					"line": 816,
 					"message": "Token declaration --lc-history-header needs design-owner review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 784,
+					"line": 817,
 					"message": "Token declaration --lc-history-toolbar needs design-owner review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 785,
+					"line": 818,
 					"message": "Token declaration --lc-history-toolbar-visible needs design-owner review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 837,
+					"line": 873,
 					"message": "Token declaration --lc-diff-navigation-top needs design-owner review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 887,
+					"line": 923,
 					"message": "Token declaration --lc-diff-navigation-top needs design-owner review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 901,
+					"line": 937,
 					"message": "Token declaration --lc-diff-navigation-top needs design-owner review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				}
 			],
-			"reason": "Existing error-free manual finding categories retained after exact-source browser review; no static errors are waived.",
-			"evidence": "docs/history-reading-review.md; canonical 40-case reading-state matrices and full-page light/dark phone/tablet/desktop review; required cross-engine suite and complete staged test:e2e:all gate remain mandatory."
+			"reason": "Owner approved the exact source hash after mobile touch, focus, prompt and responsive browser review on 2026-12-11.",
+			"evidence": "Owner approval in the mobile PWA chat; agent_memories/102-mobile-pwa-experience/floating-menu.md and roadmap-completion.md; final related Playwright reports and screenshot SHA-256 records."
 		},
 		"src/lib/components/NoticeRevisionCompare.svelte": {
-			"sha256": "1d953fcae8c5ec227847308c99d4879a5cf0cbceabc9261282124a78ee451a1a",
+			"sha256": "285dc7a5585d74655a75de7699bfc19315f6dec7e60b41c46c904485f30a48bb",
 			"findings": [
 				{
 					"rule": "custom-style",
@@ -712,8 +712,8 @@
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				}
 			],
-			"reason": "Error-free runtime/custom styling requires rendered theme, focus, state and responsive review; it is not a static UX certification.",
-			"evidence": "Owner explicitly requested legacy-exception cleanup on 2026-12-02. Exact-source evidence: e2e/mcp-cleanup.spec.ts (40-case fixed matrix per public template); e2e/responsive-audit.spec.ts (real PNG hashes, negative fixtures and deferred-font regression); owning focus, modal, analytics, loading, 429 and cross-engine suites in npm run test:e2e:all. Full reports: test-results/gate/ and /private/tmp/lawcast-frontend-validation/. Screenshot review covers full light/dark phone/tablet/desktop pages. No static errors are waived."
+			"reason": "Owner approved these exact-source dynamic/custom-layout findings in chat on 2026-12-10; browser regressions and complete responsive matrices provide runtime evidence.",
+			"evidence": "agent_memories/102-mobile-pwa-experience/roadmap-completion.md; /private/tmp/lawcast-roadmap-completion/design-review.json"
 		},
 		"src/lib/components/NoticeScreenshot.svelte": {
 			"sha256": "4e8ab2100fac810d0f1e01947c4c5e3f44672a630c07e2c1b6a247072218dba5",
@@ -877,60 +877,67 @@
 			"evidence": "Owner explicitly requested legacy-exception cleanup on 2026-12-02. Exact-source evidence: e2e/mcp-cleanup.spec.ts (40-case fixed matrix per public template); e2e/responsive-audit.spec.ts (real PNG hashes, negative fixtures and deferred-font regression); owning focus, modal, analytics, loading, 429 and cross-engine suites in npm run test:e2e:all. Full reports: test-results/gate/ and /private/tmp/lawcast-frontend-validation/. Screenshot review covers full light/dark phone/tablet/desktop pages. No static errors are waived."
 		},
 		"src/lib/components/PwaInstallPrompt.svelte": {
-			"sha256": "5908a8abc61588396a57b2a72186162f03a4c694c836e444c9fa62dfaaffd9bc",
+			"sha256": "bd66464503faf735b43ce8c79521b866db2f4b39447523cf32b80375b1617dec",
 			"findings": [
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 162,
+					"line": 166,
 					"message": "Arbitrary utility z-[9988] needs review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 162,
+					"line": 166,
 					"message": "Arbitrary utility w-[calc(100%-1.5rem)] needs review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 163,
+					"line": 167,
 					"message": "Token declaration --lc-install-bottom needs design-owner review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 181,
-					"message": "Arbitrary utility min-h-[44px] needs review.",
+					"line": 185,
+					"message": "Arbitrary utility min-h-[48px] needs review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 213,
-					"message": "Arbitrary utility min-h-[44px] needs review.",
+					"line": 205,
+					"message": "Arbitrary utility min-h-[48px] needs review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 224,
-					"message": "Arbitrary utility min-h-[44px] needs review.",
+					"line": 237,
+					"message": "Arbitrary utility min-h-[48px] needs review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 241,
+					"line": 248,
+					"message": "Arbitrary utility min-h-[48px] needs review.",
+					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
+				},
+				{
+					"rule": "custom-style",
+					"severity": "review",
+					"line": 265,
 					"message": "Component-local CSS requires cascade, layout and theme review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				}
 			],
-			"reason": "Error-free runtime/custom styling requires rendered theme, focus, state and responsive review; it is not a static UX certification.",
-			"evidence": "Owner explicitly requested legacy-exception cleanup on 2026-12-02. Exact-source evidence: e2e/mcp-cleanup.spec.ts (40-case fixed matrix per public template); e2e/responsive-audit.spec.ts (real PNG hashes, negative fixtures and deferred-font regression); owning focus, modal, analytics, loading, 429 and cross-engine suites in npm run test:e2e:all. Full reports: test-results/gate/ and /private/tmp/lawcast-frontend-validation/. Screenshot review covers full light/dark phone/tablet/desktop pages. No static errors are waived."
+			"reason": "Owner approved the exact source hash after mobile touch, focus, prompt and responsive browser review on 2026-12-11.",
+			"evidence": "Owner approval in the mobile PWA chat; agent_memories/102-mobile-pwa-experience/floating-menu.md and roadmap-completion.md; final related Playwright reports and screenshot SHA-256 records."
 		},
 		"src/lib/components/RateLimitOverlay.svelte": {
 			"sha256": "3b662a33c30f506460777d76906d535cc9be409e49352dca71a4286026a773e0",
@@ -1059,46 +1066,46 @@
 			"evidence": "Owner explicitly requested legacy-exception cleanup on 2026-12-02. Exact-source evidence: e2e/mcp-cleanup.spec.ts (40-case fixed matrix per public template); e2e/responsive-audit.spec.ts (real PNG hashes, negative fixtures and deferred-font regression); owning focus, modal, analytics, loading, 429 and cross-engine suites in npm run test:e2e:all. Full reports: test-results/gate/ and /private/tmp/lawcast-frontend-validation/. Screenshot review covers full light/dark phone/tablet/desktop pages. No static errors are waived."
 		},
 		"src/lib/components/RevisionTextDiff.svelte": {
-			"sha256": "185d05e1416d1be9c1ecb111fb0ea4da4d7dfeb70ae0e2a769512936abb2aba5",
+			"sha256": "3445f2ae67177e144e0b40fa8e64cfaf00a4afb0a6528f3749b66e3d7ad845f5",
 			"findings": [
 				{
 					"rule": "dynamic-style",
 					"severity": "review",
-					"line": 75,
+					"line": 106,
 					"message": "Dynamic style requires runtime review.",
 					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 153,
+					"line": 186,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 166,
+					"line": 199,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 184,
+					"line": 217,
 					"message": "Component-local CSS requires cascade, layout and theme review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 187,
+					"line": 225,
 					"message": "Token declaration --lc-diff-navigation-top needs design-owner review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				}
 			],
-			"reason": "Existing error-free manual finding categories retained after exact-source browser review; no static errors are waived.",
-			"evidence": "docs/history-reading-review.md; canonical 40-case reading-state matrices and full-page light/dark phone/tablet/desktop review; required cross-engine suite and complete staged test:e2e:all gate remain mandatory."
+			"reason": "Owner approved these exact-source dynamic/custom-layout findings in chat on 2026-12-10; browser regressions and complete responsive matrices provide runtime evidence.",
+			"evidence": "agent_memories/102-mobile-pwa-experience/roadmap-completion.md; /private/tmp/lawcast-roadmap-completion/design-review.json"
 		},
 		"src/lib/components/SearchTiming.svelte": {
 			"sha256": "0082ddcbf05026a7f08f9af075e6d1f4f12b742de1ec74102d54a76e80850c96",
@@ -1199,7 +1206,7 @@
 			"evidence": "Owner explicitly requested legacy-exception cleanup on 2026-12-02. Exact-source evidence: e2e/mcp-cleanup.spec.ts (40-case fixed matrix per public template); e2e/responsive-audit.spec.ts (real PNG hashes, negative fixtures and deferred-font regression); owning focus, modal, analytics, loading, 429 and cross-engine suites in npm run test:e2e:all. Full reports: test-results/gate/ and /private/tmp/lawcast-frontend-validation/. Screenshot review covers full light/dark phone/tablet/desktop pages. No static errors are waived."
 		},
 		"src/lib/components/SearchTimingDock.svelte": {
-			"sha256": "72b1566f4a8bf6e988a9ec41e9977c21cc4942d299797d366ab9f86f33f7c4d7",
+			"sha256": "f3d5398b0af91654e2e300de2b048a8a5b60a38a29a3e92f395c7264a9f3cda1",
 			"findings": [
 				{
 					"rule": "custom-style",
@@ -1251,11 +1258,11 @@
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				}
 			],
-			"reason": "Error-free runtime/custom styling requires rendered theme, focus, state and responsive review; it is not a static UX certification.",
-			"evidence": "Owner explicitly requested legacy-exception cleanup on 2026-12-02. Exact-source evidence: e2e/mcp-cleanup.spec.ts (40-case fixed matrix per public template); e2e/responsive-audit.spec.ts (real PNG hashes, negative fixtures and deferred-font regression); owning focus, modal, analytics, loading, 429 and cross-engine suites in npm run test:e2e:all. Full reports: test-results/gate/ and /private/tmp/lawcast-frontend-validation/. Screenshot review covers full light/dark phone/tablet/desktop pages. No static errors are waived."
+			"reason": "Owner approved the exact source after the full commit gate exposed mobile lower-navigation obstruction; peripheral controls reuse the shared app inset.",
+			"evidence": "Owner reply: 두 파일 승인하고 main 병합 PR 열어줘. Semantic suite72 passed, both40-case responsive matrices and center contact assertions passed; publication/peripheral visual evidence retained."
 		},
 		"src/lib/components/SemanticEngineStatus.svelte": {
-			"sha256": "a0470d004488b0acffa593b0a9b4bd658408d1b5fcb935bd8b246922c167e75b",
+			"sha256": "97093eb04f3068ce3633c98eb607b0ade66370c1602373b9d040321d2152a176",
 			"findings": [
 				{
 					"rule": "custom-style",
@@ -1293,8 +1300,8 @@
 					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
 				}
 			],
-			"reason": "Owner approved exact-source loading/offline UI review on 2026-12-08, conditional on browser, full responsive and whole-screen verification.",
-			"evidence": "docs/async-offline-review.md; complete unchanged-source test:e2e:all gate required before commit"
+			"reason": "Owner approved the exact source after the full commit gate exposed mobile lower-navigation obstruction; peripheral controls reuse the shared app inset.",
+			"evidence": "Owner reply: 두 파일 승인하고 main 병합 PR 열어줘. Semantic suite72 passed, both40-case responsive matrices and center contact assertions passed; publication/peripheral visual evidence retained."
 		},
 		"src/lib/components/ServerOfflineState.svelte": {
 			"sha256": "62c13a75e2ee00a226b1f3af0b409aa81dbdb91913945f8eb73aba137e04dd9b",
@@ -1339,75 +1346,68 @@
 			"evidence": "Owner explicitly requested legacy-exception cleanup on 2026-12-02. Exact-source evidence: e2e/mcp-cleanup.spec.ts (40-case fixed matrix per public template); e2e/responsive-audit.spec.ts (real PNG hashes, negative fixtures and deferred-font regression); owning focus, modal, analytics, loading, 429 and cross-engine suites in npm run test:e2e:all. Full reports: test-results/gate/ and /private/tmp/lawcast-frontend-validation/. Screenshot review covers full light/dark phone/tablet/desktop pages. No static errors are waived."
 		},
 		"src/lib/components/WebPushConsentForm.svelte": {
-			"sha256": "99c9182dda10fafc665645544a19d561930b0fc0c969d40c2f2546fbc9f9f168",
+			"sha256": "bf419b35a5dc4a0160b51032d4cc7e6e267e838c9391f43f6791a468a9c2eb53",
 			"findings": [
 				{
 					"rule": "dynamic-style",
 					"severity": "review",
-					"line": 431,
+					"line": 438,
 					"message": "Dynamic class expression requires runtime review.",
 					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 508,
+					"line": 522,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 513,
+					"line": 527,
 					"message": "Small text utility text-[11px] needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 513,
+					"line": 527,
 					"message": "Arbitrary utility text-[11px] needs review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "dynamic-style",
 					"severity": "review",
-					"line": 513,
+					"line": 527,
 					"message": "Dynamic class expression requires runtime review.",
 					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 523,
+					"line": 537,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "dynamic-style",
 					"severity": "review",
-					"line": 536,
+					"line": 550,
 					"message": "Dynamic class expression requires runtime review.",
 					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
 				},
 				{
 					"rule": "dynamic-style",
 					"severity": "review",
-					"line": 540,
+					"line": 554,
 					"message": "Dynamic class expression requires runtime review.",
 					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 565,
-					"message": "Small text utility text-xs needs readability review.",
-					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
-				},
-				{
-					"rule": "custom-style",
-					"severity": "review",
-					"line": 575,
+					"line": 579,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
@@ -1421,48 +1421,55 @@
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 594,
+					"line": 603,
+					"message": "Small text utility text-xs needs readability review.",
+					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
+				},
+				{
+					"rule": "custom-style",
+					"severity": "review",
+					"line": 608,
 					"message": "Small text utility text-[11px] needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 594,
+					"line": 608,
 					"message": "Arbitrary utility text-[11px] needs review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "dynamic-style",
 					"severity": "review",
-					"line": 594,
+					"line": 608,
 					"message": "Dynamic class expression requires runtime review.",
 					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 604,
+					"line": 618,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "dynamic-style",
 					"severity": "review",
-					"line": 617,
+					"line": 631,
 					"message": "Dynamic class expression requires runtime review.",
 					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
 				},
 				{
 					"rule": "dynamic-style",
 					"severity": "review",
-					"line": 620,
+					"line": 634,
 					"message": "Dynamic class expression requires runtime review.",
 					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
 				}
 			],
-			"reason": "Owner approved exact-source loading/offline UI review on 2026-12-08, conditional on browser, full responsive and whole-screen verification.",
-			"evidence": "docs/async-offline-review.md; complete unchanged-source test:e2e:all gate required before commit"
+			"reason": "Owner approved these exact-source dynamic/custom-layout findings in chat on 2026-12-10; browser regressions and complete responsive matrices provide runtime evidence.",
+			"evidence": "agent_memories/102-mobile-pwa-experience/roadmap-completion.md; /private/tmp/lawcast-roadmap-completion/design-review.json"
 		},
 		"src/lib/components/WebhookGuide.svelte": {
 			"sha256": "d9deb2744660025643c64ccd6454a3cd1f60cd4332c98e7edd5ab7f215b894c6",
@@ -1885,32 +1892,32 @@
 			"evidence": "Owner explicitly requested legacy-exception cleanup on 2026-12-02. Exact-source evidence: e2e/mcp-cleanup.spec.ts (40-case fixed matrix per public template); e2e/responsive-audit.spec.ts (real PNG hashes, negative fixtures and deferred-font regression); owning focus, modal, analytics, loading, 429 and cross-engine suites in npm run test:e2e:all. Full reports: test-results/gate/ and /private/tmp/lawcast-frontend-validation/. Screenshot review covers full light/dark phone/tablet/desktop pages. No static errors are waived."
 		},
 		"src/routes/+layout.svelte": {
-			"sha256": "ecb4189b9272bb0ca87a39f39b180e10a24f94eb738b1e0e19d10d9e4ab3db56",
+			"sha256": "2ff3d08c4706dce927e88d9b3739d8442cacb2689e8b2b73e0e21d0239f8cf48",
 			"findings": [
 				{
 					"rule": "dynamic-style",
 					"severity": "review",
-					"line": 106,
+					"line": 108,
 					"message": "Raw HTML requires content and design review.",
 					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 117,
+					"line": 119,
 					"message": "Arbitrary utility focus:z-[9999] needs review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "dynamic-style",
 					"severity": "review",
-					"line": 125,
+					"line": 127,
 					"message": "Dynamic style requires runtime review.",
 					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
 				}
 			],
-			"reason": "Owner-approved mobile PWA review on 2026-12-07; shared shell ownership and existing semantic tokens are preserved.",
-			"evidence": "docs/mobile-pwa-review.md: 34 Chromium cases including 160 responsive combinations, 46 Firefox/WebKit cases, 54 Node PWA and 54 Cloudflare PWA cases; representative phone/tablet/desktop light/dark screenshots and offline reader reviewed. Physical-device installation/keyboard verification remains unrun."
+			"reason": "Owner approved these exact-source dynamic/custom-layout findings in chat on 2026-12-10; browser regressions and complete responsive matrices provide runtime evidence.",
+			"evidence": "agent_memories/102-mobile-pwa-experience/roadmap-completion.md; /private/tmp/lawcast-roadmap-completion/design-review.json"
 		},
 		"src/routes/+page.svelte": {
 			"sha256": "5f0ad4582967d7d4e6ebb139540d84f60c6eb09c07d1bda619795054c2003888",
@@ -2445,140 +2452,287 @@
 			"evidence": "Owner explicitly requested legacy-exception cleanup on 2026-12-02. Exact-source evidence: e2e/mcp-cleanup.spec.ts (40-case fixed matrix per public template); e2e/responsive-audit.spec.ts (real PNG hashes, negative fixtures and deferred-font regression); owning focus, modal, analytics, loading, 429 and cross-engine suites in npm run test:e2e:all. Full reports: test-results/gate/ and /private/tmp/lawcast-frontend-validation/. Screenshot review covers full light/dark phone/tablet/desktop pages. No static errors are waived."
 		},
 		"src/routes/notices/+page.svelte": {
-			"sha256": "f032c0e1e44ff64c5014092c26dfbdaaa82959d248e8641f4fedcc04301cc46b",
+			"sha256": "5bef66e9d16a17ba3cf7c863dbcb9d93a5ba0128c6b94439502e57bcd72b8a4b",
 			"findings": [
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 664,
+					"line": 666,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 762,
+					"line": 764,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 781,
+					"line": 783,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "dynamic-style",
 					"severity": "review",
-					"line": 789,
+					"line": 791,
 					"message": "Dynamic class expression requires runtime review.",
 					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
 				},
 				{
 					"rule": "dynamic-style",
 					"severity": "review",
-					"line": 800,
+					"line": 802,
 					"message": "Dynamic class expression requires runtime review.",
 					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
 				},
 				{
 					"rule": "dynamic-style",
 					"severity": "review",
-					"line": 814,
+					"line": 816,
 					"message": "Dynamic class expression requires runtime review.",
 					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 847,
+					"line": 850,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 855,
+					"line": 859,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "dynamic-style",
 					"severity": "review",
-					"line": 855,
+					"line": 859,
 					"message": "Dynamic class expression requires runtime review.",
 					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 867,
+					"line": 871,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "dynamic-style",
 					"severity": "review",
-					"line": 867,
+					"line": 871,
 					"message": "Dynamic class expression requires runtime review.",
 					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 879,
+					"line": 883,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "dynamic-style",
 					"severity": "review",
-					"line": 879,
+					"line": 883,
 					"message": "Dynamic class expression requires runtime review.",
 					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 888,
+					"line": 892,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "dynamic-style",
 					"severity": "review",
-					"line": 888,
+					"line": 892,
 					"message": "Dynamic class expression requires runtime review.",
 					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 1007,
+					"line": 1011,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 1009,
+					"line": 1013,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "dynamic-style",
 					"severity": "review",
-					"line": 1019,
+					"line": 1023,
 					"message": "Dynamic class expression requires runtime review.",
 					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 1029,
+					"line": 1033,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
+				},
+				{
+					"rule": "custom-style",
+					"severity": "review",
+					"line": 1078,
+					"message": "Small text utility text-xs needs readability review.",
+					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
+				},
+				{
+					"rule": "custom-style",
+					"severity": "review",
+					"line": 1084,
+					"message": "Small text utility text-xs needs readability review.",
+					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
+				},
+				{
+					"rule": "dynamic-style",
+					"severity": "review",
+					"line": 1150,
+					"message": "Dynamic class expression requires runtime review.",
+					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
+				},
+				{
+					"rule": "custom-style",
+					"severity": "review",
+					"line": 1207,
+					"message": "Small text utility text-xs needs readability review.",
+					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
+				},
+				{
+					"rule": "custom-style",
+					"severity": "review",
+					"line": 1291,
+					"message": "Small text utility text-xs needs readability review.",
+					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
+				},
+				{
+					"rule": "dynamic-style",
+					"severity": "review",
+					"line": 1424,
+					"message": "Dynamic class expression requires runtime review.",
+					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
+				},
+				{
+					"rule": "custom-style",
+					"severity": "review",
+					"line": 1444,
+					"message": "Small text utility text-xs needs readability review.",
+					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
+				},
+				{
+					"rule": "custom-style",
+					"severity": "review",
+					"line": 1454,
+					"message": "Small text utility text-xs needs readability review.",
+					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
+				},
+				{
+					"rule": "dynamic-style",
+					"severity": "review",
+					"line": 1454,
+					"message": "Dynamic class expression requires runtime review.",
+					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
+				},
+				{
+					"rule": "custom-style",
+					"severity": "review",
+					"line": 1462,
+					"message": "Small text utility text-xs needs readability review.",
+					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
+				},
+				{
+					"rule": "custom-style",
+					"severity": "review",
+					"line": 1469,
+					"message": "Small text utility text-xs needs readability review.",
+					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
+				},
+				{
+					"rule": "custom-style",
+					"severity": "review",
+					"line": 1477,
+					"message": "Small text utility text-xs needs readability review.",
+					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
+				},
+				{
+					"rule": "custom-style",
+					"severity": "review",
+					"line": 1484,
+					"message": "Small text utility text-xs needs readability review.",
+					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
+				},
+				{
+					"rule": "custom-style",
+					"severity": "review",
+					"line": 1493,
+					"message": "Small text utility text-xs needs readability review.",
+					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
+				},
+				{
+					"rule": "custom-style",
+					"severity": "review",
+					"line": 1524,
+					"message": "Small text utility text-xs needs readability review.",
+					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
+				},
+				{
+					"rule": "custom-style",
+					"severity": "review",
+					"line": 1644,
+					"message": "Component-local CSS requires cascade, layout and theme review.",
+					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
+				}
+			],
+			"reason": "Owner approved the exact source hash after mobile touch, focus, prompt and responsive browser review on 2026-12-11.",
+			"evidence": "Owner approval in the mobile PWA chat; agent_memories/102-mobile-pwa-experience/floating-menu.md and roadmap-completion.md; final related Playwright reports and screenshot SHA-256 records."
+		},
+		"src/routes/notices/[num]/+page.svelte": {
+			"sha256": "c5a78e51c6cd24a33ba0bf632f4184bd8ce119414f6a15692e897018dbad5c4f",
+			"findings": [
+				{
+					"rule": "dynamic-style",
+					"severity": "review",
+					"line": 921,
+					"message": "Raw HTML requires content and design review.",
+					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
+				},
+				{
+					"rule": "custom-style",
+					"severity": "review",
+					"line": 1027,
+					"message": "Small text utility text-xs needs readability review.",
+					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
+				},
+				{
+					"rule": "custom-style",
+					"severity": "review",
+					"line": 1038,
+					"message": "Small text utility text-xs needs readability review.",
+					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
+				},
+				{
+					"rule": "dynamic-style",
+					"severity": "review",
+					"line": 1038,
+					"message": "Dynamic class expression requires runtime review.",
+					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
 				},
 				{
 					"rule": "custom-style",
@@ -2597,203 +2751,42 @@
 				{
 					"rule": "dynamic-style",
 					"severity": "review",
-					"line": 1119,
+					"line": 1061,
 					"message": "Dynamic class expression requires runtime review.",
 					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 1176,
-					"message": "Small text utility text-xs needs readability review.",
-					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
-				},
-				{
-					"rule": "custom-style",
-					"severity": "review",
-					"line": 1260,
-					"message": "Small text utility text-xs needs readability review.",
-					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
-				},
-				{
-					"rule": "dynamic-style",
-					"severity": "review",
-					"line": 1393,
-					"message": "Dynamic class expression requires runtime review.",
-					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
-				},
-				{
-					"rule": "custom-style",
-					"severity": "review",
-					"line": 1413,
-					"message": "Small text utility text-xs needs readability review.",
-					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
-				},
-				{
-					"rule": "custom-style",
-					"severity": "review",
-					"line": 1423,
-					"message": "Small text utility text-xs needs readability review.",
-					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
-				},
-				{
-					"rule": "dynamic-style",
-					"severity": "review",
-					"line": 1423,
-					"message": "Dynamic class expression requires runtime review.",
-					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
-				},
-				{
-					"rule": "custom-style",
-					"severity": "review",
-					"line": 1431,
-					"message": "Small text utility text-xs needs readability review.",
-					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
-				},
-				{
-					"rule": "custom-style",
-					"severity": "review",
-					"line": 1438,
-					"message": "Small text utility text-xs needs readability review.",
-					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
-				},
-				{
-					"rule": "custom-style",
-					"severity": "review",
-					"line": 1446,
-					"message": "Small text utility text-xs needs readability review.",
-					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
-				},
-				{
-					"rule": "custom-style",
-					"severity": "review",
-					"line": 1453,
-					"message": "Small text utility text-xs needs readability review.",
-					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
-				},
-				{
-					"rule": "custom-style",
-					"severity": "review",
-					"line": 1462,
-					"message": "Small text utility text-xs needs readability review.",
-					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
-				},
-				{
-					"rule": "custom-style",
-					"severity": "review",
-					"line": 1493,
-					"message": "Small text utility text-xs needs readability review.",
-					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
-				},
-				{
-					"rule": "custom-style",
-					"severity": "review",
-					"line": 1613,
-					"message": "Component-local CSS requires cascade, layout and theme review.",
-					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
-				}
-			],
-			"reason": "Owner approved exact-source loading/offline UI review on 2026-12-08, conditional on browser, full responsive and whole-screen verification.",
-			"evidence": "docs/async-offline-review.md; complete unchanged-source test:e2e:all gate required before commit"
-		},
-		"src/routes/notices/[num]/+page.svelte": {
-			"sha256": "96591a564ed27ca095fd7853f52105b873c2648d6639bb7b59f3e0e84603e537",
-			"findings": [
-				{
-					"rule": "dynamic-style",
-					"severity": "review",
-					"line": 895,
-					"message": "Raw HTML requires content and design review.",
-					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
-				},
-				{
-					"rule": "custom-style",
-					"severity": "review",
-					"line": 1001,
-					"message": "Small text utility text-xs needs readability review.",
-					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
-				},
-				{
-					"rule": "custom-style",
-					"severity": "review",
-					"line": 1012,
-					"message": "Small text utility text-xs needs readability review.",
-					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
-				},
-				{
-					"rule": "dynamic-style",
-					"severity": "review",
-					"line": 1012,
-					"message": "Dynamic class expression requires runtime review.",
-					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
-				},
-				{
-					"rule": "custom-style",
-					"severity": "review",
-					"line": 1021,
-					"message": "Small text utility text-xs needs readability review.",
-					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
-				},
-				{
-					"rule": "custom-style",
-					"severity": "review",
-					"line": 1027,
-					"message": "Small text utility text-xs needs readability review.",
-					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
-				},
-				{
-					"rule": "dynamic-style",
-					"severity": "review",
-					"line": 1035,
-					"message": "Dynamic class expression requires runtime review.",
-					"fix": "Inspect runtime class/style/spread/dynamic-element values; static analysis cannot approve them."
-				},
-				{
-					"rule": "custom-style",
-					"severity": "review",
-					"line": 1067,
+					"line": 1093,
 					"message": "Small text utility text-[11px] needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 1067,
+					"line": 1093,
 					"message": "Arbitrary utility text-[11px] needs review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 1097,
+					"line": 1132,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 1223,
+					"line": 1258,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 1308,
-					"message": "Small text utility text-xs needs readability review.",
-					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
-				},
-				{
-					"rule": "custom-style",
-					"severity": "review",
-					"line": 1320,
-					"message": "Small text utility text-xs needs readability review.",
-					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
-				},
-				{
-					"rule": "custom-style",
-					"severity": "review",
-					"line": 1342,
+					"line": 1343,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
@@ -2807,42 +2800,7 @@
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 1365,
-					"message": "Small text utility text-xs needs readability review.",
-					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
-				},
-				{
-					"rule": "custom-style",
-					"severity": "review",
-					"line": 1372,
-					"message": "Small text utility text-xs needs readability review.",
-					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
-				},
-				{
-					"rule": "custom-style",
-					"severity": "review",
-					"line": 1375,
-					"message": "Small text utility text-xs needs readability review.",
-					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
-				},
-				{
-					"rule": "custom-style",
-					"severity": "review",
-					"line": 1379,
-					"message": "Small text utility text-xs needs readability review.",
-					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
-				},
-				{
-					"rule": "custom-style",
-					"severity": "review",
-					"line": 1386,
-					"message": "Small text utility text-xs needs readability review.",
-					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
-				},
-				{
-					"rule": "custom-style",
-					"severity": "review",
-					"line": 1387,
+					"line": 1377,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
@@ -2856,27 +2814,76 @@
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 1396,
+					"line": 1400,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 1402,
+					"line": 1407,
 					"message": "Small text utility text-xs needs readability review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				},
 				{
 					"rule": "custom-style",
 					"severity": "review",
-					"line": 1440,
+					"line": 1410,
+					"message": "Small text utility text-xs needs readability review.",
+					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
+				},
+				{
+					"rule": "custom-style",
+					"severity": "review",
+					"line": 1414,
+					"message": "Small text utility text-xs needs readability review.",
+					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
+				},
+				{
+					"rule": "custom-style",
+					"severity": "review",
+					"line": 1421,
+					"message": "Small text utility text-xs needs readability review.",
+					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
+				},
+				{
+					"rule": "custom-style",
+					"severity": "review",
+					"line": 1422,
+					"message": "Small text utility text-xs needs readability review.",
+					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
+				},
+				{
+					"rule": "custom-style",
+					"severity": "review",
+					"line": 1425,
+					"message": "Small text utility text-xs needs readability review.",
+					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
+				},
+				{
+					"rule": "custom-style",
+					"severity": "review",
+					"line": 1431,
+					"message": "Small text utility text-xs needs readability review.",
+					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
+				},
+				{
+					"rule": "custom-style",
+					"severity": "review",
+					"line": 1437,
+					"message": "Small text utility text-xs needs readability review.",
+					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
+				},
+				{
+					"rule": "custom-style",
+					"severity": "review",
+					"line": 1475,
 					"message": "Component-local CSS requires cascade, layout and theme review.",
 					"fix": "Review custom CSS, non-semantic utilities and runtime behavior against design principles in a browser."
 				}
 			],
-			"reason": "Existing error-free manual finding categories retained after exact-source browser review; no static errors are waived.",
-			"evidence": "docs/history-reading-review.md; canonical 40-case reading-state matrices and full-page light/dark phone/tablet/desktop review; required cross-engine suite and complete staged test:e2e:all gate remain mandatory."
+			"reason": "Owner approved these exact-source dynamic/custom-layout findings in chat on 2026-12-10; browser regressions and complete responsive matrices provide runtime evidence.",
+			"evidence": "agent_memories/102-mobile-pwa-experience/roadmap-completion.md; /private/tmp/lawcast-roadmap-completion/design-review.json"
 		},
 		"src/routes/notices/[num]/discussions/[threadId]/+page.svelte": {
 			"sha256": "02ecd5e31976f21b7f916fb41857dc23367ac77a1ee1a43f22fb83c01c193210",

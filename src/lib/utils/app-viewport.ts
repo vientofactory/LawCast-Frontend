@@ -41,7 +41,7 @@ export function attachAppViewport() {
 				].includes(control.type)) ||
 			(control instanceof HTMLElement && control.isContentEditable);
 		root.dataset.keyboardVisible = String(
-			geometry.keyboardInset > 100 || (editing && matchMedia('(pointer: coarse)').matches)
+			geometry.keyboardInset > 100 || (!view && editing && matchMedia('(pointer: coarse)').matches)
 		);
 		for (const [name, value] of Object.entries({
 			'--lc-viewport-height': `${geometry.height}px`,
