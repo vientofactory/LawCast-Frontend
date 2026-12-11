@@ -17,6 +17,8 @@ export interface ModalTransitionSample {
 	minBackdropOpacity: number;
 	minDialogScale: number;
 	minDialogOpacity: number;
+	maxDialogTranslateY: number;
+	maxClosingTranslateY: number;
 	closingFrames: number;
 	minClosingOpacity: number;
 	closingLockPreserved: boolean;
@@ -33,6 +35,8 @@ export async function startModalTransitionSample(
 			minBackdropOpacity: 1,
 			minDialogScale: 1,
 			minDialogOpacity: 1,
+			maxDialogTranslateY: 0,
+			maxClosingTranslateY: 0,
 			closingFrames: 0,
 			minClosingOpacity: 1,
 			closingLockPreserved: true,
@@ -55,6 +59,8 @@ export async function startModalTransitionSample(
 				sample.seen = true;
 				const dialogOpacity = Number(getComputedStyle(dialog).opacity);
 				sample.minDialogOpacity = Math.min(sample.minDialogOpacity, dialogOpacity);
+				const translateY = Math.abs(new DOMMatrix(getComputedStyle(dialog).transform).m42);
+				sample.maxDialogTranslateY = Math.max(sample.maxDialogTranslateY, translateY);
 				for (const animation of dialog.getAnimations()) {
 					const duration = Number(animation.effect?.getTiming().duration);
 					if (Number.isFinite(duration))
@@ -62,6 +68,7 @@ export async function startModalTransitionSample(
 				}
 				if (dialog.dataset.modalPhase === 'closing') {
 					sample.closingFrames++;
+					sample.maxClosingTranslateY = Math.max(sample.maxClosingTranslateY, translateY);
 					sample.minClosingOpacity = Math.min(sample.minClosingOpacity, dialogOpacity);
 					sample.closingLockPreserved &&=
 						dialog.matches(':modal') && document.body.style.overflow === 'hidden';
@@ -105,6 +112,8 @@ export async function readModalTransitionSample(page: Page): Promise<ModalTransi
 				minBackdropOpacity: 1,
 				minDialogScale: 1,
 				minDialogOpacity: 1,
+				maxDialogTranslateY: 0,
+				maxClosingTranslateY: 0,
 				closingFrames: 0,
 				minClosingOpacity: 1,
 				closingLockPreserved: true,

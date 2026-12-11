@@ -481,9 +481,16 @@ for (const width of [390, 1440]) {
 				const nativeSample = await readModalTransitionSample(page);
 				if (motion === 'reduce') expect(nativeSample.maxAnimationDuration).toBe(0);
 				else {
-					expect(nativeSample.minDialogOpacity).toBeLessThan(1);
+					if (width < 768) {
+						expect(nativeSample.minDialogOpacity).toBe(1);
+						expect(nativeSample.minClosingOpacity).toBe(1);
+						expect(nativeSample.maxDialogTranslateY).toBeGreaterThan(0);
+						expect(nativeSample.maxClosingTranslateY).toBeGreaterThan(0);
+					} else {
+						expect(nativeSample.minDialogOpacity).toBeLessThan(1);
+						expect(nativeSample.minClosingOpacity).toBeLessThan(1);
+					}
 					expect(nativeSample.closingFrames).toBeGreaterThan(0);
-					expect(nativeSample.minClosingOpacity).toBeLessThan(1);
 					expect(nativeSample.closingLockPreserved).toBe(true);
 				}
 				await trigger.focus();
@@ -1481,7 +1488,7 @@ for (const initialTheme of ['light', 'dark'] as const) {
 				);
 			});
 			for (const next of [initialTheme === 'light' ? 'dark' : 'light', initialTheme]) {
-				await page.getByRole('button', { name: '메뉴 열기', exact: true }).tap();
+				await page.getByTestId('app-nav-more').tap();
 				const control = page.getByRole('switch');
 				await expect(control).toBeVisible();
 				await startPaletteSampling(page, [

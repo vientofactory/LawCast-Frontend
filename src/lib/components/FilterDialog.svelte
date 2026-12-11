@@ -8,12 +8,14 @@
 		isOpen = $bindable(false),
 		title,
 		testId,
-		children
+		children,
+		actions
 	}: {
 		isOpen?: boolean;
 		title: string;
 		testId: string;
 		children: Snippet<[() => void]>;
+		actions?: Snippet<[() => void]>;
 	} = $props();
 	let dialog = $state<HTMLDialogElement>();
 	let displayed = $state(false);
@@ -63,7 +65,9 @@
 			node.querySelector<HTMLElement>('h2')?.focus();
 		}
 		phase = opening ? 'opening' : 'closing';
-		animation = animateNativeModal(node, opening, current);
+		animation = animateNativeModal(node, opening, current, {
+			bottomSheet: window.matchMedia('(max-width: 767px)').matches
+		});
 		const finish = () => {
 			if (generation !== token) return;
 			if (!opening) {
@@ -116,10 +120,18 @@
 		<h2 id={`${testId}-title`} tabindex="-1" class="lc-text-primary text-lg font-bold">{title}</h2>
 		<ModalCloseButton label="상세 필터 닫기" onclick={cancel} />
 	</div>
-	{@render children(cancel)}
+	<div class="lc-dialog-content">
+		{@render children(cancel)}
+	</div>
+	{#if actions}{@render actions(cancel)}{/if}
 </dialog>
 
 <style>
+	.lc-dialog-content {
+		min-height: 0;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+	}
 	.lc-filter-dialog[data-modal-phase='opening']::backdrop {
 		animation: lc-modal-backdrop-in 200ms cubic-bezier(0.215, 0.61, 0.355, 1) both;
 	}
@@ -140,6 +152,14 @@
 		}
 		to {
 			opacity: 0;
+		}
+	}
+	@media (max-width: 767px) {
+		.lc-filter-dialog[data-modal-phase='opening']::backdrop {
+			animation-duration: 250ms;
+		}
+		.lc-filter-dialog[data-modal-phase='closing']::backdrop {
+			animation-duration: 200ms;
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {

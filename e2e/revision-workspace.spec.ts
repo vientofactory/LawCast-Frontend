@@ -173,10 +173,15 @@ test('keeps an exit and reading space available with enlarged text on a short mo
 		// Re-measure native reveal geometry after upstream deferred sections resize.
 		await page.getByTestId('revision-diff-isDone').scrollIntoViewIfNeeded();
 		expect(
-			await page.getByTestId('compare-clear').evaluate((n) => {
+			await page.getByTestId('app-compare-clear').evaluate((n) => {
 				const r = n.getBoundingClientRect();
-				const h = document.querySelector('.lc-header-shell')!.getBoundingClientRect();
-				return r.top >= h.bottom - 1 && r.bottom <= innerHeight - 100;
+				return (
+					r.top >= innerHeight * 0.55 &&
+					r.bottom <= innerHeight &&
+					r.height >= 48 &&
+					r.width >= 48 &&
+					n.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
+				);
 			})
 		).toBe(true);
 	}).toPass();

@@ -82,7 +82,7 @@
 <div
 	bind:this={root}
 	class="fixed right-4 z-40 flex flex-col items-end gap-2"
-	style="bottom: calc(var(--lc-consent-banner-height, 0px) + 1rem);"
+	style="bottom: calc(var(--lc-app-nav-height, 0px) + var(--lc-consent-banner-height, 0px) + 1rem);"
 	data-testid={testIdPrefix}
 >
 	{#if open}

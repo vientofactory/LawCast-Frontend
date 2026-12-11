@@ -43,7 +43,7 @@ test('keeps landscape navigation scrollable and restores its keyboard invoker', 
 }) => {
 	await page.setViewportSize({ width: 667, height: 375 });
 	await page.goto('/');
-	const trigger = page.getByRole('button', { name: '메뉴 열기', exact: true });
+	const trigger = page.getByTestId('app-nav-more');
 	await expect(async () => {
 		await trigger.focus();
 		await trigger.press('Enter');

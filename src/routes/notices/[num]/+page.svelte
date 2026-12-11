@@ -1,4 +1,16 @@
 <script lang="ts">
+	import { useMobileTools } from '#lib/utils/mobile-tools.svelte.ts';
+	const mobileTools = useMobileTools();
+	$effect(() => {
+		if (!mobileTools) return;
+		mobileTools.reader = readerTools;
+		return () => {
+			if (mobileTools.reader === readerTools) {
+				mobileTools.reader = null;
+				mobileTools.enabled = false;
+			}
+		};
+	});
 	import AsyncReadStatus from '#lib/components/AsyncReadStatus.svelte';
 	import SaveNoticeButton from '#lib/components/SaveNoticeButton.svelte';
 	import {
@@ -875,6 +887,20 @@
 	});
 </script>
 
+{#snippet readerTools()}
+	<a href={backLink} onclick={returnToList} data-testid="reader-back">목록</a>
+	<button type="button" onclick={shareNotice} data-testid="reader-share">공유</button>
+	<button
+		type="button"
+		data-testid="reader-save"
+		onclick={() => {
+			const control = document.querySelector<HTMLElement>('[data-testid="save-notice"]');
+			control?.scrollIntoView({ block: 'center', behavior: 'instant' });
+			control?.focus({ preventScroll: true });
+		}}>저장으로</button
+	>
+{/snippet}
+
 <SeoHead
 	title={pageTitle}
 	description={pageDescription}
@@ -1081,6 +1107,15 @@
 								/>
 								{shareState === 'copied' ? '링크 복사됨' : '공유'}
 							</button>
+							<button
+								type="button"
+								class="lc-reader-tools-toggle lc-button-neutral mb-3 min-h-12 border px-4 py-2"
+								data-testid="reader-tools-toggle"
+								aria-pressed={mobileTools?.enabled ?? false}
+								onclick={() => {
+									if (mobileTools) mobileTools.enabled = !mobileTools.enabled;
+								}}>읽기 도구</button
+							>
 							<!-- Utility link-out: kept neutral so the opinion CTA below owns the
 					     page's single primary emphasis (both open the same URL). -->
 							<button
@@ -1438,6 +1473,14 @@
 />
 
 <style>
+	.lc-reader-tools-toggle {
+		display: none;
+	}
+	@media (max-width: 767px) {
+		:global(html[data-app-display='standalone']) .lc-reader-tools-toggle {
+			display: inline-flex;
+		}
+	}
 	.lc-opinion-section + .lc-reading-content {
 		margin-top: 0;
 	}

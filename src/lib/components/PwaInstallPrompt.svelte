@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { isIosPlatform } from '#lib/utils/platform.ts';
+	import IosInstallHelp from './IosInstallHelp.svelte';
 	import Alert from '#lib/components/Alert.svelte';
 	import DisclosureIndicator from '#lib/components/DisclosureIndicator.svelte';
 	import { disclosureMotion, syncDisclosure } from '#lib/utils/disclosure-motion.ts';
@@ -17,9 +19,10 @@
 	let displayedPrompt = $state.raw<InstallPromptEvent | null>(null);
 	let installing = $state(false);
 	let samsungInternet = $state(false);
+	let ios = $state(false);
 	let manualOffer = $state(false);
 	let manualInstallRequested = $state(false);
-	let samsungGuide = $state.raw<HTMLDetailsElement | undefined>();
+	let installGuide = $state.raw<HTMLDetailsElement | undefined>();
 	let snoozedInSession = false;
 	let installedInSession = false;
 	const showOffer = $derived(deferredPrompt !== null || manualOffer);
@@ -67,6 +70,7 @@
 		// Match the browser token, not Samsung hardware or its embedded Chrome version.
 		samsungInternet =
 			/SamsungBrowser\//i.test(navigator.userAgent) && /Android/i.test(navigator.userAgent);
+		ios = isIosPlatform(navigator);
 		const standalone = window.matchMedia('(display-mode: standalone)');
 		const isInstalled = () =>
 			installedInSession ||
@@ -83,7 +87,7 @@
 			return true;
 		};
 		// Samsung's browser-owned installation UI can remain available without an event.
-		manualOffer = samsungInternet && canOffer();
+		manualOffer = (samsungInternet || ios) && canOffer();
 		const beforeInstall = (event: Event) => {
 			if (!supportsInstallation || isInstalled()) return;
 			event.preventDefault();
@@ -124,10 +128,10 @@
 		if (installing) return;
 		if (!event) {
 			// Keep the primary action available without fabricating a native install event.
-			if (samsungInternet && samsungGuide) {
+			if ((samsungInternet || ios) && installGuide) {
 				manualInstallRequested = true;
-				syncDisclosure(samsungGuide, true);
-				samsungGuide.querySelector('summary')?.focus();
+				syncDisclosure(installGuide, true);
+				installGuide.querySelector('summary')?.focus();
 			}
 			return;
 		}
@@ -139,11 +143,11 @@
 			await event.prompt();
 			if ((await event.userChoice).outcome === 'dismissed') snooze();
 			// Acceptance is not proof that Android finished installing a WebAPK.
-			else if (samsungInternet && !installedInSession) manualOffer = true;
+			else if ((samsungInternet || ios) && !installedInSession) manualOffer = true;
 		} catch {
 			displayedPrompt = null;
 			if (installedInSession) return;
-			manualOffer = samsungInternet;
+			manualOffer = samsungInternet || ios;
 			error = '설치 창을 열지 못했습니다. 브라우저 메뉴에서 앱 설치를 선택해 주세요.';
 		} finally {
 			installing = false;
@@ -160,7 +164,7 @@
 		aria-label="LawCast 앱 설치"
 		aria-live="polite"
 		class="fixed inset-x-3 z-[9988] mx-auto w-[calc(100%-1.5rem)] max-w-lg overflow-y-auto rounded-xl border border-[var(--lc-border-soft)] bg-[var(--lc-surface-elevated)] p-4 sm:right-6 sm:left-auto sm:max-w-md sm:p-5"
-		style="--lc-install-bottom: max(calc(5rem + env(safe-area-inset-bottom)), calc(var(--lc-consent-banner-height, 0px) + 0.75rem)); bottom: var(--lc-install-bottom); max-height: calc(100dvh - var(--lc-install-bottom) - 0.75rem);"
+		style="--lc-install-bottom: max(calc(5rem + env(safe-area-inset-bottom)), calc(var(--lc-app-nav-height, 0px) + var(--lc-consent-banner-height, 0px) + 0.75rem)); bottom: var(--lc-install-bottom); max-height: calc(100dvh - var(--lc-install-bottom) - 0.75rem);"
 	>
 		<div class="flex items-center gap-3">
 			<img src="/brand/v2/icon-192.png" alt="" width="48" height="48" class="shrink-0 rounded-lg" />
@@ -169,16 +173,36 @@
 				<p class="lc-text-secondary mt-1 text-sm">홈 화면에서 입법예고를 더 편하게 확인하세요.</p>
 			</div>
 		</div>
-		{#if samsungInternet}
+		{#if ios}
 			<details
-				bind:this={samsungGuide}
+				bind:this={installGuide}
+				use:disclosureMotion
+				data-testid="pwa-ios-install-help"
+				class="mt-3"
+			>
+				<summary
+					data-testid="pwa-ios-install-toggle"
+					class="lc-disclosure-trigger lc-text-primary flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold"
+				>
+					<span>iPhone·iPad 설치 방법</span><DisclosureIndicator />
+				</summary>
+				<div
+					data-testid="pwa-ios-install-instructions"
+					class="lc-text-secondary mt-2 space-y-2 text-sm"
+				>
+					<IosInstallHelp />
+				</div>
+			</details>
+		{:else if samsungInternet}
+			<details
+				bind:this={installGuide}
 				use:disclosureMotion
 				data-testid="pwa-samsung-install-help"
 				class="mt-3"
 			>
 				<summary
 					data-testid="pwa-samsung-install-toggle"
-					class="lc-disclosure-trigger lc-text-primary flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--lc-text-accent)]"
+					class="lc-disclosure-trigger lc-text-primary flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--lc-text-accent)]"
 				>
 					<span>삼성 인터넷 브라우저 지침</span>
 					<DisclosureIndicator />
@@ -210,7 +234,7 @@
 		<div class="mt-3 flex justify-end gap-2">
 			<button
 				type="button"
-				class="lc-button-secondary min-h-[44px] cursor-pointer border px-4 py-2 text-sm font-semibold"
+				class="lc-button-secondary min-h-[48px] cursor-pointer border px-4 py-2 text-sm font-semibold"
 				data-testid="pwa-install-dismiss"
 				disabled={!showOffer}
 				onclick={() => {
@@ -218,20 +242,20 @@
 					snooze();
 				}}>나중에</button
 			>
-			{#if samsungInternet || displayedPrompt}
+			{#if samsungInternet || ios || displayedPrompt}
 				<button
 					type="button"
-					class="lc-button-primary min-h-[44px] cursor-pointer px-4 py-2 text-sm font-semibold"
+					class="lc-button-primary min-h-[48px] cursor-pointer px-4 py-2 text-sm font-semibold"
 					data-testid="pwa-install-button"
-					disabled={installing || (!deferredPrompt && !samsungInternet)}
-					onclick={install}>앱 설치</button
+					disabled={installing || (!deferredPrompt && !samsungInternet && !ios)}
+					onclick={install}>{ios ? '설치 방법' : '앱 설치'}</button
 				>
 			{/if}
 		</div>
 	</aside>
 {/if}
 
-{#if error && !samsungInternet}<Alert
+{#if error && !samsungInternet && !ios}<Alert
 		type="error"
 		message={error}
 		onDismiss={() => (error = '')}

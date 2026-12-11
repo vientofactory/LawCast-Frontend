@@ -34,7 +34,7 @@ for (const width of [390, 768, 1440]) {
 			expect((await page.evaluate(auditRenderedLayout)).passed).toBe(true);
 			await page.screenshot({ path: info.outputPath('compact.png'), fullPage: true });
 			await page.screenshot({ path: info.outputPath('compact-viewport.png') });
-			const menu = page.getByRole('button', { name: '메뉴 열기', exact: true });
+			const menu = page.getByTestId('app-nav-more');
 			if (await menu.isVisible()) {
 				await menu.focus();
 				await page.keyboard.press('Enter');

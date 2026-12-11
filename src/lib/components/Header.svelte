@@ -1,9 +1,10 @@
 <script lang="ts">
+	import { useMobileTools } from '#lib/utils/mobile-tools.svelte.ts';
+	const tools = useMobileTools();
 	import AsyncReadStatus from '#lib/components/AsyncReadStatus.svelte';
-	import { fly } from 'svelte/transition';
 	import { onMount } from 'svelte';
 	import { modalFocus } from '#lib/utils/modal-focus.ts';
-	import { reducedModalMotion } from '#lib/utils/modal-motion.ts';
+	import { mobileMenuPanel, modalBackdrop } from '#lib/utils/modal-motion.ts';
 	import { page } from '$app/state';
 	import { theme } from '#lib/theme.ts';
 	import UrgentNoticeBanner from '#lib/components/UrgentNoticeBanner.svelte';
@@ -20,7 +21,8 @@
 		faMoon,
 		faSun,
 		faBell,
-		faChartBar
+		faChartBar,
+		faXmark
 	} from '@fortawesome/free-solid-svg-icons';
 	import { FontAwesomeIcon } from '@fortawesome/svelte-fontawesome';
 
@@ -98,6 +100,22 @@
 		menuInvoker = event.currentTarget as HTMLButtonElement;
 		mobileMenuOpen = !mobileMenuOpen;
 	}
+	function revisitNotices(event: MouseEvent, href: string) {
+		if (
+			href !== '/notices' ||
+			page.url.pathname !== href ||
+			event.button !== 0 ||
+			event.metaKey ||
+			event.ctrlKey ||
+			event.shiftKey ||
+			event.altKey
+		)
+			return;
+		const form = document.getElementById('archive-filter-form');
+		if (!form) return;
+		event.preventDefault();
+		form.scrollIntoView({ block: 'start', behavior: 'instant' });
+	}
 	function closeMobileMenu() {
 		mobileMenuOpen = false;
 	}
@@ -110,7 +128,10 @@
 	const urgentNotice = $derived(urgentNoticeRead?.data?.item ?? null);
 
 	function trapFocus(node: HTMLElement) {
-		const focus = modalFocus(node, { returnFocus: menuInvoker ?? menuButton });
+		const focus = modalFocus(node, {
+			returnFocus: menuInvoker ?? menuButton,
+			onClose: closeMobileMenu
+		});
 		const escape = (event: KeyboardEvent) => {
 			if (event.key === 'Escape') {
 				event.preventDefault();
@@ -129,16 +150,20 @@
 	function reserveAppNavigation(node: HTMLElement) {
 		const root = document.documentElement;
 		const update = () => {
-			const height = `${node.getBoundingClientRect().height}px`;
+			const rect = node.getBoundingClientRect();
+			// Reserve the floating surface and its bottom gap, not only the painted bar.
+			const height = `${rect.height > 0 ? Math.max(0, window.innerHeight - rect.top) : 0}px`;
 			if (root.style.getPropertyValue('--lc-app-nav-height') !== height)
 				root.style.setProperty('--lc-app-nav-height', height);
 		};
 		const observer = new ResizeObserver(update);
 		observer.observe(node);
+		window.addEventListener('resize', update);
 		update();
 		return {
 			destroy() {
 				observer.disconnect();
+				window.removeEventListener('resize', update);
 				root.style.removeProperty('--lc-app-nav-height');
 			}
 		};
@@ -151,7 +176,12 @@
 	class={`lc-header-shell border-b ${headerScrolled ? 'is-scrolled' : 'is-at-top'}`}
 	data-testid="site-header"
 >
-	<div class="lc-header-container">
+	<div
+		class="lc-header-container"
+		data-loading-region
+		aria-busy={Boolean(urgentNoticeRead?.loading)}
+		data-testid="urgent-notice-loading"
+	>
 		<div class="lc-header-row">
 			<a
 				href="/"
@@ -243,18 +273,6 @@
 			</nav>
 		</div>
 	</div>
-	<div
-		class="pointer-events-none absolute inset-x-0 bottom-0"
-		data-loading-region
-		aria-busy={Boolean(urgentNoticeRead?.loading)}
-		data-testid="urgent-notice-loading"
-	>
-		{#if urgentNoticeRead?.loading}<div
-				class="h-0.5 bg-(--lc-border-strong) motion-safe:animate-pulse"
-				data-loading-skeleton
-				aria-hidden="true"
-			></div>{/if}
-	</div>
 	<AsyncReadStatus
 		pending={Boolean(urgentNoticeRead?.loading)}
 		label="공지를 확인하는 중…"
@@ -269,32 +287,58 @@
 	data-testid="app-navigation"
 	use:reserveAppNavigation
 >
-	{#each menuItems.slice(1, 4) as item (item.href)}
-		<a
-			href={item.href}
-			aria-current={isActive(item.href) ? 'page' : undefined}
-			data-testid={`app-nav-${item.href.replace(/[/]+/g, '-')}`}
+	{#if tools?.enabled && tools.reader}
+		{@render (tools.comparison ?? tools.reader)()}
+		<button
+			type="button"
+			data-testid="reader-navigation"
+			onclick={() => {
+				if (tools) tools.enabled = false;
+			}}>탐색</button
 		>
-			<FontAwesomeIcon icon={item.icon} class="h-5 w-5" />
-			<span>{item.label}</span>
-		</a>
-	{/each}
-	<button
-		type="button"
-		onclick={toggleMobileMenu}
-		aria-expanded={mobileMenuOpen}
-		aria-controls="mobile-menu-panel"
-		data-testid="app-nav-more"
-	>
-		<FontAwesomeIcon icon={faBars} class="h-5 w-5" /><span>더보기</span>
-	</button>
+	{:else}
+		{#each menuItems.slice(1, 4) as item (item.href)}
+			{#if item.href === '/notices/changes' && tools?.comparisonExit}
+				<button
+					type="button"
+					data-testid="app-compare-clear"
+					onclick={() => tools?.comparisonExit?.()}
+				>
+					<FontAwesomeIcon icon={faXmark} class="h-5 w-5" />
+					<span>비교 해제</span>
+				</button>
+			{:else}
+				<a
+					href={item.href}
+					onclick={(event) => revisitNotices(event, item.href)}
+					title={item.href === '/notices' && page.url.pathname === item.href
+						? '검색과 필터로 이동'
+						: undefined}
+					aria-current={isActive(item.href) ? 'page' : undefined}
+					data-testid={`app-nav-${item.href.replace(/[/]+/g, '-')}`}
+				>
+					<FontAwesomeIcon icon={item.icon} class="h-5 w-5" />
+					<span>{item.label}</span>
+				</a>
+			{/if}
+		{/each}
+		<button
+			type="button"
+			onclick={toggleMobileMenu}
+			aria-expanded={mobileMenuOpen}
+			aria-controls="mobile-menu-panel"
+			data-testid="app-nav-more"
+		>
+			<FontAwesomeIcon icon={faBars} class="h-5 w-5" /><span>더보기</span>
+		</button>
+	{/if}
 </nav>
 
 {#if urgentNotice}
 	<UrgentNoticeBanner notice={urgentNotice} />
 {/if}
 
-<!-- Mobile dropdown menu -->
+<!-- The existing menu becomes a bottom sheet on phones in either display mode. -->
 {#if mobileMenuOpen}
 	<div class="lc-mobile-menu-overlay fixed inset-0 z-1100 flex flex-col">
 		<!-- Overlay -->
@@ -302,6 +346,7 @@
 			data-testid="lib-components-header-button-224"
 			type="button"
 			class="lc-overlay-backdrop absolute inset-0 cursor-default"
+			transition:modalBackdrop
 			aria-label="메뉴 닫기"
 			tabindex="-1"
 			onclick={closeMobileMenu}
@@ -310,10 +355,10 @@
 		<nav
 			id="mobile-menu-panel"
 			use:trapFocus
-			class="lc-mobile-menu-panel relative z-10 w-full rounded-b-md border-b border-[var(--lc-border-soft)] bg-[var(--lc-surface-primary)] p-4 pt-6"
+			class="lc-mobile-menu-panel relative z-10 w-full border-b border-[var(--lc-border-soft)] bg-[var(--lc-surface-primary)] p-4 pt-6"
 			aria-label="모바일 메뉴"
 			data-testid="mobile-navigation"
-			transition:fly={{ y: -16, duration: reducedModalMotion() ? 0 : 180, opacity: 0 }}
+			transition:mobileMenuPanel
 		>
 			<div class="mb-4 flex items-center justify-between">
 				<ModalCloseButton label="메뉴 닫기" testId="mobile-menu-close" onclick={closeMobileMenu} />
@@ -355,7 +400,7 @@
 									? 'border border-[var(--lc-border-strong)] bg-[var(--lc-surface-accent)] text-[var(--lc-text-primary)] '
 									: 'text-[var(--lc-text-secondary)] hover:bg-[var(--lc-surface-hover)] hover:text-[var(--lc-text-accent)]'
 							}`}
-							style="min-height:44px"
+							style="min-height:48px"
 							onclick={closeMobileMenu}
 						>
 							<span
@@ -368,34 +413,60 @@
 					</li>
 				{/each}
 			</ul>
+			<button
+				type="button"
+				class="lc-button-neutral sticky bottom-0 mt-3 w-full border px-4 py-3"
+				data-testid="mobile-menu-close-bottom"
+				onclick={closeMobileMenu}>메뉴 닫기</button
+			>
 		</nav>
 	</div>
 {/if}
 
 <style>
+	.lc-mobile-menu-panel {
+		border-radius: 0 0 0.5rem 0.5rem;
+		max-height: var(--lc-viewport-height, 100dvh);
+		overflow-y: auto;
+		padding-bottom: max(1rem, env(safe-area-inset-bottom));
+	}
 	.lc-app-navigation {
 		display: none;
 	}
 	@media (max-width: 767px) {
-		:global(html[data-app-display='standalone']:not([data-keyboard-visible='true']))
-			.lc-app-navigation {
+		:global(html[data-app-display]:not([data-keyboard-visible='true'])) .lc-app-navigation {
 			display: flex;
 		}
-		:global(html[data-app-display='standalone']) .lc-header-menu-toggle {
+		.lc-mobile-menu-overlay {
+			justify-content: flex-end;
+		}
+		.lc-mobile-menu-panel {
+			border-radius: 0.5rem 0.5rem 0 0;
+		}
+		.lc-mobile-menu-panel :is(:global(button), a) {
+			min-height: 48px;
+		}
+		.lc-mobile-menu-panel :global(button) {
+			min-width: 48px;
+		}
+		.lc-header-menu-toggle {
 			display: none;
 		}
 	}
 	.lc-app-navigation {
 		position: fixed;
-		inset-inline: 0;
-		bottom: 0;
+		inset-inline-start: max(0.75rem, env(safe-area-inset-left));
+		inset-inline-end: max(0.75rem, env(safe-area-inset-right));
+		bottom: max(0.75rem, env(safe-area-inset-bottom));
 		z-index: 1000;
-		border-top: 1px solid var(--lc-border-soft);
-		background: var(--lc-header-gradient);
-		padding: 0.25rem max(0.5rem, env(safe-area-inset-right))
-			calc(0.25rem + env(safe-area-inset-bottom)) max(0.5rem, env(safe-area-inset-left));
+		max-width: 36rem;
+		margin-inline: auto;
+		border: 1px solid var(--lc-border-soft);
+		border-radius: 0.5rem;
+		background: var(--lc-surface-elevated);
+		padding: 0.25rem;
 	}
-	.lc-app-navigation > :is(a, button) {
+	.lc-app-navigation > :global(:is(a, button)) {
 		display: flex;
 		flex: 1;
 		min-width: 0;

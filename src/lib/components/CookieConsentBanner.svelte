@@ -187,7 +187,7 @@
 		data-expanded={settingsExpanded ? 'true' : 'false'}
 		aria-label="쿠키 설정 열기"
 		title="쿠키 설정"
-		class="lc-cookie-settings fixed bottom-4 left-4 z-[9989] flex h-10 min-w-10 cursor-pointer items-center justify-center rounded-full border border-[var(--lc-border-soft)] bg-[var(--lc-surface-elevated)] px-3 text-xs font-semibold text-[var(--lc-text-muted)] transition-colors duration-200 hover:text-[var(--lc-text-primary)]"
+		class="lc-cookie-settings fixed bottom-4 left-4 z-[9989] flex h-12 min-w-12 cursor-pointer items-center justify-center rounded-full border border-[var(--lc-border-soft)] bg-[var(--lc-surface-elevated)] px-3 text-xs font-semibold text-[var(--lc-text-muted)] transition-colors duration-200 hover:text-[var(--lc-text-primary)]"
 		style="margin-bottom: env(safe-area-inset-bottom);"
 		onclick={reopen}
 		onmouseenter={peekSettingsLabel}
@@ -207,8 +207,7 @@
 <style>
 	/* Settings shortcut morph: only the label track animates (grid 0fr
 	 * to 1fr), while the button keeps constant padding. Collapsed width
-	 * is icon (1rem) plus horizontal padding (2 x 0.75rem) = 2.5rem,
-	 * matching h-10 for a circle. Toggling a fixed width on the button
+	 * is bounded by min-w-12, matching h-12 for a 48px touch target. Toggling a fixed width on the button
 	 * itself cannot transition (fixed to auto is discrete) and caused
 	 * the hover jitter, so the button only transitions colors here. */
 	.lc-cookie-settings-label {

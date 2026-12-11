@@ -16,7 +16,7 @@ for (const theme of ['light', 'dark']) {
 			await page.goto(baseURL!);
 			if (touch) {
 				await expect(async () => {
-					await page.getByRole('button', { name: '메뉴 열기', exact: true }).click();
+					await page.getByTestId('app-nav-more').click();
 					await expect(page.getByRole('switch')).toBeVisible({ timeout: 1000 });
 				}).toPass();
 			}

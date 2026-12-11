@@ -135,6 +135,7 @@
 						after={formatRevisionValue(item.fieldPath, item.afterValue)}
 						fieldPath={item.fieldPath}
 						fieldLabel={item.fieldLabel}
+						mobileNavigation={item.fieldPath === 'proposalReason'}
 						{showContext}
 					/>
 				</details>

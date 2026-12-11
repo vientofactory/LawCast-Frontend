@@ -1078,7 +1078,12 @@ test.describe('PWA', () => {
 				agent
 			);
 			await openApp(page);
-			await expect(page.getByTestId('pwa-install-prompt')).toBeHidden();
+			await expect(page.getByTestId('pwa-samsung-install-help')).toHaveCount(0);
+			if (agent.includes('iPhone')) {
+				await expect(page.getByTestId('pwa-ios-install-help')).toBeVisible();
+			} else {
+				await expect(page.getByTestId('pwa-install-prompt')).toBeHidden();
+			}
 		});
 	}
 
@@ -1272,8 +1277,16 @@ test('keeps an editor intact until an available update is explicitly accepted', 
 	await page.evaluate(() => window.dispatchEvent(new Event('focus')));
 	await version;
 	const notice = page.getByTestId('app-update-status');
-	await expect(notice).toBeVisible();
+	await expect(notice).toBeAttached();
+	await expect(notice).toBeHidden();
 	await expect(input).toHaveValue('작성 중인 검색어');
+	await input.blur();
+	await expect(notice).toBeVisible();
+	await input.focus();
+	await expect(notice).toBeHidden();
+	await expect(input).toHaveValue('작성 중인 검색어');
+	await input.blur();
+	await expect(notice).toBeVisible();
 	page.once('dialog', (dialog) => dialog.dismiss());
 	await notice.getByRole('button', { name: '새로고침', exact: true }).click();
 	await expect(input).toHaveValue('작성 중인 검색어');
@@ -1468,4 +1481,47 @@ test('audits the empty offline library at every responsive size', async ({
 	expect(result.runs).toHaveLength(40);
 	expect(result.passed, JSON.stringify(result.runs.filter((run) => !run.passed))).toBe(true);
 	await expect(page.getByTestId('saved-notices-list').locator('button')).toHaveCount(0);
+});
+
+for (const device of ['iPhone', 'iPad desktop']) {
+	test(`offers usable home-screen installation guidance for ${device}`, async ({ page }, info) => {
+		await page.setViewportSize({ width: 390, height: 844 });
+		await page.addInitScript((value) => {
+			Object.defineProperty(navigator, 'userAgent', {
+				configurable: true,
+				value:
+					value === 'iPhone'
+						? 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1'
+						: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15) AppleWebKit/605.1.15 Version/18.0 Safari/605.1.15'
+			});
+			if (value === 'iPad desktop') {
+				Object.defineProperty(navigator, 'platform', { configurable: true, value: 'MacIntel' });
+				Object.defineProperty(navigator, 'maxTouchPoints', { configurable: true, value: 5 });
+			}
+			localStorage.setItem('lawcast-cookie-consent', 'declined');
+		}, device);
+		await openApp(page);
+		const guide = page.getByTestId('pwa-ios-install-help');
+		await expect(guide).not.toHaveAttribute('open', '');
+		await page.getByRole('button', { name: '설치 방법', exact: true }).click();
+		await expect(guide).toHaveAttribute('open', '');
+		await expect(guide).not.toHaveAttribute('data-disclosure-state', 'opening');
+		await expect(guide).toContainText('홈 화면에 추가');
+		await expect(guide).toContainText('알림 설정');
+		await expect(page.getByTestId('pwa-install-dismiss')).toBeInViewport();
+		expect(await page.locator('html').getAttribute('data-pwa-prompt-calls')).toBeNull();
+		await page.screenshot({ path: info.outputPath('ios-install.png'), fullPage: true });
+		await page.getByTestId('pwa-install-dismiss').click();
+		await page.reload();
+		await expect(page.getByTestId('pwa-install-prompt')).toHaveCount(0);
+	});
+}
+
+test('does not offer iPhone installation inside an installed app', async ({ page }) => {
+	await page.addInitScript(() => {
+		Object.defineProperty(navigator, 'userAgent', { configurable: true, value: 'iPhone' });
+		Object.defineProperty(navigator, 'standalone', { configurable: true, value: true });
+	});
+	await openApp(page);
+	await expect(page.getByTestId('pwa-install-prompt')).toHaveCount(0);
 });
