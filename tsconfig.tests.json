@@ -62,6 +62,7 @@
 		"e2e/async-read-feedback.spec.ts",
 		"e2e/semantic-search-loading.spec.ts",
 		"e2e/revision-responsive.spec.ts",
-		"playwright-configs/playwright.theme-states.config.ts"
+		"playwright-configs/playwright.theme-states.config.ts",
+		"e2e/button-cursor.spec.ts"
 	]
 }

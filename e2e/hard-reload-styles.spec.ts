@@ -100,6 +100,29 @@ for (const theme of ['light', 'dark'] as const) {
 			const toggle = page.locator(
 				isMobile ? '.lc-mobile-menu-panel .lc-theme-switch' : '.lc-header-theme .lc-theme-switch'
 			);
+			const expectedTrackToken = theme === 'dark' ? '--lc-text-accent' : '--lc-control-border';
+			const expectedThumbToken = theme === 'dark' ? '--lc-text-primary' : '--lc-status-warning';
+			const expectedColors = await toggle.evaluate(
+				(node, tokens) => {
+					return tokens.map((token) => {
+						const probe = document.createElement('span');
+						probe.style.color = `var(${token})`;
+						node.append(probe);
+						try {
+							return getComputedStyle(probe).color;
+						} finally {
+							probe.remove();
+						}
+					});
+				},
+				[expectedTrackToken, expectedThumbToken]
+			);
+			await expect(toggle.locator('.lc-theme-switch-track')).toHaveCSS(
+				'background-color',
+				expectedColors[0]
+			);
+			await expect(toggle.locator('.lc-theme-switch-thumb')).toHaveCSS('color', expectedColors[1]);
+			await expect(toggle.locator('.lc-theme-switch-thumb')).toHaveCSS('box-shadow', 'none');
 			await toggle.focus();
 			await page.keyboard.press('Tab');
 			await page.keyboard.press('Shift+Tab');
