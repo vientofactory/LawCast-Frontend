@@ -4,7 +4,7 @@
 
 ## 고정된 검사 도구
 
-디자인 CLI는 `vendor/lawcast-frontend-mcp-0.7.1.tgz`로 고정한 개발 의존성이다. frontend만 checkout한 CI에서도 같은 검사기와 검토 자료를 사용한다. 소유 소스는 별도 `frontend-mcp` 저장소이며, tarball은 그 배포 산출물이지 별도 구현이 아니다. 프로덕션 앱에서 정적 검사기를 import하지 않는다.
+디자인 CLI는 `vendor/lawcast-frontend-mcp-0.7.2.tgz`로 고정한 개발 의존성이다. frontend만 checkout한 CI에서도 같은 검사기와 검토 자료를 사용한다. 소유 소스는 별도 `frontend-mcp` 저장소이며, tarball은 그 배포 산출물이지 별도 구현이 아니다. 프로덕션 앱에서 정적 검사기를 import하지 않는다.
 
 MCP 구현을 변경하면 소유 저장소에서 검사·패키징한 뒤 프론트엔드 의존성과 lockfile을 함께 갱신한다.
 
@@ -14,7 +14,7 @@ npm run build
 npm test
 npm pack --pack-destination ../frontend/vendor
 cd ../frontend
-npm install --save-dev ./vendor/lawcast-frontend-mcp-0.7.1.tgz
+npm install --save-dev ./vendor/lawcast-frontend-mcp-0.7.2.tgz
 npm run check:design
 ```
 
