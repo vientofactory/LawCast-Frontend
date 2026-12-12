@@ -345,7 +345,7 @@
 		<button
 			data-testid="lib-components-header-button-224"
 			type="button"
-			class="lc-overlay-backdrop absolute inset-0 cursor-default"
+			class="lc-overlay-backdrop absolute inset-0"
 			transition:modalBackdrop
 			aria-label="메뉴 닫기"
 			tabindex="-1"
