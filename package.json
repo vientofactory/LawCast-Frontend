@@ -75,7 +75,7 @@
 		"@eslint/compat": "^2.1.1",
 		"@eslint/js": "^10.0.1",
 		"@playwright/test": "^1.66.0",
-		"@sveltejs/adapter-cloudflare": "8.0.2",
+		"@sveltejs/adapter-cloudflare": "10.0.1",
 		"@sveltejs/adapter-node": "^6.0.7",
 		"@sveltejs/kit": "^3.5.2",
 		"@sveltejs/load-config": "^0.2.4",
