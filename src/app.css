@@ -3,6 +3,33 @@
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
+/* Own native button affordance below component and state-specific utility overrides. */
+@layer base {
+	:where(
+			button,
+			input[type='button'],
+			input[type='submit'],
+			input[type='reset'],
+			input[type='image'],
+			summary,
+			[role='button'],
+			[role='switch']
+		):not(:disabled):not([aria-disabled='true']) {
+		cursor: pointer;
+	}
+	:where(
+		button,
+		input[type='button'],
+		input[type='submit'],
+		input[type='reset'],
+		input[type='image'],
+		[role='button'],
+		[role='switch']
+	):is(:disabled, [aria-disabled='true']) {
+		cursor: not-allowed;
+	}
+}
+
 /* The track conveys theme state; the outer hit target stays clear while idle. */
 .lc-theme-switch {
 	background: transparent;
@@ -26,12 +53,12 @@
 	height: 1.6rem;
 	padding: 0.12rem;
 	border-radius: 9999px;
-	background: rgba(148, 163, 184, 0.32);
+	background: var(--lc-control-border);
 	transition: background-color 180ms ease;
 }
 
 .lc-theme-switch-track.is-dark {
-	background: #2563eb;
+	background: var(--lc-text-accent);
 }
 
 .lc-theme-switch-thumb {
@@ -42,8 +69,8 @@
 	height: 1.35rem;
 	border-radius: 9999px;
 	background: var(--lc-surface-primary);
-	color: #f59e0b;
-	box-shadow: 0 6px 18px rgba(15, 23, 42, 0.18);
+	color: var(--lc-status-warning);
+	box-shadow: none;
 	transform: translateX(0);
 	transition:
 		transform 180ms ease,
@@ -53,7 +80,7 @@
 
 .lc-theme-switch-thumb.is-dark {
 	transform: translateX(1.28rem);
-	color: #a5f3fc;
+	color: var(--lc-text-primary);
 }
 
 .svg-inline--fa {
@@ -173,19 +200,6 @@ html[data-theme-changing] *,
 html[data-theme-changing] *::before,
 html[data-theme-changing] *::after {
 	transition-property: transform, opacity !important;
-}
-
-/* Keep focus rings inside clipped list containers and align pointer/keyboard feedback. */
-.lc-main .lc-card-list-link:is(:hover, :focus-visible) {
-	background: var(--lc-surface-hover);
-}
-
-.lc-main .lc-card-list-link:is(:hover, :focus-visible) .lc-list-title {
-	color: var(--lc-text-accent);
-}
-
-.lc-main .lc-card-list-link:focus-visible {
-	outline-offset: -3px;
 }
 
 [class*='rounded-'],

@@ -39,7 +39,9 @@
       a { color: var(--lc-text-accent); text-underline-offset: .2em; }
       a, button { -webkit-tap-highlight-color: transparent; }
       a:focus-visible, button:focus-visible, [tabindex='-1']:focus-visible { outline: 2px solid var(--lc-text-accent); outline-offset: 3px; }
-      button { font: inherit; cursor: pointer; }
+      button { font: inherit; }
+      :where(button, input[type='button'], input[type='submit'], input[type='reset'], input[type='image'], summary, [role='button'], [role='switch']):not(:disabled):not([aria-disabled='true']) { cursor: pointer; }
+      :where(button, input[type='button'], input[type='submit'], input[type='reset'], input[type='image'], [role='button'], [role='switch']):is(:disabled, [aria-disabled='true']) { cursor: not-allowed; }
       .lc-skip-link { position: absolute; top: -10rem; left: 1rem; padding: .75rem; z-index: 2; background: var(--lc-surface-primary); }
       .lc-skip-link:focus { top: 1rem; }
       .lc-header-shell { background: var(--lc-header-gradient); border-bottom: 1px solid var(--lc-border-soft); padding-top: env(safe-area-inset-top); }

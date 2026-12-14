@@ -26,6 +26,7 @@ import type {
 } from '#lib/types/api.ts';
 import { NoticeChangeSource } from '#lib/types/change-source.ts';
 import { REVISION_DIFF_MOCK } from './revision-diff-mock';
+import { kstDateFromNow, mockDaysAgo } from './mock-dates.ts';
 
 const ENABLED_VALUES = new Set(['1', 'true', 'yes', 'on']);
 
@@ -89,25 +90,11 @@ export function isMockNsmListScanDegraded(): boolean {
 }
 
 function daysAgo(days: number): string {
-	return new Date(MOCK_NOW - days * 24 * 60 * 60 * 1000).toISOString();
+	return mockDaysAgo(days, MOCK_NOW);
 }
 
 function hoursAgo(hours: number): string {
 	return new Date(MOCK_NOW - hours * 60 * 60 * 1000).toISOString();
-}
-
-/**
- * YYYY-MM-DD formatted at KST offset, for mock notice-period strings.
- * Uses the live clock instead of the frozen MOCK_NOW so ongoing notices keep
- * their period anchored to the real calendar day — otherwise a dev server
- * running past midnight drifts the pinned D-day chip (D-3 became D-2).
- */
-function kstDateFromNow(days: number): string {
-	const shifted = new Date(Date.now() + days * 24 * 60 * 60 * 1000 + 9 * 60 * 60 * 1000);
-	const year = shifted.getUTCFullYear();
-	const month = String(shifted.getUTCMonth() + 1).padStart(2, '0');
-	const day = String(shifted.getUTCDate()).padStart(2, '0');
-	return `${year}-${month}-${day}`;
 }
 
 const DONE_MOCK_NOTICE_PERIOD = '2026-06-14 ~ 2026-06-28';
@@ -514,10 +501,12 @@ const MOCK_ARCHIVE_OVERRIDE_CONFIG: {
 ];
 
 function buildMockArchiveNotices(): Notice[] {
+	// One request owns one rolling clock, even when the dev server crosses KST midnight.
+	const now = Date.now();
 	return MOCK_ARCHIVE_OVERRIDE_CONFIG.map((override) => {
 		const record = buildMockNoticeRecord(override.num);
 		const { notice } = record;
-		const archiveStartedAt = daysAgo(override.archiveDaysAgo);
+		const archiveStartedAt = mockDaysAgo(override.archiveDaysAgo, now);
 		const isDone = override.isDoneOverride ?? notice.isDone;
 
 		// Override lifecycleStatus based on isDoneOverride for correct filter behavior.

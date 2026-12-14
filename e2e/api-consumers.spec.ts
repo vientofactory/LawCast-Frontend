@@ -184,8 +184,13 @@ test('status refresh reruns its own loader without refetching the layout announc
 	page,
 	request
 }) => {
+	// The SSR heading can precede the layout's initial client-side announcement read.
+	const initialAnnouncement = page.waitForResponse(
+		(response) => new URL(response.url()).pathname === '/api/announcements/top'
+	);
 	await page.goto('/status');
 	await expect(page.locator('main h1')).toContainText('시스템 상태');
+	await (await initialAnnouncement).finished();
 	const before: string[] = await (await request.get(`${fixture}/requests`)).json();
 	const dataRequest = page.waitForResponse((response) =>
 		response.url().includes('/status/__data.json')
