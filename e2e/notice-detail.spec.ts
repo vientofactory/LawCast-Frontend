@@ -1,9 +1,9 @@
 import { test, expect } from '@playwright/test';
-import { discoverFirstNotice } from './helpers/notice-list';
+import { discoverFirstNotice } from './helpers/notice-list.ts';
 import {
 	buildOpinionSubmissionUrl,
 	buildOpinionSubmissionUrlForContentId
-} from '../src/lib/utils/opinion-submission-url.util';
+} from '../src/lib/utils/opinion-submission-url.util.ts';
 
 // Mock fixtures for notice 2210003 (see diffchain-ui-mock.ts).
 const MOCK_VIEW_URL =
@@ -144,6 +144,17 @@ test.describe('Notice Detail Page', () => {
 
 		const jsonLd = page.locator('script[type="application/ld+json"]');
 		await expect(jsonLd).toBeAttached();
+		const graph = JSON.parse((await jsonLd.textContent()) ?? '')['@graph'];
+		expect(graph.map((node: { '@type': string }) => node['@type'])).toEqual([
+			'BreadcrumbList',
+			'WebPage'
+		]);
+		expect(graph[1].mainEntity).toMatchObject({
+			'@type': 'Legislation',
+			legislationType: '법률안'
+		});
+		expect(graph[1]).not.toHaveProperty('author');
+		expect(graph[1].description.trim()).not.toBe('');
 	});
 
 	test('detail page references a rendered OG image', async ({ page, request }) => {
