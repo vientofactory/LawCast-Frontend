@@ -1,6 +1,6 @@
 {
 	"name": "lawcast-frontend",
-	"version": "4.2.5",
+	"version": "4.2.6",
 	"description": "",
 	"author": "vientorepublic",
 	"private": true,
@@ -89,7 +89,7 @@
 		"eslint-config-prettier": "^10.2.0",
 		"eslint-plugin-svelte": "^3.24.1",
 		"globals": "^17.15.0",
-		"lawcast-frontend-mcp": "file:vendor/lawcast-frontend-mcp-0.7.4.tgz",
+		"lawcast-frontend-mcp": "file:vendor/lawcast-frontend-mcp-0.7.5.tgz",
 		"lighthouse": "^13.8.0",
 		"prettier": "3.9.10",
 		"prettier-plugin-svelte": "4.1.1",

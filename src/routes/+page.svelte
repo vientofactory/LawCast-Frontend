@@ -117,15 +117,7 @@
 			url: pageUrl,
 			description:
 				'법률안 선제 감지, 원문 보존, 변경 기록과 알림을 연결해 국회 입법활동을 투명하게 살펴보는 서비스',
-			inLanguage: 'ko',
-			potentialAction: {
-				'@type': 'SearchAction',
-				target: {
-					'@type': 'EntryPoint',
-					urlTemplate: `${currentUrl.origin}/notices?search={search_term_string}`
-				},
-				'query-input': 'required name=search_term_string'
-			}
+			inLanguage: 'ko'
 		})
 	);
 </script>

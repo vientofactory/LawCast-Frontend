@@ -391,6 +391,39 @@ test.describe('History scroll access', () => {
 			});
 		}
 	}
+	for (const theme of ['light', 'dark'] as const) {
+		test(`reveals the focused control after a late native focus scroll at 320x568 in ${theme}`, async ({
+			page
+		}) => {
+			await page.setViewportSize({ width: 320, height: 568 });
+			await page.emulateMedia({ reducedMotion: 'reduce' });
+			await page.addInitScript((value) => localStorage.setItem('lawcast-theme', value), theme);
+			await page.goto('/notices/2210004?cmpFrom=1&cmpTo=2');
+			await hydratedResponsivePage(page).reload();
+			await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
+			await page.evaluate(() => document.fonts.ready);
+			const field = page.getByTestId('text-diff-proposalReason');
+			const fold = field.getByTestId('diff-fold').nth(1).locator('summary');
+			await fold.click();
+			await field.getByRole('button', { name: '다음 변경' }).click();
+			await expect(field.getByTestId('diff-hunk').nth(1)).toBeFocused();
+			await fold.evaluate(async (node) => {
+				node.focus();
+				// Reproduce a native focus adjustment committed after the initial layout measurement.
+				await new Promise<void>((resolve) => {
+					requestAnimationFrame(() =>
+						requestAnimationFrame(() =>
+							requestAnimationFrame(() => {
+								window.scrollBy({ top: -100, behavior: 'instant' });
+								resolve();
+							})
+						)
+					);
+				});
+			});
+			await expectUncovered(fold, 568);
+		});
+	}
 });
 
 for (const width of [390, 1440]) {

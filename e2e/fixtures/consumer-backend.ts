@@ -15,6 +15,7 @@ let urgent = false;
 let failDetail = 0;
 let failDiscussions = 0;
 let failUrgent = false;
+let detailContent = '';
 createServer((request, response) => {
 	const url = new URL(request.url ?? '/', 'http://127.0.0.1:4327');
 	response.setHeader('content-type', 'application/json');
@@ -34,6 +35,7 @@ createServer((request, response) => {
 		failDetail = Number(url.searchParams.get('failDetail') || 0);
 		failDiscussions = Number(url.searchParams.get('failDiscussions') || 0);
 		failUrgent = url.searchParams.get('failUrgent') === '1';
+		detailContent = url.searchParams.get('detailContent') ?? '';
 		response.end('{}');
 		return;
 	}
@@ -157,7 +159,12 @@ createServer((request, response) => {
 		data = {
 			notice: {
 				num: Number(url.pathname.split('/')[3]),
-				subject: '변경 기록 테스트 법률안',
+				subject:
+					detailContent === 'unsafe'
+						? '<script>alert("metadata")</script>&<'
+						: '변경 기록 테스트 법률안',
+				...(detailContent === 'blank-summary' ? { aiSummary: ' \n\t ' } : {}),
+				...(detailContent === 'disabled-summary' ? { aiSummary: '숨겨진 AI 요약' } : {}),
 				proposerCategory: '의원',
 				committee: '',
 				link: 'https://example.com/bill',
@@ -165,7 +172,10 @@ createServer((request, response) => {
 			},
 			originalContent: {
 				title: '변경 기록 테스트 법률안',
-				proposalReason: '제안이유 원문',
+				proposalReason: detailContent === 'empty' ? '' : '제안이유 원문',
+				...(detailContent === 'empty'
+					? { billNumber: '2210001', proposer: '김선민의원 등 11인', proposalDate: '2026-12-16' }
+					: {}),
 				contentId: ''
 			},
 			archiveMetadata: {
@@ -175,6 +185,7 @@ createServer((request, response) => {
 				integrity: {},
 				http: {}
 			},
+			aiSummaryEnabled: detailContent !== 'disabled-summary',
 			screenshotMeta: { hasScreenshot: false },
 			revision: {
 				headRev: historyWindow ? 5 : historyCount,
