@@ -608,3 +608,81 @@ for (const width of [390, 1440]) {
 		});
 	}
 }
+
+for (const detailContent of ['', 'empty', 'blank-summary', 'disabled-summary', 'unsafe']) {
+	test(`SSR metadata represents the bill archive accurately with ${detailContent || 'original'} content`, async ({
+		browser,
+		request
+	}) => {
+		await request.get(`${fixture}/control?detailContent=${detailContent}`);
+		const context = await browser.newContext({ javaScriptEnabled: false });
+		try {
+			const page = await context.newPage();
+			const response = await page.goto('http://127.0.0.1:4197/notices/2210001?rev=1');
+			expect(response?.status()).toBe(200);
+			const html = await response!.text();
+			const source = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
+			expect(source).toBeTruthy();
+			const graph = JSON.parse(source!)['@graph'];
+			expect(graph.map((node: { '@type': string }) => node['@type'])).toEqual([
+				'BreadcrumbList',
+				'WebPage'
+			]);
+			const url = 'http://127.0.0.1:4197/notices/2210001';
+			const breadcrumbs = graph[0].itemListElement;
+			expect(breadcrumbs).toHaveLength(3);
+			for (const [index, item] of breadcrumbs.entries()) {
+				expect(item).toMatchObject({ '@type': 'ListItem', position: index + 1 });
+				expect(item.name.trim()).not.toBe('');
+				expect(new URL(item.item).origin).toBe('http://127.0.0.1:4197');
+			}
+			expect(breadcrumbs[2].item).toBe(url);
+			expect(graph[1].url).toBe(url);
+			expect(graph[1]).not.toHaveProperty('author');
+			expect(graph[1].mainEntity).toMatchObject({
+				'@type': 'Legislation',
+				legislationType: '법률안'
+			});
+			expect(graph[1].publisher).toEqual({ '@type': 'Organization', name: 'LawCast' });
+			await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', url);
+			const description = await page.locator('meta[name="description"]').getAttribute('content');
+			expect(description?.trim()).toBeTruthy();
+			expect(graph[1].description).toBe(description);
+			await expect(page.locator('meta[property="og:description"]')).toHaveAttribute(
+				'content',
+				description!
+			);
+			await expect(page.locator('meta[name="twitter:description"]')).toHaveAttribute(
+				'content',
+				description!
+			);
+			await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content', 'website');
+			await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+				'content',
+				`${url}/og.png`
+			);
+			await expect(page.locator('meta[property^="article:"]')).toHaveCount(0);
+			if (detailContent === 'empty') {
+				expect(description).toContain('의안번호 2210001');
+				expect(description).toContain('제안자 김선민의원 등 11인');
+				expect(description).toContain('제안일 2026-12-16');
+				expect(description).toContain('원문은 아직 확보되지 않았습니다.');
+				expect(graph[1].mainEntity.legislationIdentifier).toBe('2210001');
+				await expect(page.getByTestId('notice-detail-content')).toContainText(
+					'원문 데이터를 웹사이트에서 확인하지 못했습니다.'
+				);
+			} else {
+				expect(description).toBe('제안이유 원문');
+				await expect(page.getByTestId('notice-detail-content')).toContainText('제안이유 원문');
+			}
+			if (detailContent === 'unsafe') {
+				expect(graph[1].name).toBe('<script>alert("metadata")</script>&<');
+				expect(breadcrumbs[2].name).toBe(graph[1].name);
+				expect(source).not.toContain('<');
+				expect(source).toContain('\\u003c');
+			}
+		} finally {
+			await context.close();
+		}
+	});
+}
