@@ -4,7 +4,7 @@
 
 ## 고정된 검사 도구
 
-디자인 CLI는 `vendor/lawcast-frontend-mcp-0.7.4.tgz`로 고정한 개발 의존성이다. frontend만 checkout한 CI에서도 같은 검사기와 검토 자료를 사용한다. 소유 소스는 별도 `frontend-mcp` 저장소이며, tarball은 그 배포 산출물이지 별도 구현이 아니다. 프로덕션 앱에서 정적 검사기를 import하지 않는다.
+디자인 CLI는 `vendor/lawcast-frontend-mcp-0.7.5.tgz`로 고정한 개발 의존성이다. frontend만 checkout한 CI에서도 같은 검사기와 검토 자료를 사용한다. 소유 소스는 별도 `frontend-mcp` 저장소이며, tarball은 그 배포 산출물이지 별도 구현이 아니다. 프로덕션 앱에서 정적 검사기를 import하지 않는다.
 
 MCP 구현을 변경하면 소유 저장소에서 검사·패키징한 뒤 프론트엔드 의존성과 lockfile을 함께 갱신한다.
 
@@ -14,7 +14,7 @@ npm run build
 npm test
 npm pack --pack-destination ../frontend/vendor
 cd ../frontend
-npm install --save-dev ./vendor/lawcast-frontend-mcp-0.7.4.tgz
+npm install --save-dev ./vendor/lawcast-frontend-mcp-0.7.5.tgz
 npm run check:design
 ```
 
@@ -27,6 +27,8 @@ npm run check:design
 `design-review-baseline.json`의 기존 Svelte 진단은 패키지에 고정된 원본 SHA·진단 digest와 인증되어야 한다. 재사용할 소스는 정규화된 구문 지문도 별도로 검토되어야 하며, 기존 진단별 발생 수 예산을 넘을 수 없다. 공유 CSS 부채도 선택자·조건·선언·중요도별 원본 예산에 한정한다. 새 오류와 section-divider 오류를 허용하기 위해 baseline이나 부채 목록을 재생성하지 않는다.
 
 줄 이동·주석·서식과 달리 실제 스타일·표현식 변경은 검토 과제를 다시 연다. 변경을 독립 검토한 뒤에는 담당 검토 기록으로 정확한 소스 SHA·구문 지문·실행 근거와 한계를 남기고, 검사기 소유 저장소에서 해당 지문만 명시적으로 등록한다. 기존 승인 지문을 유지해야 하는 파일은 비어 있지 않은 중복 없는 SHA256 목록으로 관리한다. 다른 소스, 추가 진단, 임의의 프로젝트 로컬 예외는 승인되지 않는다. 이 작업의 기록은 vendored 패키지의 `docs/reviews/frontend-cursor-2026-12-12.md`에 포함된다.
+
+법률안 메타데이터·포커스 보정의 독립 검토와 정확한 세 지문 등록은 [리치 결과 검토 기록](rich-results-review.md) 및 패키지의 `docs/reviews/frontend-rich-results-2026-12-16.md`에 기록했다. 기존 승인 지문과 진단 예산은 유지한다.
 
 검사기의 증거 첨부는 파일 존재·형식·해시를 확인할 뿐이다. 에이전트의 `accepted` 결론이나 보고서의 `passed: true`는 검토 과제를 자동 승인하지 않는다. 검토된 정확한 대상의 별도 등록, 독립 산출물 확인, 전체 필수 게이트와 보호된 PR 검토를 유지한다.
 

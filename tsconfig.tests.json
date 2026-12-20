@@ -25,6 +25,7 @@
 		"e2e/open-layout.spec.ts",
 		"e2e/divider-audit.spec.ts",
 		"e2e/home.spec.ts",
+		"e2e/notice-detail.spec.ts",
 		"e2e/home-features.spec.ts",
 		"e2e/home-viewport.spec.ts",
 		"e2e/home-landing.spec.ts",

@@ -10,6 +10,8 @@ test.beforeEach(async ({ page }) => {
 for (const width of [320, 820, 1440])
 	for (const theme of ['light', 'dark']) {
 		test(`stacks themed notifications at ${width}px in ${theme}`, async ({ page }, info) => {
+			// Audit the settled palette, not intermediate opacity frames from entry motion.
+			await page.emulateMedia({ reducedMotion: 'reduce' });
 			await page.setViewportSize({ width, height: 900 });
 			await page.evaluate((value) => (document.documentElement.dataset.theme = value), theme);
 			await page.getByRole('button', { name: '성공 알림', exact: true }).click();
@@ -27,13 +29,6 @@ for (const width of [320, 820, 1440])
 				'border-left-color',
 				theme === 'dark' ? 'rgb(252, 165, 165)' : 'rgb(185, 28, 28)'
 			);
-			await page.evaluate(async () => {
-				// Background CSR progress can finish independently; wait only for notification motion.
-				const host = document.querySelector('[data-notification-scope-host="page"]');
-				await Promise.all(
-					(host?.getAnimations({ subtree: true }) ?? []).map((animation) => animation.finished)
-				);
-			});
 			const host = page.getByTestId('notification-viewport').filter({ has: cards.first() });
 			await expect(host).toHaveCSS('position', 'fixed');
 			const bounds = await host.boundingBox();
@@ -45,6 +40,7 @@ for (const width of [320, 820, 1440])
 				expect(rect!.width).toBeGreaterThanOrEqual(44);
 				expect(rect!.height).toBeGreaterThanOrEqual(44);
 			}
+			for (const card of await cards.all()) await expect(card).toHaveCSS('opacity', '1');
 			expect(
 				(await new AxeBuilder({ page }).include('[data-notification-scope-host="page"]').analyze())
 					.violations

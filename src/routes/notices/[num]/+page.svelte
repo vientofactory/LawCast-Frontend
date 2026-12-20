@@ -34,6 +34,7 @@
 	import { afterNavigate, goto, refreshAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import SeoHead from '#lib/components/SeoHead.svelte';
+	import { buildNoticeDescription } from '#lib/utils/notice-seo.ts';
 	import { onDestroy, onMount, tick, untrack } from 'svelte';
 	import { apiClient } from '#lib/api/client.ts';
 	import {
@@ -308,16 +309,6 @@
 		await restoreNoticeListPosition(position);
 	}
 
-	function buildExcerpt(content: string, maxLength = 180): string {
-		const normalized = content.replace(/\s+/g, ' ').trim();
-
-		if (normalized.length <= maxLength) {
-			return normalized;
-		}
-
-		return `${normalized.slice(0, maxLength)}...`;
-	}
-
 	function formatDateTime(value: string | null): string {
 		return formatDateTimeKST(value);
 	}
@@ -394,13 +385,7 @@
 	}
 	let pageTitle = $derived(`${displayContent.title} - 제안이유 및 주요내용 원문`);
 
-	let pageDescription = $derived(
-		buildExcerpt(
-			aiSummaryEnabled
-				? (detail.notice.aiSummary ?? displayContent.proposalReason)
-				: displayContent.proposalReason
-		)
-	);
+	let pageDescription = $derived(buildNoticeDescription(detail));
 
 	function safeJsonLd(data: object): string {
 		return JSON.stringify(data)
@@ -429,7 +414,7 @@
 			.filter(Boolean)
 			.join(', ')
 	);
-	let articleJsonLd = $derived(
+	let noticeJsonLd = $derived(
 		safeJsonLd({
 			'@context': 'https://schema.org',
 			'@graph': [
@@ -458,15 +443,21 @@
 					]
 				},
 				{
-					'@type': 'Article',
-					headline: displayContent.title,
+					'@type': 'WebPage',
+					name: displayContent.title,
 					description: pageDescription,
 					url: pageUrl,
 					...(publishedTime ? { datePublished: publishedTime } : {}),
 					...(modifiedTime ? { dateModified: modifiedTime } : {}),
-					author: displayContent.proposer
-						? { '@type': 'Organization', name: displayContent.proposer }
-						: undefined,
+					mainEntity: {
+						'@type': 'Legislation',
+						name: displayContent.title,
+						legislationType: '법률안',
+						...(displayContent.billNumber?.trim()
+							? { legislationIdentifier: displayContent.billNumber.trim() }
+							: {}),
+						inLanguage: 'ko'
+					},
 					publisher: { '@type': 'Organization', name: 'LawCast' },
 					inLanguage: 'ko',
 					isPartOf: {
@@ -906,19 +897,12 @@
 	description={pageDescription}
 	url={pageUrl}
 	keywords={pageKeywords}
-	type="article"
 	image={`${currentUrl.origin}/notices/${detail.notice.num}/og.png`}
 />
 
 <svelte:head>
-	{#if publishedTime}
-		<meta property="article:published_time" content={publishedTime} />
-	{/if}
-	{#if modifiedTime}
-		<meta property="article:modified_time" content={modifiedTime} />
-	{/if}
 	<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-	{@html `<script type="application/ld+json">${articleJsonLd}<` + `/script>`}
+	{@html `<script type="application/ld+json">${noticeJsonLd}<` + `/script>`}
 </svelte:head>
 
 <div class="lc-page-shell">

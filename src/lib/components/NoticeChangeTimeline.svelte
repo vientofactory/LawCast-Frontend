@@ -13,7 +13,7 @@
 		};
 	});
 	import Alert from '#lib/components/Alert.svelte';
-	import { tick } from 'svelte';
+	import { onDestroy, tick } from 'svelte';
 	import DisclosureIndicator from '#lib/components/DisclosureIndicator.svelte';
 	import { disclosureMotion } from '#lib/utils/disclosure-motion.ts';
 	import { FontAwesomeIcon } from '@fortawesome/svelte-fontawesome';
@@ -203,7 +203,12 @@
 		};
 	});
 
+	let focusReveal: AbortController | null = null;
+	onDestroy(() => focusReveal?.abort());
+
 	function revealFocusedControl(event: FocusEvent) {
+		focusReveal?.abort();
+		focusReveal = null;
 		const target = event.target;
 		if (
 			!(target instanceof HTMLElement) ||
@@ -213,68 +218,98 @@
 		// The route restores a load button with preventScroll before its request settles.
 		const isPageLoadControl = target.dataset.testid?.startsWith('revision-history-load-older');
 		if (olderPagePending && isPageLoadControl) return;
-		// Native focus scrolling and ResizeObserver-driven sticky offsets settle after layout.
-		requestAnimationFrame(() =>
-			requestAnimationFrame(() => {
-				// Focus can precede the click that starts loading, so recheck before scrolling.
-				if (
-					document.activeElement !== target ||
-					!workspace?.contains(target) ||
-					(olderPagePending && isPageLoadControl)
-				)
-					return;
-				const headerBottom =
-					document.querySelector('.lc-header-shell')?.getBoundingClientRect().bottom ?? 0;
-				if (
-					target instanceof HTMLSelectElement &&
-					toolbar?.contains(target) &&
-					getComputedStyle(toolbar).position === 'sticky'
-				) {
-					const rect = target.getBoundingClientRect();
-					if (rect.top < headerBottom || rect.bottom > window.innerHeight)
-						window.scrollBy({
-							top: toolbar.getBoundingClientRect().top - headerBottom,
-							behavior: 'instant'
-						});
-				}
-				const reader =
-					resultReader?.contains(target) && getComputedStyle(resultReader).overflowY === 'auto'
-						? resultReader
-						: null;
-				const settings = toolbar?.getBoundingClientRect();
-				const navigation = target
-					.closest('.lc-diff-content')
-					?.querySelector<HTMLElement>('[data-testid="diff-navigation"]');
-				const nav =
-					navigation && !navigation.contains(target) ? navigation.getBoundingClientRect() : null;
-				const top =
-					Math.max(
-						headerBottom,
-						reader?.getBoundingClientRect().top ?? 0,
-						isCompareMode &&
-							settings &&
-							!toolbar?.contains(target) &&
-							settings.top <= headerBottom + 1
-							? settings.bottom
-							: 0,
-						nav && nav.top < window.innerHeight && nav.bottom > 0 ? nav.bottom : 0
-					) + 8;
-				const appInset =
-					parseFloat(
-						getComputedStyle(document.documentElement).getPropertyValue('--lc-app-nav-height')
-					) || 0;
-				const bottom =
-					Math.min(
-						window.innerHeight - appInset,
-						reader?.getBoundingClientRect().bottom ?? window.innerHeight
-					) - 8;
+		const controller = new AbortController();
+		focusReveal = controller;
+		const finish = () => {
+			controller.abort();
+			if (focusReveal === controller) focusReveal = null;
+		};
+		// A new input owns scrolling; never pull the reader back during a user gesture.
+		for (const input of ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const)
+			window.addEventListener(input, finish, {
+				once: true,
+				capture: true,
+				signal: controller.signal
+			});
+		let previousGeometry = '';
+		let stableFrames = 0;
+		let frames = 0;
+		const reveal = () => {
+			if (controller.signal.aborted) return;
+			// Focus can precede the click that starts loading, so recheck before scrolling.
+			if (
+				document.activeElement !== target ||
+				!workspace?.contains(target) ||
+				(olderPagePending && isPageLoadControl)
+			) {
+				finish();
+				return;
+			}
+			const headerBottom =
+				document.querySelector('.lc-header-shell')?.getBoundingClientRect().bottom ?? 0;
+			if (
+				target instanceof HTMLSelectElement &&
+				toolbar?.contains(target) &&
+				getComputedStyle(toolbar).position === 'sticky'
+			) {
 				const rect = target.getBoundingClientRect();
-				const delta =
-					rect.top < top ? rect.top - top : rect.bottom > bottom ? rect.bottom - bottom : 0;
-				// Native focus scrolling does not account for sticky overlays consistently across engines.
-				if (delta) (reader ?? window).scrollBy({ top: delta, behavior: 'instant' });
-			})
-		);
+				if (rect.top < headerBottom || rect.bottom > window.innerHeight)
+					window.scrollBy({
+						top: toolbar.getBoundingClientRect().top - headerBottom,
+						behavior: 'instant'
+					});
+			}
+			const reader =
+				resultReader?.contains(target) && getComputedStyle(resultReader).overflowY === 'auto'
+					? resultReader
+					: null;
+			const settings = toolbar?.getBoundingClientRect();
+			const navigation = target
+				.closest('.lc-diff-content')
+				?.querySelector<HTMLElement>('[data-testid="diff-navigation"]');
+			const nav =
+				navigation && !navigation.contains(target) ? navigation.getBoundingClientRect() : null;
+			const top =
+				Math.max(
+					headerBottom,
+					reader?.getBoundingClientRect().top ?? 0,
+					isCompareMode &&
+						settings &&
+						!toolbar?.contains(target) &&
+						settings.top <= headerBottom + 1
+						? settings.bottom
+						: 0,
+					nav && nav.top < window.innerHeight && nav.bottom > 0 ? nav.bottom : 0
+				) + 8;
+			const appInset =
+				parseFloat(
+					getComputedStyle(document.documentElement).getPropertyValue('--lc-app-nav-height')
+				) || 0;
+			const bottom =
+				Math.min(
+					window.innerHeight - appInset,
+					reader?.getBoundingClientRect().bottom ?? window.innerHeight
+				) - 8;
+			const rect = target.getBoundingClientRect();
+			const delta =
+				rect.top < top ? rect.top - top : rect.bottom > bottom ? rect.bottom - bottom : 0;
+			// Native focus scrolling does not account for sticky overlays consistently across engines.
+			if (delta) (reader ?? window).scrollBy({ top: delta, behavior: 'instant' });
+			const geometry = [
+				rect.top,
+				rect.bottom,
+				top,
+				bottom,
+				reader?.scrollTop ?? window.scrollY
+			].join(':');
+			stableFrames = !delta && geometry === previousGeometry ? stableFrames + 1 : 0;
+			previousGeometry = geometry;
+			// WebKit can commit native focus scrolling after the first layout measurement.
+			// Stop after two unchanged exposed frames, with a finite budget for moving layouts.
+			if (++frames < 12 && stableFrames < 2) requestAnimationFrame(reveal);
+			else finish();
+		};
+		requestAnimationFrame(() => requestAnimationFrame(reveal));
 	}
 
 	async function switchPane(view: 'records' | 'comparison', captureRecordPosition = true) {

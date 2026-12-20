@@ -1,3 +1,4 @@
+import { applyPublicHtmlCachePolicy } from '#lib/server/public-html-cache.ts';
 import { markResponseFailure } from '#lib/server/response-cache.ts';
 import type { Handle, HandleFetch } from '@sveltejs/kit/hooks';
 import { PROXY_CONNECTION_FAILURE_HEADER } from '#lib/utils/request-failure.ts';
@@ -21,7 +22,9 @@ export const handle: Handle = async ({ event, resolve }) => {
 		/^\/api\/(?:push(?:\/|$)|discussions(?:\/|$)|notices\/[^/]+\/discussions(?:\/|$)|announcements\/top$)/.test(
 			event.url.pathname
 		);
-	if (response.status < 400 && !event.locals.responseFailureStatus && !liveApi) return response;
+	if (response.status < 400 && !event.locals.responseFailureStatus && !liveApi) {
+		return applyPublicHtmlCachePolicy(event.request, event.route.id, event.isDataRequest, response);
+	}
 	const headers = new Headers(response.headers);
 	headers.set('cache-control', 'private, no-store');
 	headers.set('cdn-cache-control', 'no-store');

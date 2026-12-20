@@ -123,8 +123,13 @@ test.describe('Home Page', () => {
 		const jsonLd = page.locator('script[type="application/ld+json"]');
 		await expect(jsonLd).toBeAttached();
 		const content = await jsonLd.textContent();
-		expect(content).toContain('WebSite');
-		expect(content).toContain('LawCast');
+		expect(JSON.parse(content ?? '')).toMatchObject({
+			'@context': 'https://schema.org',
+			'@type': 'WebSite',
+			name: 'LawCast',
+			url: new URL('/', page.url()).href
+		});
+		expect(JSON.parse(content ?? '')).not.toHaveProperty('potentialAction');
 	});
 
 	test('canonical link is set', async ({ page }) => {
