@@ -18,6 +18,25 @@ export function readProcessCpu(pid: number): { cpuNs: number; source: string } {
 	) as { cpuNs: number; source: string };
 }
 
+/** Measure the request without enabling the V8 sampler or its runtime thread. */
+export async function measureProcessRequest(pid: number, request: () => Promise<void>) {
+	const before = readProcessCpu(pid);
+	const start = performance.now();
+	await request();
+	const wallMs = performance.now() - start;
+	const after = readProcessCpu(pid);
+	const cpuMs = (after.cpuNs - before.cpuNs) / 1e6;
+	if (cpuMs < 0) throw new Error('Runtime CPU counter moved backwards');
+	return { cpuMs, cpuSource: after.source, wallMs };
+}
+
+export async function measureWorkerRequest(request: () => Promise<void>) {
+	const { pid } = JSON.parse(readFileSync('.svelte-kit/og-worker-bundle/runtime.json', 'utf8')) as {
+		pid: number;
+	};
+	return measureProcessRequest(pid, request);
+}
+
 /** Record real process CPU independently of diagnostic V8 sample intervals, which can span parked I/O. */
 export async function profileWorkerRequest(inspector: string, request: () => Promise<void>) {
 	const target = inspector.startsWith('ws:')
@@ -60,16 +79,7 @@ export async function profileWorkerRequest(inspector: string, request: () => Pro
 		await send('Profiler.enable');
 		await send('Profiler.setSamplingInterval', { interval: 100 });
 		await send('Profiler.start');
-		const { pid } = JSON.parse(
-			readFileSync('.svelte-kit/og-worker-bundle/runtime.json', 'utf8')
-		) as { pid: number };
-		const before = readProcessCpu(pid);
-		const start = performance.now();
-		await request();
-		const wallMs = performance.now() - start;
-		const after = readProcessCpu(pid);
-		const cpuMs = (after.cpuNs - before.cpuNs) / 1e6;
-		if (cpuMs < 0) throw new Error('Runtime CPU counter moved backwards');
+		const timing = await measureWorkerRequest(request);
 		const { profile } = (await send('Profiler.stop')) as { profile: CpuProfile };
 		const idle = new Set(
 			profile.nodes.filter((n) => n.callFrame.functionName === '(idle)').map((n) => n.id)
@@ -81,11 +91,9 @@ export async function profileWorkerRequest(inspector: string, request: () => Pro
 			else activeUs += profile.timeDeltas[i];
 		}
 		return {
-			cpuMs,
-			cpuSource: after.source,
+			...timing,
 			sampledNonIdleWallMs: activeUs / 1000,
 			sampledIdleWallMs: idleUs / 1000,
-			wallMs,
 			profile
 		};
 	} finally {

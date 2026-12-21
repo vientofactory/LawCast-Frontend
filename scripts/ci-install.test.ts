@@ -130,6 +130,11 @@ test('always installs system dependencies while retaining only downloaded packag
 			invocation.config.includes(`Dir::Cache::archives "${probe.runner}/lawcast-apt-archives"`)
 		);
 		assert.ok(invocation.config.includes('Keep-Downloaded-Packages "true"'));
+		assert.ok(
+			invocation.config.includes('Dir::Etc::sourcelist "/etc/apt/sources.list.d/ubuntu.sources"')
+		);
+		assert.ok(invocation.config.includes('Dir::Etc::sourceparts "-"'));
+		assert.doesNotMatch(invocation.config, /Trusted|AllowInsecure|AllowWeak/);
 		assert.doesNotMatch(invocation.config, /AllowUnauthenticated|Check-Valid-Until|Dir::State/);
 		assert.equal(existsSync(invocation.configPath), false);
 		assert.match(probe.log(), /chown -R/);

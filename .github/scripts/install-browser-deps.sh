@@ -24,6 +24,10 @@ apt_config=$(mktemp "$RUNNER_TEMP/lawcast-apt.XXXXXX")
 trap 'rm -f "$apt_config"' EXIT
 printf 'Dir::Cache::archives "%s";\nAPT::Keep-Downloaded-Packages "true";\nBinary::apt-get::APT::Keep-Downloaded-Packages "true";\n' "$cache_dir" > "$apt_config"
 
+# The pinned Ubuntu 24.04 runner owns this signed Deb822 distribution source.
+# Browser dependencies do not need unrelated Microsoft or vendor repositories.
+printf 'Dir::Etc::sourcelist "/etc/apt/sources.list.d/ubuntu.sources";\nDir::Etc::sourceparts "-";\n' >> "$apt_config"
+
 # Cache signed package downloads, not installed libraries or the dpkg database.
 # Running the dependency installer as root preserves APT_CONFIG in its apt children.
 sudo env "PATH=$PATH" "APT_CONFIG=$apt_config" npx --no-install playwright install-deps "$@"
