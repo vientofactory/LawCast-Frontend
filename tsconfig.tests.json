@@ -13,6 +13,9 @@
 	},
 	"include": [
 		"scripts/**/*.ts",
+		"e2e/og-cloudflare.spec.ts",
+		"e2e/og-image-proxy.spec.ts",
+		"playwright-configs/playwright.og-cloudflare.config.ts",
 		"e2e/fixtures/**/*.ts",
 		"../tools/check-agent-guidelines.spec.ts",
 		"e2e/backend-integration.spec.ts",
