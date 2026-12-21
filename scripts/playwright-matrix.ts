@@ -22,6 +22,16 @@ export const playwrightSuites = [
 		env: { PLAYWRIGHT_BASE_URL: 'http://127.0.0.1:4217' }
 	},
 	{ id: 'framework-cloudflare', config: 'playwright.framework-cloudflare.config.ts' },
+	{
+		id: 'og-cloudflare',
+		config: 'playwright.og-cloudflare.config.ts',
+		env: { DIFFCHAIN_UI_MOCK: '0', OG_PAGES_DEV: '0' }
+	},
+	{
+		id: 'og-pages',
+		config: 'playwright.og-cloudflare.config.ts',
+		env: { DIFFCHAIN_UI_MOCK: '0', OG_PAGES_DEV: '1' }
+	},
 	{ id: 'hard-reload', config: 'playwright.hard-reload.config.ts' },
 	{ id: 'ip-forwarding', config: 'playwright.ip-forwarding.config.ts', env: { E2E_IP_ECHO: '1' } },
 	{ id: 'legal-notices', config: 'playwright.legal-notices.config.ts' },

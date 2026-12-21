@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('renders Korean OG images through the patched font and WASM pipeline', async ({ request }) => {
+test('serves a valid Korean OG image in UI mock mode', async ({ request }) => {
 	const response = await request.get('/notices/2210004/og.png');
 	expect(response.status()).toBe(200);
 	expect(response.headers()['content-type']).toBe('image/png');

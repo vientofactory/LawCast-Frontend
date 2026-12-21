@@ -1,0 +1,6 @@
+{
+	"name": "og-budget-local-fixture",
+	"main": "../../.svelte-kit/cloudflare/_worker.js",
+	"compatibility_date": "2026-08-14",
+	"compatibility_flags": ["nodejs_compat"]
+}

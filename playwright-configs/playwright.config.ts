@@ -7,6 +7,8 @@ const useMockBackend = (process.env.DIFFCHAIN_UI_MOCK ?? '1') !== '0';
 export default defineConfig({
 	testDir: '../e2e',
 	testIgnore: [
+		'og-cloudflare.spec.ts',
+		'og-image-proxy.spec.ts',
 		// These suites require their dedicated server fixtures and run there without skips.
 		'mcp-cleanup.spec.ts',
 		'revision-responsive.spec.ts',
