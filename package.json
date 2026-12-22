@@ -53,7 +53,7 @@
 	},
 	"homepage": "https://github.com/vientofactory/Lawcast-Frontend#readme",
 	"dependencies": {
-		"@cf-wasm/resvg": "^0.4.0",
+		"@cf-wasm/resvg": "^0.5.0",
 		"@cf-wasm/satori": "^0.4.2",
 		"@fortawesome/fontawesome-svg-core": "^7.3.1",
 		"@fortawesome/free-brands-svg-icons": "^7.3.1",
