@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   matrix:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     outputs:
       suites: ${{ steps.suites.outputs.matrix }}
@@ -28,7 +28,7 @@ jobs:
         run: echo "matrix=$(node scripts/run-playwright.ts --list-ci)" >> "$GITHUB_OUTPUT"
 
   web-vitals:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -45,7 +45,7 @@ jobs:
 
   prepare-shared-browsers:
     name: Prepare shared browser caches
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -63,7 +63,7 @@ jobs:
   shared-ui:
     name: Shared UI (${{ matrix.id }})
     needs: [matrix, web-vitals, prepare-shared-browsers]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 25
     strategy:
       fail-fast: false
@@ -108,7 +108,7 @@ jobs:
     name: Shared UI (default)
     needs: shared-ui
     if: ${{ always() }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 1
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -126,7 +126,7 @@ jobs:
     name: Frontend required checks
     needs: [matrix, web-vitals, prepare-shared-browsers, shared-ui, default-coverage]
     if: ${{ always() }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 1
     steps:
       - name: Require every prerequisite and suite
