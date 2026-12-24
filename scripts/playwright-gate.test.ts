@@ -26,7 +26,11 @@ const manifest = JSON.parse(readFileSync('package.json', 'utf8')) as {
 test('covers every Playwright config and both PWA runtimes without test filters', () => {
 	assert.equal(
 		manifest.scripts['test:e2e:all'],
-		'npm run test:unit && npm run check:design && node scripts/run-playwright.ts'
+		'npm run test:unit && npm run test:webmcp:server && npm run check:design && node scripts/run-playwright.ts'
+	);
+	assert.match(
+		readFileSync('.github/workflows/web-vitals.yml', 'utf8'),
+		/npm run test:webmcp:server/
 	);
 	const expected = readdirSync('playwright-configs').filter((name) => name.endsWith('.ts'));
 	assert.deepEqual(

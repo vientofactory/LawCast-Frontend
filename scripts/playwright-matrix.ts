@@ -62,6 +62,16 @@ export const playwrightSuites = [
 	{ id: 'theme-states', config: 'playwright.theme-states.config.ts' },
 	{ id: 'web-vitals', config: 'playwright.web-vitals.config.ts' },
 	{
+		id: 'webmcp-keyword',
+		config: 'playwright.webmcp.config.ts',
+		env: { E2E_WEBMCP_SEMANTIC: '0' }
+	},
+	{
+		id: 'webmcp-semantic',
+		config: 'playwright.webmcp.config.ts',
+		env: { E2E_WEBMCP_SEMANTIC: '1' }
+	},
+	{
 		id: 'backend-contract',
 		config: 'playwright.backend-contract.config.ts',
 		env: { DIFFCHAIN_UI_MOCK: '0', E2E_BACKEND_CONTRACT: '1' }

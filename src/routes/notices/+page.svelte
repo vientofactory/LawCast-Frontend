@@ -9,7 +9,13 @@
 	import NoticeConsultationStatus from '#lib/components/NoticeConsultationStatus.svelte';
 	import WeakSearchResultsTail from '#lib/components/WeakSearchResultsTail.svelte';
 	import type { LoadErrorPayload } from '#lib/utils/request-failure.ts';
-	import { onDestroy } from 'svelte';
+	import { onDestroy, onMount, tick } from 'svelte';
+	import { createViewTracker, ToolError } from '#lib/webmcp/contracts.ts';
+	import {
+		createToolScope,
+		hasPendingInteraction,
+		registerTools
+	} from '#lib/webmcp/runtime.client.ts';
 	import Header from '#lib/components/Header.svelte';
 	import FilterDialog from '#lib/components/FilterDialog.svelte';
 	import AIBriefingCard from '#lib/components/AIBriefingCard.svelte';
@@ -30,7 +36,7 @@
 	import { RetryCountdown } from '#lib/utils/retry-countdown.util.ts';
 	import { dismissTouchKeyboard } from '#lib/utils/keyboard.ts';
 	import { apiClient } from '#lib/api/client.ts';
-	import { page } from '$app/state';
+	import { page, navigating } from '$app/state';
 	import SeoHead from '#lib/components/SeoHead.svelte';
 	import * as env from '$app/env/public';
 	import {
@@ -197,6 +203,20 @@
 	let weakVisible = $state(WEAK_RESULT_PAGE_SIZE);
 	let weakVisibleResults = $derived(weakResults.slice(0, weakVisible));
 	let hasMoreWeak = $derived(weakVisible < weakResults.length);
+	let weakTailVisibility = $state.raw<{ source: SemanticSearchResultItem[]; count: number } | null>(
+		null
+	);
+
+	function syncWeakTailVisibility(source: SemanticSearchResultItem[], count: number) {
+		if (source === weakResults) weakTailVisibility = { source, count };
+	}
+
+	function visibleWeakItems() {
+		if (showingWeak) return weakVisibleResults;
+		return notices.length && weakTailVisibility?.source === weakResults
+			? weakResults.slice(0, weakTailVisibility.count)
+			: [];
+	}
 
 	function revealWeakResults() {
 		revealedArchive = archive;
@@ -512,15 +532,24 @@
 			return;
 		}
 		event.preventDefault();
+		void navigateResultsPage(targetPage);
+	}
+
+	async function navigateResultsPage(targetPage: number) {
 		pendingPaginationPage = targetPage;
-		const url = buildPageLink(targetPage);
-		goto(url);
+		try {
+			await goto(buildPageLink(targetPage));
+		} finally {
+			pendingPaginationPage = null;
+		}
 	}
 
 	function handleFilterSubmit(event: Event) {
 		event.preventDefault();
-		const form = event.currentTarget as HTMLFormElement;
-		const formData = new FormData(form);
+		void submitFilters(new FormData(event.currentTarget as HTMLFormElement));
+	}
+
+	function submitFilters(formData: FormData): Promise<void> {
 		filtersOpen = false;
 		dismissTouchKeyboard();
 		const params = new SvelteURLSearchParams();
@@ -567,7 +596,7 @@
 		if (noticeNumsRaw?.trim()) {
 			params.set('noticeNums', noticeNumsRaw.trim());
 		}
-		goto(`/notices?${params.toString()}`);
+		return goto(`/notices?${params.toString()}`);
 	}
 
 	function handleSearchInputKeydown(event: KeyboardEvent) {
@@ -585,6 +614,160 @@
 		event.preventDefault();
 		form.requestSubmit();
 	}
+
+	onMount(() => {
+		const trackView = createViewTracker();
+		const viewId = () => trackView(data.archive, page.url.href);
+		const tool = createToolScope();
+		const actions = [
+			'lawcast_get_page_context',
+			'lawcast_read_search_results',
+			'lawcast_search_notices',
+			'lawcast_go_to_results_page',
+			'lawcast_open_notice'
+		];
+		const result = (value: unknown) => ({
+			status: 'ok' as const,
+			viewId: viewId(),
+			url: page.url.pathname + page.url.search,
+			data: value
+		});
+		function guard(expected: string, changesPage = false) {
+			if (expected !== viewId()) throw new ToolError('stale_view');
+			if (navigating.to || isServerLoading || isRetrying) throw new ToolError('busy');
+			if (data.loadError) throw new ToolError('page_unavailable');
+			if (
+				changesPage &&
+				(filtersOpen ||
+					searchDraft !== searchQuery ||
+					hasPendingInteraction(
+						document.querySelector<HTMLFormElement>('[data-testid="notices-filter-form"]')
+					))
+			)
+				throw new ToolError('pending_user_input');
+		}
+		const context = () => ({
+			page: 'notices',
+			actions,
+			loading: !!navigating.to || isServerLoading,
+			error: data.loadError?.kind ?? null,
+			filters: {
+				query: searchQuery,
+				mode: searchMode,
+				proposer: proposerQuery,
+				startDate,
+				endDate,
+				sortOrder,
+				consultationStatus: consultationFilter ?? null,
+				isDone: isDoneFilter ?? null
+			},
+			scope: {
+				digest: isDigestContext,
+				noticeNumbers: digestContext?.noticeNums ?? [],
+				restricted: currentUrl.searchParams.has('noticeNums')
+			},
+			pageNumber: currentPage,
+			totalPages,
+			totalItems,
+			search: {
+				appliedMode: archive?.appliedMode ?? 'keyword',
+				engineMode: boardSemantic?.mode ?? null,
+				fallbackReason: boardSemantic?.fallbackReason ?? null,
+				candidateTotal: boardSemantic?.candidateTotal ?? null,
+				showingWeak: visibleWeakItems().length > 0,
+				visibleWeakCount: visibleWeakItems().length
+			},
+			next: !showingWeak && currentPage < totalPages ? buildPageLink(currentPage + 1) : null,
+			previous: !showingWeak && currentPage > 1 ? buildPageLink(currentPage - 1) : null
+		});
+		function readResults(offset = 0, count = 20) {
+			const visible = [
+				...notices.map((item) => ({
+					noticeNumber: item.num,
+					title: item.subject,
+					url: `/notices/${item.num}`,
+					consultation: getNoticeConsultation(item),
+					score: item.relevance?.score ?? null,
+					weak: item.relevance?.weak ?? false
+				})),
+				...visibleWeakItems().map((item) => ({
+					noticeNumber: item.noticeNum,
+					title: item.subject,
+					url: `/notices/${item.noticeNum}`,
+					consultation: getNoticeConsultation({}),
+					score: item.score,
+					weak: true
+				}))
+			];
+			if (offset > visible.length) throw new ToolError('invalid_offset');
+			const end = Math.min(visible.length, offset + count);
+			return {
+				...context(),
+				items: visible.slice(offset, end),
+				visibleCount: visible.length,
+				nextOffset: end < visible.length ? end : null
+			};
+		}
+		return registerTools([
+			tool('lawcast_get_page_context', () => result(context())),
+			tool('lawcast_read_search_results', (input) => {
+				guard(input.expectedViewId);
+				return result(readResults(input.offset, input.count));
+			}),
+			tool('lawcast_search_notices', async (input, signal) => {
+				guard(input.expectedViewId, true);
+				if (!SEMANTIC_SEARCH_ENABLED && input.mode && input.mode !== 'keyword')
+					throw new ToolError('mode_unavailable');
+				const form = new FormData();
+				for (const [key, value] of Object.entries({
+					search: input.query,
+					searchMode: input.mode ?? searchMode,
+					limit,
+					proposer: input.proposer ?? proposerQuery,
+					startDate: input.startDate ?? startDate,
+					endDate: input.endDate ?? endDate,
+					sortOrder,
+					consultationStatus: input.consultationStatus ?? consultationFilter ?? '',
+					isDone: isDoneFilter ?? ''
+				}))
+					form.set(key, String(value));
+				if (
+					form.get('startDate') &&
+					form.get('endDate') &&
+					String(form.get('startDate')) > String(form.get('endDate'))
+				)
+					throw new ToolError('invalid_input');
+				if (signal.aborted) throw new ToolError('canceled');
+				await submitFilters(form);
+				await tick();
+				if (data.loadError || page.error || page.status >= 400)
+					throw new ToolError('page_unavailable');
+				return result(readResults());
+			}),
+			tool('lawcast_go_to_results_page', async (input) => {
+				guard(input.expectedViewId, true);
+				const target = currentPage + (input.direction === 'next' ? 1 : -1);
+				if (showingWeak || target < 1 || target > totalPages) throw new ToolError('page_boundary');
+				await navigateResultsPage(target);
+				await tick();
+				if (data.loadError || page.error || page.status >= 400)
+					throw new ToolError('page_unavailable');
+				return result(readResults());
+			}),
+			tool('lawcast_open_notice', async (input) => {
+				guard(input.expectedViewId, true);
+				const destination = `/notices/${input.noticeNumber}`;
+				await goto(destination + (input.revision ? `?rev=${input.revision}` : ''));
+				if (page.url.pathname !== destination || page.error || page.status >= 400)
+					throw new ToolError('page_unavailable');
+				return {
+					status: 'ok',
+					url: page.url.pathname + page.url.search,
+					data: { navigation: 'completed', nextAction: 'lawcast_get_page_context' }
+				};
+			})
+		]);
+	});
 </script>
 
 {#snippet weakResultCard(result: SemanticSearchResultItem)}
@@ -1602,6 +1785,7 @@
 									results={weakResults}
 									renderResult={weakResultCard}
 									testId="notices-semantic-weak-tail"
+									onVisibilityChange={syncWeakTailVisibility}
 								/>
 							{/key}
 						{/if}

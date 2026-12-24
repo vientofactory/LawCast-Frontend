@@ -67,6 +67,9 @@
 		"e2e/semantic-search-loading.spec.ts",
 		"e2e/revision-responsive.spec.ts",
 		"playwright-configs/playwright.theme-states.config.ts",
-		"e2e/button-cursor.spec.ts"
+		"e2e/button-cursor.spec.ts",
+		"e2e/webmcp.spec.ts",
+		"e2e/helpers/webmcp-contract.ts",
+		"playwright-configs/playwright.webmcp.config.ts"
 	]
 }
