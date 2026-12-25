@@ -649,6 +649,11 @@
 		const context = () => ({
 			page: 'notices',
 			actions,
+			capabilities: {
+				searchModes: SEMANTIC_SEARCH_ENABLED ? BOARD_SEARCH_MODES : ['keyword'],
+				canGoNext: !showingWeak && currentPage < totalPages,
+				canGoPrevious: !showingWeak && currentPage > 1
+			},
 			loading: !!navigating.to || isServerLoading,
 			error: data.loadError?.kind ?? null,
 			filters: {
@@ -718,17 +723,18 @@
 				guard(input.expectedViewId, true);
 				if (!SEMANTIC_SEARCH_ENABLED && input.mode && input.mode !== 'keyword')
 					throw new ToolError('mode_unavailable');
+				const reset = input.filterPolicy === 'reset';
 				const form = new FormData();
 				for (const [key, value] of Object.entries({
 					search: input.query,
 					searchMode: input.mode ?? searchMode,
 					limit,
-					proposer: input.proposer ?? proposerQuery,
-					startDate: input.startDate ?? startDate,
-					endDate: input.endDate ?? endDate,
+					proposer: input.proposer ?? (reset ? '' : proposerQuery),
+					startDate: input.startDate ?? (reset ? '' : startDate),
+					endDate: input.endDate ?? (reset ? '' : endDate),
 					sortOrder,
-					consultationStatus: input.consultationStatus ?? consultationFilter ?? '',
-					isDone: isDoneFilter ?? ''
+					consultationStatus: input.consultationStatus ?? (reset ? '' : (consultationFilter ?? '')),
+					isDone: reset ? '' : (isDoneFilter ?? '')
 				}))
 					form.set(key, String(value));
 				if (

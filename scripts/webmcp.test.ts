@@ -3,6 +3,9 @@ import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import {
 	createViewTracker,
+	changeExcerpts,
+	officialSource,
+	outputSchema,
 	inputSchema,
 	textChunk,
 	ToolError,
@@ -46,6 +49,7 @@ for (const [key, input] of Object.entries(valid)) {
 	test(`validates the exact published input contract for ${name}`, () => {
 		assert.equal(validateInput(name, input), input);
 		assert.equal(inputSchema(name).additionalProperties, false);
+		assert.ok(Object.keys(outputSchema(name).properties.data.properties).length > 0);
 		for (const invalid of [
 			null,
 			[],
@@ -195,10 +199,17 @@ test('all page tools share a mutation lock and release it after success or failu
 	});
 	const read = tool('lawcast_get_page_context', ok);
 	const first = action.execute({ expectedViewId: 'view' }, { signal: signal() });
-	assert.deepEqual(await read.execute({}, { signal: signal() }), { status: 'error', code: 'busy' });
+	assert.deepEqual(await read.execute({}, { signal: signal() }), {
+		status: 'error',
+		code: 'busy',
+		retryable: true,
+		nextAction: 'wait_until_idle'
+	});
 	assert.deepEqual(await action.execute({ expectedViewId: 'view' }, { signal: signal() }), {
 		status: 'error',
-		code: 'busy'
+		code: 'busy',
+		retryable: true,
+		nextAction: 'wait_until_idle'
 	});
 	release();
 	assert.deepEqual(await first, ok());
@@ -257,7 +268,9 @@ test('input validation precedes side effects and oversized UTF-8 output fails ex
 	}));
 	assert.deepEqual(await large.execute({}, { signal: signal() }), {
 		status: 'error',
-		code: 'response_too_large'
+		code: 'response_too_large',
+		retryable: false,
+		nextAction: 'reduce_requested_size'
 	});
 });
 
@@ -577,4 +590,56 @@ test('page teardown rejects new native calls without canceling an already starte
 	assert.deepEqual(await registered.execute({}), { status: 'error', code: 'page_unmounted' });
 	release();
 	assert.deepEqual(await active, ok());
+});
+
+test('restricts official citations to trusted Assembly HTTPS origins', () => {
+	for (const url of [
+		'javascript:void(0)',
+		'https://pal.assembly.go.kr.example.com',
+		'https://user@pal.assembly.go.kr',
+		'http://pal.assembly.go.kr',
+		'blob:https://pal.assembly.go.kr/id'
+	])
+		assert.equal(officialSource(url), null);
+	assert.equal(
+		officialSource('https://likms.assembly.go.kr/bill'),
+		'https://likms.assembly.go.kr/bill'
+	);
+});
+test('centers bounded excerpts on a change after a long common prefix', () => {
+	const prefix = '가'.repeat(400);
+	const diff = changeExcerpts(prefix + 'A', prefix + 'B' + 'x'.repeat(200));
+	assert.equal(diff.before?.offset, 368);
+	assert.equal(diff.before?.text, prefix.slice(368) + 'A');
+	assert.equal(diff.before?.truncated, true);
+	assert.equal(diff.after?.text.length, 96);
+	assert.equal(diff.after?.truncated, true);
+	assert.equal(changeExcerpts(null, 'x').before, null);
+});
+
+test('ignores navigator-only registration that can retain stale tools after garbage collection', async () => {
+	const legacy = chromeContract();
+	const modern = chromeContract();
+	const saved = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+	try {
+		Object.defineProperty(globalThis, 'navigator', {
+			configurable: true,
+			value: { modelContext: legacy.context }
+		});
+		await withChrome(() => {
+			const cleanup = registerTools([createToolScope()('lawcast_get_page_context', ok)]);
+			assert.equal(legacy.signals.length, 0);
+			cleanup();
+			assert.equal(legacy.catalog.size, 0);
+		}, {});
+		await withChrome(() => {
+			const cleanup = registerTools([createToolScope()('lawcast_get_page_context', ok)]);
+			assert.equal(modern.catalog.size, 1);
+			assert.equal(legacy.catalog.size, 0);
+			cleanup();
+		}, modern.context);
+	} finally {
+		if (saved) Object.defineProperty(globalThis, 'navigator', saved);
+		else Reflect.deleteProperty(globalThis, 'navigator');
+	}
 });

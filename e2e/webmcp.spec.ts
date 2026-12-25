@@ -134,7 +134,12 @@ test.describe('WebMCP draft contract double regressions (not native certificatio
 				expectedViewId: current.viewId,
 				direction: 'next'
 			})
-		).toMatchObject({ status: 'error', code: 'stale_view' });
+		).toMatchObject({
+			status: 'error',
+			code: 'stale_view',
+			nextAction: 'lawcast_get_page_context',
+			retryable: false
+		});
 	});
 
 	test('pagination respects boundaries and rejects arbitrary URLs before navigation', async ({
@@ -191,6 +196,48 @@ test.describe('WebMCP draft contract double regressions (not native certificatio
 		await expect(page.locator('dialog[open]')).toBeVisible();
 	});
 
+	test('resets ordinary constraints without expanding the digest', async ({ page }) => {
+		await installContractDouble(page);
+		await page.goto(
+			'/notices?digest=1&noticeNums=2210001,2210002&isDone=true&consultationStatus=ended&startDate=2024-01-01&proposer=abc'
+		);
+		const current = await context(page);
+		expect(current.data).toMatchObject({
+			capabilities: { searchModes: semanticEnabled ? ['auto', 'keyword', 'semantic'] : ['keyword'] }
+		});
+		const result = await callTool(page, 'lawcast_search_notices', {
+			expectedViewId: current.viewId,
+			filterPolicy: 'reset',
+			query: '보호'
+		});
+		expect(result.status).toBe('ok');
+		const params = new URL(page.url()).searchParams;
+		for (const key of ['isDone', 'consultationStatus', 'startDate', 'proposer'])
+			expect(params.has(key)).toBe(false);
+		expect(params.get('noticeNums')).toBe('2210001,2210002');
+		expect(params.get('digest')).toBe('1');
+	});
+
+	test('separates historical evidence from the stored notice summary', async ({ page }) => {
+		await installContractDouble(page);
+		await page.goto('/notices/2210001?rev=1');
+		const current = await context(page);
+		expect(current.data).toMatchObject({
+			citationUrl: page.url(),
+			officialSourceUrl: expect.stringMatching(/^https:\/\/(pal|likms)\.assembly\.go\.kr\//),
+			summaryAvailable: false,
+			summaryStatus: 'unverified_revision'
+		});
+		expect(
+			(
+				await callTool(page, 'lawcast_read_notice', {
+					expectedViewId: current.viewId,
+					section: 'summary'
+				})
+			).data
+		).toMatchObject({ text: '', sourceKind: 'stored_ai_summary' });
+	});
+
 	test('history reads coalesce with the UI, reuse ready data and paginate one 20-record page', async ({
 		page
 	}) => {
@@ -219,6 +266,12 @@ test.describe('WebMCP draft contract double regressions (not native certificatio
 		expect(requests).toHaveLength(2);
 		expect(new URL(requests[1]).searchParams.get('limit')).toBe('20');
 		expect(new URL(requests[1]).searchParams.get('beforeHeight')).toBe('106');
+		const revisit = await callTool(page, 'lawcast_open_history', {
+			expectedViewId: current.viewId,
+			offset: 20
+		});
+		expect(revisit.data).toEqual(older.data);
+		expect(requests).toHaveLength(2);
 	});
 
 	test('comparison requires available distinct revisions and updates the real comparison UI', async ({
@@ -250,7 +303,15 @@ test.describe('WebMCP draft contract double regressions (not native certificatio
 			toRevision: 2
 		});
 		expect(result.status).toBe('ok');
-		expect(result.data).toMatchObject({ fromRevision: 1, toRevision: 2 });
+		expect(result.data).toMatchObject({
+			fromRevision: 1,
+			toRevision: 2,
+			fromUrl: expect.stringContaining('?rev=1'),
+			toUrl: expect.stringContaining('?rev=2'),
+			fields: expect.arrayContaining([
+				expect.objectContaining({ before: expect.any(Object), after: expect.any(Object) })
+			])
+		});
 		await expect(page.getByTestId('revision-comparison')).toBeVisible();
 		await expect(page.getByTestId('compare-from-select')).toHaveValue('1');
 		await expect(page.getByTestId('compare-to-select')).toHaveValue('2');
@@ -276,7 +337,11 @@ test.describe('WebMCP draft contract double regressions (not native certificatio
 				expectedViewId: current.viewId,
 				section: 'facts'
 			})
-		).toMatchObject({ code: 'stale_view' });
+		).toMatchObject({
+			code: 'stale_view',
+			nextAction: 'lawcast_get_page_context',
+			retryable: false
+		});
 		const fresh = await context(page);
 		expect(
 			(

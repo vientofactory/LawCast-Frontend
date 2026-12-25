@@ -33,7 +33,13 @@
 	import { buildOpinionSubmissionUrlForContentId } from '#lib/utils/opinion-submission-url.util.ts';
 	import { afterNavigate, goto, refreshAll } from '$app/navigation';
 	import { page, navigating } from '$app/state';
-	import { createViewTracker, textChunk, ToolError } from '#lib/webmcp/contracts.ts';
+	import {
+		changeExcerpts,
+		officialSource,
+		createViewTracker,
+		textChunk,
+		ToolError
+	} from '#lib/webmcp/contracts.ts';
 	import {
 		createToolScope,
 		hasPendingInteraction,
@@ -908,7 +914,21 @@
 			if (changesPage && (isScreenshotModalOpen || hasPendingInteraction()))
 				throw new ToolError('pending_user_input');
 		}
+		const summaryText = () =>
+			aiSummaryEnabled &&
+			!detail.revision?.isHistorical &&
+			detail.notice.aiSummaryStatus === 'ready'
+				? (detail.notice.aiSummary ?? '')
+				: '';
 		const facts = () => ({
+			canonicalUrl: pageUrl,
+			citationUrl: detail.revision?.resolvedRev
+				? pageUrl + '?rev=' + detail.revision.resolvedRev
+				: pageUrl,
+			officialSourceUrl: officialSource(detail.notice.link),
+			lifecycleStatus,
+			summaryAvailable: !!summaryText(),
+
 			noticeNumber: detail.notice.num,
 			title: displayContent.title,
 			billNumber: displayContent.billNumber,
@@ -919,11 +939,14 @@
 			consultation,
 			archivedAt: detail.archiveMetadata.archivedAt,
 			revision: detail.revision ?? null,
-			summaryStatus: aiSummaryEnabled
-				? (detail.notice.aiSummaryStatus ?? 'unavailable')
-				: 'disabled'
+			summaryStatus: detail.revision?.isHistorical
+				? 'unverified_revision'
+				: aiSummaryEnabled
+					? (detail.notice.aiSummaryStatus ?? 'unavailable')
+					: 'disabled'
 		});
 		const history = (start = 0) => {
+			if (start > changes.items.length) throw new ToolError('invalid_offset');
 			const items = changes.items.slice(start, start + REVISION_HISTORY_PAGE_SIZE);
 			return {
 				open: isChangeTimelineOpen,
@@ -932,6 +955,7 @@
 				loadedCount: changes.items.length,
 				hasMore: historyHasMore,
 				error: historyError || historyPageError || null,
+				nextOffset: start + items.length < changes.items.length ? start + items.length : null,
 				items: items.map((item) => ({
 					revision: item.eventHeight,
 					detectedAt: item.detectedAt,
@@ -944,6 +968,12 @@
 			tool('lawcast_get_page_context', () =>
 				result({
 					page: 'notice',
+					capabilities: {
+						canLoadOlderHistory:
+							isChangeTimelineOpen && historyReady && !historyLoading && historyHasMore,
+						canCompareRevisions:
+							historyReady && !historyLoading && Object.keys(snapshotsByRevision).length >= 2
+					},
 					actions,
 					loading: !!navigating.to || comparisonPending,
 					error: loadError?.kind ?? null,
@@ -961,11 +991,7 @@
 				guard(input.expectedViewId);
 				if (input.section === 'facts') return result(facts());
 				const summary = input.section === 'summary';
-				const text = summary
-					? aiSummaryEnabled && detail.notice.aiSummaryStatus === 'ready'
-						? (detail.notice.aiSummary ?? '')
-						: ''
-					: displayContent.proposalReason;
+				const text = summary ? summaryText() : displayContent.proposalReason;
 				return result({
 					...facts(),
 					sourceKind: summary ? 'stored_ai_summary' : 'archived_original',
@@ -987,6 +1013,10 @@
 			}),
 			tool('lawcast_open_history', async (input, signal) => {
 				guard(input.expectedViewId, true);
+				if (input.offset !== undefined) {
+					if (!historyReady) throw new ToolError('history_needed');
+					return result(history(input.offset));
+				}
 				isChangeTimelineOpen = true;
 				await loadInitialHistory();
 				await tick();
@@ -1028,11 +1058,14 @@
 				return result({
 					fromRevision: selectedFromRev,
 					toRevision: selectedToRev,
+					fromUrl: pageUrl + '?rev=' + selectedFromRev,
+					toUrl: pageUrl + '?rev=' + selectedToRev,
 					totalChangedFields: changed.length,
 					fields: changed.slice(0, 20).map((item) => ({
 						field: item.fieldPath,
 						label: item.fieldLabel,
-						changeType: item.changeType
+						changeType: item.changeType,
+						...changeExcerpts(item.beforeValue, item.afterValue)
 					})),
 					truncated: changed.length > 20
 				});

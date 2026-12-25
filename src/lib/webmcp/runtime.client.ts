@@ -1,5 +1,7 @@
 import {
 	inputSchema,
+	outputSchema,
+	toolFailure,
 	toolContract,
 	ToolError,
 	validateInput,
@@ -13,7 +15,7 @@ export type RegisteredTool = {
 	naturalLanguageProperties: {
 		description: string;
 		inputSchema: ReturnType<typeof inputSchema>;
-		outputSchema: { type: 'object' };
+		outputSchema: ReturnType<typeof outputSchema>;
 		annotations: { readOnlyHint: boolean };
 	};
 	execute: (input: unknown, options?: { signal?: AbortSignal }) => Promise<ToolResult>;
@@ -41,7 +43,7 @@ export function createToolScope() {
 			naturalLanguageProperties: {
 				description: contract.description,
 				inputSchema: inputSchema(name),
-				outputSchema: { type: 'object' },
+				outputSchema: outputSchema(name),
 				annotations: { readOnlyHint: contract.readOnly }
 			},
 			execute: async (value, options) => {
@@ -61,10 +63,7 @@ export function createToolScope() {
 						throw new ToolError('response_too_large');
 					return result;
 				} catch (error) {
-					return {
-						status: 'error',
-						code: error instanceof ToolError ? error.code : 'operation_failed'
-					};
+					return toolFailure(error instanceof ToolError ? error.code : 'operation_failed');
 				} finally {
 					if (locked) busy = false;
 				}
@@ -91,6 +90,8 @@ export function registerTools(tools: RegisteredTool[], manager?: ToolManager): (
 		}
 	}));
 	try {
+		// Chrome 148's navigator registration can survive abort after garbage collection.
+		// Keep HTML navigation rather than leave stale tools across client routes.
 		const chrome: unknown =
 			typeof document === 'undefined' ? undefined : Reflect.get(document, 'modelContext');
 		const draft: unknown =
