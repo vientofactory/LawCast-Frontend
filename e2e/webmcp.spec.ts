@@ -38,12 +38,22 @@ test.describe('WebMCP draft contract double regressions (not native certificatio
 		await installContractDouble(page);
 		await page.goto('/notices');
 		await context(page);
+		expect(
+			await page.evaluate(
+				() => 'unregisterTool' in (document as unknown as { modelContext: object }).modelContext
+			)
+		).toBe(false);
+		expect(await toolNames(page)).toHaveLength(5);
 		expect(await toolNames(page)).toEqual(boardTools);
 		await page.getByTestId('notice-detail-link-2210001').click();
 		await waitForTool(page, 'lawcast_read_notice');
+		expect(await toolNames(page)).toHaveLength(6);
+		expect((await context(page)).status).toBe('ok');
 		expect(await toolNames(page)).toEqual(detailTools);
 		await page.getByTestId('notice-detail-back-link').click();
 		await waitForTool(page, 'lawcast_search_notices');
+		expect(await toolNames(page)).toHaveLength(5);
+		expect((await context(page)).status).toBe('ok');
 		expect(await toolNames(page)).toEqual(boardTools);
 		await page.getByRole('link', { name: '홈', exact: true }).first().click();
 		await expect(page).toHaveURL(/\/$/);

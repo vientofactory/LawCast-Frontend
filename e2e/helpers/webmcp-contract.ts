@@ -15,7 +15,7 @@ export async function installContractDouble(page: Page, rejectRegistration = fal
 		Object.defineProperty(document, 'modelContext', {
 			configurable: true,
 			value: {
-				registerTool(tool: ChromeTool) {
+				registerTool(tool: ChromeTool, options: { signal: AbortSignal }) {
 					if (reject) throw new Error('Deliberate incompatible browser contract');
 					if (
 						typeof tool.description !== 'string' ||
@@ -24,12 +24,20 @@ export async function installContractDouble(page: Page, rejectRegistration = fal
 						Object.hasOwn(tool, 'naturalLanguageProperties')
 					)
 						throw new TypeError('ModelContextTool requires top-level description and inputSchema');
+					if (!(options?.signal instanceof AbortSignal))
+						throw new TypeError('Registration requires a lifetime signal');
+					if (options.signal.aborted) throw options.signal.reason;
 					if (tools.has(tool.name)) throw new Error('Duplicate tool registration');
 					tools.set(tool.name, tool);
 					target.__webmcpContract.registrations++;
-				},
-				unregisterTool(name: string) {
-					if (tools.delete(name)) target.__webmcpContract.removals++;
+					options.signal.addEventListener(
+						'abort',
+						() => {
+							if (tools.get(tool.name) === tool && tools.delete(tool.name))
+								target.__webmcpContract.removals++;
+						},
+						{ once: true }
+					);
 				}
 			}
 		});

@@ -14,7 +14,6 @@ import {
 	registerTools,
 	type RegisteredTool,
 	type ToolManager,
-	type ChromeModelContext,
 	type ChromeTool
 } from '../src/lib/webmcp/runtime.client.ts';
 
@@ -281,46 +280,63 @@ test('server owners and runtime dependencies stay independent from WebMCP regist
 	assert.ok(!Object.keys(packageJson.dependencies).some((key) => /webmcp|modelcontext/i.test(key)));
 });
 
-test('registers Chrome tools with top-level metadata, correct receiver and explicit cleanup', async () => {
-	const oldDocument = Object.getOwnPropertyDescriptor(globalThis, 'document');
-	const oldWindow = Object.getOwnPropertyDescriptor(globalThis, 'window');
-	const calls: ChromeTool[] = [];
-	const removed: string[] = [];
-	const documentManager: ChromeModelContext = {
-		registerTool(tool) {
-			assert.equal(this, documentManager);
-			if (typeof tool.description !== 'string')
-				throw new TypeError('Required member description is undefined');
+/** Model the signal-owned native catalog without the removed name-based removal API. */
+function chromeContract(defer?: (call: number) => void | Promise<void>) {
+	const catalog = new Map<string, ChromeTool>();
+	const signals: AbortSignal[] = [];
+	const context = {
+		registerTool(tool: ChromeTool, options: { signal: AbortSignal }) {
+			assert.equal(this, context);
+			assert.equal(typeof tool.description, 'string');
 			assert.equal(Object.hasOwn(tool, 'naturalLanguageProperties'), false);
-			calls.push(tool);
-		},
-		unregisterTool(name) {
-			assert.equal(this, documentManager);
-			removed.push(name);
+			assert.ok(options.signal instanceof AbortSignal);
+			if (options.signal.aborted) throw options.signal.reason;
+			if (catalog.has(tool.name)) throw new Error('Duplicate native tool');
+			catalog.set(tool.name, tool);
+			signals.push(options.signal);
+			options.signal.addEventListener(
+				'abort',
+				() => {
+					if (catalog.get(tool.name) === tool) catalog.delete(tool.name);
+				},
+				{ once: true }
+			);
+			return defer?.(signals.length);
 		}
 	};
+	return { context, catalog, signals };
+}
+
+async function withChrome(run: () => void | Promise<void>, context: object) {
+	const oldDocument = Object.getOwnPropertyDescriptor(globalThis, 'document');
 	try {
 		Object.defineProperty(globalThis, 'document', {
 			configurable: true,
-			value: { modelContext: documentManager }
+			value: { modelContext: context }
 		});
-		Object.defineProperty(globalThis, 'window', { configurable: true, value: {} });
-		const original = createToolScope()('lawcast_get_page_context', ok);
-		assert.throws(() => documentManager.registerTool(original as unknown as ChromeTool), TypeError);
-		const cleanup = registerTools([original]);
-		assert.equal(calls.length, 1);
-		assert.equal(calls[0].description, original.naturalLanguageProperties.description);
-		assert.equal(calls[0].inputSchema, original.naturalLanguageProperties.inputSchema);
-		assert.deepEqual(await calls[0].execute({}), ok());
-		cleanup();
-		cleanup();
-		assert.deepEqual(removed, ['lawcast_get_page_context']);
+		await run();
 	} finally {
 		if (oldDocument) Object.defineProperty(globalThis, 'document', oldDocument);
 		else Reflect.deleteProperty(globalThis, 'document');
-		if (oldWindow) Object.defineProperty(globalThis, 'window', oldWindow);
-		else Reflect.deleteProperty(globalThis, 'window');
 	}
+}
+
+test('registers flat Chrome tools without unregisterTool and removes them by registration signal', async () => {
+	const native = chromeContract();
+	assert.equal('unregisterTool' in native.context, false);
+	await withChrome(async () => {
+		const original = createToolScope()('lawcast_get_page_context', ok);
+		const cleanup = registerTools([original]);
+		assert.equal(native.catalog.size, 1);
+		const registered = native.catalog.get(original.name)!;
+		assert.equal(registered.description, original.naturalLanguageProperties.description);
+		assert.equal(registered.inputSchema, original.naturalLanguageProperties.inputSchema);
+		assert.deepEqual(await registered.execute({}), ok());
+		cleanup();
+		cleanup();
+		assert.equal(native.signals[0].aborted, true);
+		assert.equal(native.catalog.size, 0);
+	}, native.context);
 });
 
 test('prefers document registration and retains the draft fallback for discovery-only documents', () => {
@@ -348,8 +364,7 @@ test('prefers document registration and retains the draft fallback for discovery
 			{
 				registerTool() {
 					calls.push('document');
-				},
-				unregisterTool() {}
+				}
 			}
 		]) {
 			Object.defineProperty(globalThis, 'document', {
@@ -405,66 +420,49 @@ test('supports Chrome callbacks without an options argument while preserving exp
 	assert.deepEqual(await original.execute({}, {}), ok());
 });
 
-test('Chrome cleanup removes only successful owned registrations after a partial rejection', () => {
-	const oldDocument = Object.getOwnPropertyDescriptor(globalThis, 'document');
-	const oldWarn = console.warn;
-	const removed: string[] = [];
-	let calls = 0;
-	try {
-		console.warn = () => {};
-		Object.defineProperty(globalThis, 'document', {
-			configurable: true,
-			value: {
-				modelContext: {
-					registerTool() {
-						if (++calls === 2) throw new Error('Name already belongs to another application');
-					},
-					unregisterTool(name: string) {
-						removed.push(name);
-					}
-				}
-			}
+test('native partial rejection removes owned tools but preserves a foreign duplicate', async () => {
+	for (const asynchronous of [false, true]) {
+		const foreign = createToolScope()('lawcast_read_notice', ok);
+		const native = chromeContract();
+		native.catalog.set(foreign.name, {
+			name: foreign.name,
+			...foreign.naturalLanguageProperties,
+			execute: foreign.execute
 		});
-		const tool = createToolScope();
-		registerTools([tool('lawcast_get_page_context', ok), tool('lawcast_read_notice', ok)])();
-		assert.deepEqual(removed, ['lawcast_get_page_context']);
-	} finally {
-		console.warn = oldWarn;
-		if (oldDocument) Object.defineProperty(globalThis, 'document', oldDocument);
-		else Reflect.deleteProperty(globalThis, 'document');
+		const oldWarn = console.warn;
+		const warnings: unknown[][] = [];
+		console.warn = (...args) => {
+			warnings.push(args);
+		};
+		const context = {
+			registerTool(tool: ChromeTool, options: { signal: AbortSignal }) {
+				if (asynchronous)
+					return Promise.resolve().then(() => native.context.registerTool(tool, options));
+				return native.context.registerTool(tool, options);
+			}
+		};
+		try {
+			await withChrome(async () => {
+				const tool = createToolScope();
+				registerTools([tool('lawcast_get_page_context', ok), tool('lawcast_read_notice', ok)]);
+				await new Promise<void>((done) => setImmediate(done));
+				assert.deepEqual([...native.catalog.keys()], [foreign.name]);
+				assert.equal(native.signals[0].aborted, true);
+				assert.equal(warnings.length, 1);
+			}, context);
+		} finally {
+			console.warn = oldWarn;
+		}
 	}
 });
 
-test('queues replacement Chrome registration until a native-visible pending old registration is released', async () => {
-	const oldDocument = Object.getOwnPropertyDescriptor(globalThis, 'document');
-	const oldWarn = console.warn;
-	const catalog = new Map<string, ChromeTool>();
-	const warnings: unknown[][] = [];
+test('native abort releases a pending old tool before replacement registration and late settlement', async () => {
 	let resolve!: () => void;
 	const pending = new Promise<void>((done) => {
 		resolve = done;
 	});
-	let calls = 0;
-	try {
-		console.warn = (...args: unknown[]) => {
-			warnings.push(args);
-		};
-		Object.defineProperty(globalThis, 'document', {
-			configurable: true,
-			value: {
-				modelContext: {
-					registerTool(tool: ChromeTool) {
-						calls++;
-						if (catalog.has(tool.name)) throw new Error('Duplicate native tool');
-						catalog.set(tool.name, tool);
-						return calls === 1 ? pending : undefined;
-					},
-					unregisterTool(name: string) {
-						catalog.delete(name);
-					}
-				}
-			}
-		});
+	const native = chromeContract((call) => (call === 1 ? pending : undefined));
+	await withChrome(async () => {
 		const oldTool = createToolScope()('lawcast_get_page_context', ok);
 		const newTool = createToolScope()('lawcast_get_page_context', () => ({
 			status: 'ok',
@@ -473,93 +471,83 @@ test('queues replacement Chrome registration until a native-visible pending old 
 		const firstCleanup = registerTools([oldTool]);
 		firstCleanup();
 		const secondCleanup = registerTools([newTool]);
-		resolve();
-		await new Promise<void>((done) => setImmediate(done));
-		assert.equal(catalog.size, 1);
-		assert.deepEqual(await catalog.get(newTool.name)!.execute({}), {
+		assert.equal(native.catalog.size, 1);
+		assert.deepEqual(await native.catalog.get(newTool.name)!.execute({}), {
 			status: 'ok',
 			data: 'new page'
 		});
-		assert.deepEqual(warnings, []);
-		secondCleanup();
-		assert.equal(catalog.size, 0);
-	} finally {
-		console.warn = oldWarn;
-		if (oldDocument) Object.defineProperty(globalThis, 'document', oldDocument);
-		else Reflect.deleteProperty(globalThis, 'document');
-	}
-});
-
-test('late Chrome registration completion is removed when its scope has already ended', async () => {
-	const oldDocument = Object.getOwnPropertyDescriptor(globalThis, 'document');
-	const removed: string[] = [];
-	let resolve!: () => void;
-	const pending = new Promise<void>((done) => {
-		resolve = done;
-	});
-	try {
-		Object.defineProperty(globalThis, 'document', {
-			configurable: true,
-			value: {
-				modelContext: {
-					registerTool() {
-						return pending;
-					},
-					unregisterTool(name: string) {
-						removed.push(name);
-					}
-				}
-			}
-		});
-		registerTools([createToolScope()('lawcast_get_page_context', ok)])();
 		resolve();
-		await Promise.resolve();
-		assert.deepEqual(removed, ['lawcast_get_page_context']);
-	} finally {
-		if (oldDocument) Object.defineProperty(globalThis, 'document', oldDocument);
-		else Reflect.deleteProperty(globalThis, 'document');
-	}
+		await new Promise<void>((done) => setImmediate(done));
+		assert.equal(native.catalog.size, 1);
+		firstCleanup();
+		assert.equal(native.catalog.size, 1);
+		secondCleanup();
+		assert.equal(native.catalog.size, 0);
+	}, native.context);
 });
 
-test('does not publish a queued Chrome scope that unmounts before the older registration settles', async () => {
-	const oldDocument = Object.getOwnPropertyDescriptor(globalThis, 'document');
-	const oldWarn = console.warn;
-	const catalog = new Map<string, ChromeTool>();
+test('a native registration that resolves after teardown never republishes a tool', async () => {
 	let resolve!: () => void;
 	const pending = new Promise<void>((done) => {
 		resolve = done;
 	});
-	let calls = 0;
-	try {
-		console.warn = () => {};
-		Object.defineProperty(globalThis, 'document', {
-			configurable: true,
-			value: {
-				modelContext: {
-					registerTool(tool: ChromeTool) {
-						calls++;
-						if (catalog.has(tool.name)) throw new Error('Duplicate native tool');
-						catalog.set(tool.name, tool);
-						return pending;
-					},
-					unregisterTool(name: string) {
-						catalog.delete(name);
-					}
-				}
-			}
-		});
+	const native = chromeContract(() => pending);
+	await withChrome(async () => {
+		registerTools([createToolScope()('lawcast_get_page_context', ok)])();
+		assert.equal(native.catalog.size, 0);
+		resolve();
+		await new Promise<void>((done) => setImmediate(done));
+		assert.equal(native.catalog.size, 0);
+	}, native.context);
+});
+
+test('pending native scopes both unmount without keeping tools or delaying the replacement', async () => {
+	let resolve!: () => void;
+	const pending = new Promise<void>((done) => {
+		resolve = done;
+	});
+	const native = chromeContract(() => pending);
+	await withChrome(async () => {
 		const tool = createToolScope()('lawcast_get_page_context', ok);
 		registerTools([tool])();
 		registerTools([tool])();
+		assert.equal(native.signals.length, 2);
+		assert.ok(native.signals.every((signal) => signal.aborted));
+		assert.equal(native.catalog.size, 0);
 		resolve();
 		await new Promise<void>((done) => setImmediate(done));
-		assert.equal(calls, 1);
-		assert.equal(catalog.size, 0);
-	} finally {
-		console.warn = oldWarn;
-		if (oldDocument) Object.defineProperty(globalThis, 'document', oldDocument);
-		else Reflect.deleteProperty(globalThis, 'document');
-	}
+		assert.equal(native.catalog.size, 0);
+	}, native.context);
+});
+
+test('native registration abort stays separate from an active invocation and unrelated owned scope', async () => {
+	const native = chromeContract();
+	await withChrome(async () => {
+		let release!: () => void;
+		const pending = new Promise<void>((done) => {
+			release = done;
+		});
+		const invocation = new AbortController();
+		const tool = createToolScope()('lawcast_get_page_context', async (_input, signal) => {
+			assert.equal(signal, invocation.signal);
+			await pending;
+			assert.equal(signal.aborted, false);
+			return ok();
+		});
+		const cleanup = registerTools([tool]);
+		const otherCleanup = registerTools([createToolScope()('lawcast_read_notice', ok)]);
+		const registered = native.catalog.get(tool.name)!;
+		const active = registered.execute({}, { signal: invocation.signal });
+		cleanup();
+		assert.equal(native.signals[0].aborted, true);
+		assert.equal(native.signals[1].aborted, false);
+		assert.equal(invocation.signal.aborted, false);
+		assert.deepEqual(await registered.execute({}), { status: 'error', code: 'page_unmounted' });
+		release();
+		assert.deepEqual(await active, ok());
+		otherCleanup();
+		assert.equal(native.catalog.size, 0);
+	}, native.context);
 });
 
 test('page teardown rejects new native calls without canceling an already started invocation', async () => {

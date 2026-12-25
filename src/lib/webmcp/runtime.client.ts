@@ -21,11 +21,8 @@ export type RegisteredTool = {
 export type ChromeTool = Omit<RegisteredTool, 'naturalLanguageProperties'> &
 	RegisteredTool['naturalLanguageProperties'];
 export type ChromeModelContext = {
-	registerTool: (tool: ChromeTool) => void | Promise<void>;
-	unregisterTool: (name: string) => void;
+	registerTool: (tool: ChromeTool, options: { signal: AbortSignal }) => void | Promise<void>;
 };
-const chromeRegistrationOwners = new WeakMap<object, Map<string, symbol>>();
-const chromeRegistrationPending = new WeakMap<object, Promise<void>>();
 
 export type ToolManager = {
 	registerTool: (tool: RegisteredTool, options: { signal: AbortSignal }) => Promise<void>;
@@ -76,56 +73,7 @@ export function createToolScope() {
 	};
 }
 
-/** Wait for asynchronous native registration before handing the same names to a replacement page. */
-function registerChromeScope(
-	context: ChromeModelContext,
-	tools: RegisteredTool[],
-	controller: AbortController,
-	reportFailure: (error: unknown) => void
-): Promise<void> | undefined {
-	const owner = Symbol('WebMCP page registration');
-	const owners = chromeRegistrationOwners.get(context) ?? new Map<string, symbol>();
-	chromeRegistrationOwners.set(context, owners);
-	const registered = new Set<string>();
-	const pendingTasks: Promise<void>[] = [];
-	const cleanup = () => {
-		for (const name of registered) {
-			if (owners.get(name) !== owner) continue;
-			owners.delete(name);
-			try {
-				context.unregisterTool(name);
-			} catch (error) {
-				console.warn('[LawCast WebMCP] Tool cleanup failed:', error);
-			}
-		}
-		registered.clear();
-	};
-	controller.signal.addEventListener('abort', cleanup, { once: true });
-	for (const tool of tools) {
-		if (controller.signal.aborted) break;
-		const remember = () => {
-			if (owners.has(tool.name) && owners.get(tool.name) !== owner) return;
-			owners.set(tool.name, owner);
-			registered.add(tool.name);
-			if (controller.signal.aborted) cleanup();
-		};
-		try {
-			const pending = context.registerTool({
-				name: tool.name,
-				...tool.naturalLanguageProperties,
-				execute: tool.execute
-			});
-			if (pending) pendingTasks.push(Promise.resolve(pending).then(remember).catch(reportFailure));
-			else remember();
-		} catch (error) {
-			reportFailure(error);
-			break;
-		}
-	}
-	if (pendingTasks.length) return Promise.all(pendingTasks).then(() => {});
-}
-
-/** Keep Chrome's flat dictionary/removal API separate from the editor draft's nested dictionary. */
+/** Both APIs own registration through its signal; Chrome uses a flat tool dictionary. */
 export function registerTools(tools: RegisteredTool[], manager?: ToolManager): () => void {
 	const controller = new AbortController();
 	const reportFailure = (error: unknown) => {
@@ -150,30 +98,22 @@ export function registerTools(tools: RegisteredTool[], manager?: ToolManager): (
 		const hasRegistration = (value: unknown) =>
 			value && typeof Reflect.get(Object(value), 'registerTool') === 'function';
 		if (!manager && hasRegistration(chrome)) {
-			if (typeof Reflect.get(Object(chrome), 'unregisterTool') !== 'function')
-				throw new TypeError(
-					'document.modelContext.unregisterTool is required for page-scoped registration'
-				);
-			const context = chrome as ChromeModelContext;
-			const start = () =>
-				controller.signal.aborted
-					? undefined
-					: registerChromeScope(context, scopedTools, controller, reportFailure);
-			const previous = chromeRegistrationPending.get(context);
-			const pending = previous ? previous.then(start) : start();
-			if (pending) {
-				const settled = pending.catch(reportFailure);
-				chromeRegistrationPending.set(context, settled);
-				void settled.then(() => {
-					if (chromeRegistrationPending.get(context) === settled)
-						chromeRegistrationPending.delete(context);
-				});
+			for (const tool of scopedTools) {
+				if (controller.signal.aborted) break;
+				void Promise.resolve(
+					(chrome as ChromeModelContext).registerTool(
+						{ name: tool.name, ...tool.naturalLanguageProperties, execute: tool.execute },
+						{ signal: controller.signal }
+					)
+				).catch(reportFailure);
 			}
 		} else if (hasRegistration(draft)) {
-			for (const tool of scopedTools)
+			for (const tool of scopedTools) {
+				if (controller.signal.aborted) break;
 				void Promise.resolve(
 					(draft as ToolManager).registerTool(tool, { signal: controller.signal })
 				).catch(reportFailure);
+			}
 		}
 	} catch (error) {
 		reportFailure(error);

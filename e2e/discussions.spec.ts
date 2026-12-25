@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { installRecaptchaMock } from './helpers/recaptcha.ts';
+import { waitForHydratedThemeSwitch } from './helpers/hydration.ts';
 import {
 	readModalTransitionSample,
 	startModalTransitionSample
@@ -764,7 +765,14 @@ test.describe('Discussion refresh motion', () => {
 			page
 		}, testInfo) => {
 			await page.emulateMedia({ reducedMotion: 'no-preference', colorScheme: theme });
+			const initialThreads = page.waitForResponse(
+				(response) => new URL(response.url()).pathname === `/api/notices/${noticeNum}/discussions`
+			);
 			await page.goto(`/notices/${noticeNum}`);
+			expect((await initialThreads).status()).toBe(200);
+			// SSR readiness alone does not prevent hydration or font swaps from canceling hover motion.
+			await waitForHydratedThemeSwitch(page.getByRole('switch', { name: /테마로 전환/ }).first());
+			await page.evaluate(() => document.fonts.ready.then(() => {}));
 			await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
 			const button = page.getByTestId('notice-discussions').getByTitle('새로고침', { exact: true });
 			const icon = button.locator('[data-testid="notice-discussions-refresh-icon"], svg').first();
