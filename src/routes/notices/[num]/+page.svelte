@@ -32,7 +32,19 @@
 	import { openExternalLink } from '#lib/utils/helpers.ts';
 	import { buildOpinionSubmissionUrlForContentId } from '#lib/utils/opinion-submission-url.util.ts';
 	import { afterNavigate, goto, refreshAll } from '$app/navigation';
-	import { page } from '$app/state';
+	import { page, navigating } from '$app/state';
+	import {
+		comparisonExcerpts,
+		officialSource,
+		createViewTracker,
+		textChunk,
+		ToolError
+	} from '#lib/webmcp/contracts.ts';
+	import {
+		createToolScope,
+		hasPendingInteraction,
+		registerTools
+	} from '#lib/webmcp/runtime.client.ts';
 	import SeoHead from '#lib/components/SeoHead.svelte';
 	import { buildNoticeDescription } from '#lib/utils/notice-seo.ts';
 	import { onDestroy, onMount, tick, untrack } from 'svelte';
@@ -305,8 +317,12 @@
 		const position = backPosition ?? noticeListPosition(backLink, page.url);
 		if (!position) return;
 		event.preventDefault();
-		await goto(backLink, { reset: false });
-		await restoreNoticeListPosition(position);
+		await navigateToList(position);
+	}
+
+	async function navigateToList(position = backPosition ?? noticeListPosition(backLink, page.url)) {
+		await goto(backLink, { reset: !position });
+		if (position) await restoreNoticeListPosition(position);
 	}
 
 	function formatDateTime(value: string | null): string {
@@ -875,6 +891,202 @@
 		if (wide.matches) update();
 		wide.addEventListener('change', update);
 		return () => wide.removeEventListener('change', update);
+	});
+
+	onMount(() => {
+		const trackView = createViewTracker();
+		const viewId = () => trackView(data.detail, page.url.href);
+		const tool = createToolScope();
+		const actions = [
+			'lawcast_get_page_context',
+			'lawcast_open_notice',
+			'lawcast_read_notice',
+			'lawcast_return_to_results',
+			'lawcast_open_history',
+			'lawcast_load_older_history',
+			'lawcast_compare_revisions'
+		];
+		const result = (value: unknown) => ({
+			status: 'ok' as const,
+			viewId: viewId(),
+			url: page.url.pathname + page.url.search,
+			data: value
+		});
+		function guard(expected: string, changesPage = false) {
+			if (expected !== viewId()) throw new ToolError('stale_view');
+			if (navigating.to || comparisonPending || isRetrying) throw new ToolError('busy');
+			if (loadError) throw new ToolError('page_unavailable');
+			if (changesPage && (isScreenshotModalOpen || hasPendingInteraction()))
+				throw new ToolError('pending_user_input');
+		}
+		const summaryText = () =>
+			aiSummaryEnabled &&
+			!detail.revision?.isHistorical &&
+			detail.notice.aiSummaryStatus === 'ready'
+				? (detail.notice.aiSummary ?? '')
+				: '';
+		const facts = () => ({
+			canonicalUrl: pageUrl,
+			citationUrl: detail.revision?.resolvedRev
+				? pageUrl + '?rev=' + detail.revision.resolvedRev
+				: pageUrl,
+			officialSourceUrl: officialSource(detail.notice.link),
+			lifecycleStatus,
+			summaryAvailable: !!summaryText(),
+
+			noticeNumber: detail.notice.num,
+			title: displayContent.title,
+			billNumber: displayContent.billNumber,
+			proposer: displayContent.proposer,
+			proposalDate: displayContent.proposalDate,
+			committee: displayContent.committee,
+			noticePeriod: displayContent.noticePeriod,
+			consultation,
+			archivedAt: detail.archiveMetadata.archivedAt,
+			revision: detail.revision ?? null,
+			summaryStatus: detail.revision?.isHistorical
+				? 'unverified_revision'
+				: aiSummaryEnabled
+					? (detail.notice.aiSummaryStatus ?? 'unavailable')
+					: 'disabled'
+		});
+		const history = (start = 0) => {
+			if (start > changes.items.length) throw new ToolError('invalid_offset');
+			const items = changes.items.slice(start, start + REVISION_HISTORY_PAGE_SIZE);
+			return {
+				open: isChangeTimelineOpen,
+				ready: historyReady,
+				loading: historyLoading,
+				loadedCount: changes.items.length,
+				hasMore: historyHasMore,
+				error: historyError || historyPageError || null,
+				nextOffset: start + items.length < changes.items.length ? start + items.length : null,
+				items: items.map((item) => ({
+					revision: item.eventHeight,
+					detectedAt: item.detectedAt,
+					eventType: item.eventType,
+					changedFieldCount: item.changedFieldCount
+				}))
+			};
+		};
+		return registerTools([
+			tool('lawcast_get_page_context', () =>
+				result({
+					page: 'notice',
+					resultsUrl: backLink,
+					capabilities: {
+						canLoadOlderHistory:
+							isChangeTimelineOpen && historyReady && !historyLoading && historyHasMore,
+						canCompareRevisions:
+							historyReady && !historyLoading && Object.keys(snapshotsByRevision).length >= 2
+					},
+					actions,
+					loading: !!navigating.to || comparisonPending,
+					error: loadError?.kind ?? null,
+					...facts(),
+					history: {
+						open: isChangeTimelineOpen,
+						ready: historyReady,
+						loading: historyLoading,
+						hasMore: historyHasMore,
+						loadedCount: changes.items.length
+					}
+				})
+			),
+			tool('lawcast_read_notice', (input) => {
+				guard(input.expectedViewId);
+				if (input.section === 'facts') return result(facts());
+				const summary = input.section === 'summary';
+				const text = summary ? summaryText() : displayContent.proposalReason;
+				return result({
+					...facts(),
+					sourceKind: summary ? 'stored_ai_summary' : 'archived_original',
+					...textChunk(text, input.offset, input.count)
+				});
+			}),
+			tool('lawcast_return_to_results', async (input) => {
+				guard(input.expectedViewId, true);
+				await navigateToList();
+				await tick();
+				if (
+					page.url.pathname !== '/notices' ||
+					page.error ||
+					page.status >= 400 ||
+					page.data.loadError
+				)
+					throw new ToolError('page_unavailable');
+				return {
+					status: 'ok',
+					url: page.url.pathname + page.url.search,
+					data: { navigation: 'completed', nextAction: 'lawcast_get_page_context' }
+				};
+			}),
+			tool('lawcast_open_notice', async (input) => {
+				guard(input.expectedViewId, true);
+				const destination = `/notices/${input.noticeNumber}`;
+				const href =
+					input.noticeNumber === detail.notice.num
+						? buildRevisionLink(input.revision ?? null)
+						: destination + (input.revision ? `?rev=${input.revision}` : '');
+				await goto(href);
+				await tick();
+				if (page.url.pathname !== destination || page.error || page.status >= 400 || data.loadError)
+					throw new ToolError('page_unavailable');
+				return result({ navigation: 'completed', nextAction: 'lawcast_get_page_context' });
+			}),
+			tool('lawcast_open_history', async (input, signal) => {
+				guard(input.expectedViewId, true);
+				if (input.offset !== undefined) {
+					if (!historyReady) throw new ToolError('history_needed');
+					return result(history(input.offset));
+				}
+				isChangeTimelineOpen = true;
+				await loadInitialHistory();
+				await tick();
+				if (signal.aborted) throw new ToolError('canceled');
+				guard(input.expectedViewId);
+				if (historyError || !historyReady) throw new ToolError('history_unavailable');
+				return result(history());
+			}),
+			tool('lawcast_load_older_history', async (input, signal) => {
+				guard(input.expectedViewId, true);
+				if (!isChangeTimelineOpen || !historyReady) throw new ToolError('history_needed');
+				if (historyLoading) throw new ToolError('busy');
+				if (!historyHasMore) throw new ToolError('history_boundary');
+				const previousCount = changes.items.length;
+				await loadOlderHistory();
+				if (signal.aborted) throw new ToolError('canceled');
+				guard(input.expectedViewId);
+				if (historyPageError) throw new ToolError('history_unavailable');
+				return result(history(previousCount));
+			}),
+			tool('lawcast_compare_revisions', async (input) => {
+				guard(input.expectedViewId, true);
+				if (!historyReady || historyLoading) throw new ToolError('history_needed');
+				if (input.fromRevision === input.toRevision) throw new ToolError('invalid_comparison');
+				if (!snapshotsByRevision[input.fromRevision] || !snapshotsByRevision[input.toRevision])
+					throw new ToolError('history_needed');
+				await updateCompareQuery(input.fromRevision, input.toRevision);
+				await tick();
+				if (
+					comparisonError ||
+					!isCompareMode ||
+					selectedFromRev !== input.fromRevision ||
+					selectedToRev !== input.toRevision ||
+					page.error ||
+					loadError
+				)
+					throw new ToolError('comparison_unavailable');
+				const changed = revisionDiffItems.filter((item) => item.changeType !== 'unchanged');
+				return result({
+					fromRevision: selectedFromRev,
+					toRevision: selectedToRev,
+					fromUrl: pageUrl + '?rev=' + selectedFromRev,
+					toUrl: pageUrl + '?rev=' + selectedToRev,
+					...comparisonExcerpts(changed)
+				});
+			})
+		]);
 	});
 </script>
 

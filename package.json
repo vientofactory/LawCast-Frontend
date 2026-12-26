@@ -1,6 +1,6 @@
 {
 	"name": "lawcast-frontend",
-	"version": "4.2.8",
+	"version": "4.3.0",
 	"description": "",
 	"author": "vientorepublic",
 	"private": true,
@@ -41,8 +41,10 @@
 		"test:license": "node --test scripts/license-metadata.test.ts",
 		"check:tests": "tsc --project tsconfig.tests.json && node node_modules/typescript-native/bin/tsc --project tsconfig.tests.json",
 		"test:unit": "node --test scripts/*.test.ts",
-		"test:e2e:all": "npm run test:unit && npm run check:design && node scripts/run-playwright.ts",
-		"check:design": "lawcast-design-check --project ."
+		"test:e2e:all": "npm run test:unit && npm run test:webmcp:server && npm run check:design && node scripts/run-playwright.ts",
+		"check:design": "lawcast-design-check --project .",
+		"test:e2e:webmcp": "playwright test --config playwright-configs/playwright.webmcp.config.ts && E2E_WEBMCP_SEMANTIC=1 playwright test --config playwright-configs/playwright.webmcp.config.ts",
+		"test:webmcp:server": "node --test scripts/integration/webmcp-ssr.spec.ts"
 	},
 	"repository": {
 		"type": "git",
@@ -90,7 +92,7 @@
 		"eslint-config-prettier": "^10.2.0",
 		"eslint-plugin-svelte": "^3.24.1",
 		"globals": "^17.15.0",
-		"lawcast-frontend-mcp": "file:vendor/lawcast-frontend-mcp-0.7.5.tgz",
+		"lawcast-frontend-mcp": "file:vendor/lawcast-frontend-mcp-0.7.8.tgz",
 		"lighthouse": "^13.8.0",
 		"miniflare": "^5.20261208.1",
 		"prettier": "3.9.10",

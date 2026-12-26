@@ -130,6 +130,12 @@ for (const route of values.routes.split(',')) {
 					cfCacheStatus: responseHeaders['cf-cache-status'],
 					cfRay: responseHeaders['cf-ray']
 				},
+				agenticBrowsing:
+					lhr.categories['agentic-browsing']?.auditRefs.map(({ id }) => ({
+						id,
+						score: lhr.audits[id].score,
+						mode: lhr.audits[id].scoreDisplayMode
+					})) ?? null,
 				scores: Object.fromEntries(
 					Object.entries(lhr.categories).map(([id, category]) => [id, category.score])
 				),
