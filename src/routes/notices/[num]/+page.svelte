@@ -34,7 +34,7 @@
 	import { afterNavigate, goto, refreshAll } from '$app/navigation';
 	import { page, navigating } from '$app/state';
 	import {
-		changeExcerpts,
+		comparisonExcerpts,
 		officialSource,
 		createViewTracker,
 		textChunk,
@@ -317,8 +317,12 @@
 		const position = backPosition ?? noticeListPosition(backLink, page.url);
 		if (!position) return;
 		event.preventDefault();
-		await goto(backLink, { reset: false });
-		await restoreNoticeListPosition(position);
+		await navigateToList(position);
+	}
+
+	async function navigateToList(position = backPosition ?? noticeListPosition(backLink, page.url)) {
+		await goto(backLink, { reset: !position });
+		if (position) await restoreNoticeListPosition(position);
 	}
 
 	function formatDateTime(value: string | null): string {
@@ -897,6 +901,7 @@
 			'lawcast_get_page_context',
 			'lawcast_open_notice',
 			'lawcast_read_notice',
+			'lawcast_return_to_results',
 			'lawcast_open_history',
 			'lawcast_load_older_history',
 			'lawcast_compare_revisions'
@@ -968,6 +973,7 @@
 			tool('lawcast_get_page_context', () =>
 				result({
 					page: 'notice',
+					resultsUrl: backLink,
 					capabilities: {
 						canLoadOlderHistory:
 							isChangeTimelineOpen && historyReady && !historyLoading && historyHasMore,
@@ -997,6 +1003,23 @@
 					sourceKind: summary ? 'stored_ai_summary' : 'archived_original',
 					...textChunk(text, input.offset, input.count)
 				});
+			}),
+			tool('lawcast_return_to_results', async (input) => {
+				guard(input.expectedViewId, true);
+				await navigateToList();
+				await tick();
+				if (
+					page.url.pathname !== '/notices' ||
+					page.error ||
+					page.status >= 400 ||
+					page.data.loadError
+				)
+					throw new ToolError('page_unavailable');
+				return {
+					status: 'ok',
+					url: page.url.pathname + page.url.search,
+					data: { navigation: 'completed', nextAction: 'lawcast_get_page_context' }
+				};
 			}),
 			tool('lawcast_open_notice', async (input) => {
 				guard(input.expectedViewId, true);
@@ -1060,14 +1083,7 @@
 					toRevision: selectedToRev,
 					fromUrl: pageUrl + '?rev=' + selectedFromRev,
 					toUrl: pageUrl + '?rev=' + selectedToRev,
-					totalChangedFields: changed.length,
-					fields: changed.slice(0, 20).map((item) => ({
-						field: item.fieldPath,
-						label: item.fieldLabel,
-						changeType: item.changeType,
-						...changeExcerpts(item.beforeValue, item.afterValue)
-					})),
-					truncated: changed.length > 20
+					...comparisonExcerpts(changed)
 				});
 			})
 		]);

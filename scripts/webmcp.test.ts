@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import {
 	createViewTracker,
 	changeExcerpts,
+	comparisonExcerpts,
 	officialSource,
 	outputSchema,
 	inputSchema,
@@ -39,6 +40,7 @@ const valid: Record<ToolName, object> = {
 		revision: 1
 	},
 	lawcast_read_notice: { expectedViewId: 'view', section: 'original', count: 4000 },
+	lawcast_return_to_results: { expectedViewId: 'view' },
 	lawcast_open_history: { expectedViewId: 'view' },
 	lawcast_load_older_history: { expectedViewId: 'view' },
 	lawcast_compare_revisions: { expectedViewId: 'view', fromRevision: 1, toRevision: 2 }
@@ -642,4 +644,32 @@ test('ignores navigator-only registration that can retain stale tools after garb
 		if (saved) Object.defineProperty(globalThis, 'navigator', saved);
 		else Reflect.deleteProperty(globalThis, 'navigator');
 	}
+});
+
+test('reports omitted fields and partial text independently and aggregates truncation honestly', () => {
+	const row = {
+		fieldPath: 'proposalReason',
+		fieldLabel: 'Reason',
+		changeType: 'modified',
+		beforeValue: 'A',
+		afterValue: 'B'
+	};
+	const complete = comparisonExcerpts([row]);
+	assert.equal(complete.truncated, false);
+	assert.equal(complete.fieldsTruncated, false);
+	assert.equal(complete.textTruncated, false);
+	const partial = comparisonExcerpts([{ ...row, beforeValue: 'A'.repeat(200) }]);
+	assert.equal(partial.truncated, true);
+	assert.equal(partial.fieldsTruncated, false);
+	assert.equal(partial.textTruncated, true);
+	assert.equal(partial.fields[0].before?.truncated, true);
+	const omitted = comparisonExcerpts(Array.from({ length: 21 }, () => row));
+	assert.equal(omitted.totalChangedFields, 21);
+	assert.equal(omitted.fields.length, 20);
+	assert.equal(omitted.fieldsTruncated, true);
+	assert.equal(omitted.textTruncated, false);
+	assert.equal(omitted.truncated, true);
+	const empty = comparisonExcerpts([]);
+	assert.equal(empty.truncated, false);
+	assert.equal(empty.fields.length, 0);
 });

@@ -24,7 +24,8 @@ const detailTools = [
 	'lawcast_load_older_history',
 	'lawcast_open_history',
 	'lawcast_open_notice',
-	'lawcast_read_notice'
+	'lawcast_read_notice',
+	'lawcast_return_to_results'
 ].sort();
 
 test.beforeEach(async ({ page }) => {
@@ -47,7 +48,7 @@ test.describe('WebMCP draft contract double regressions (not native certificatio
 		expect(await toolNames(page)).toEqual(boardTools);
 		await page.getByTestId('notice-detail-link-2210001').click();
 		await waitForTool(page, 'lawcast_read_notice');
-		expect(await toolNames(page)).toHaveLength(6);
+		expect(await toolNames(page)).toHaveLength(7);
 		expect((await context(page)).status).toBe('ok');
 		expect(await toolNames(page)).toEqual(detailTools);
 		await page.getByTestId('notice-detail-back-link').click();
@@ -58,6 +59,117 @@ test.describe('WebMCP draft contract double regressions (not native certificatio
 		await page.getByRole('link', { name: '홈', exact: true }).first().click();
 		await expect(page).toHaveURL(/\/$/);
 		await expect.poll(() => toolNames(page)).toEqual([]);
+	});
+
+	test('returns to the exact search scope with tools after revision navigation and can search again', async ({
+		page
+	}) => {
+		await installContractDouble(page);
+		const source =
+			'/notices?page=1&limit=10&searchMode=keyword&sortOrder=asc&digest=1&noticeNums=2210001,2210002';
+		await page.goto(source);
+		const board = await context(page);
+		await callTool(page, 'lawcast_open_notice', {
+			expectedViewId: board.viewId,
+			noticeNumber: 2210001
+		});
+		await waitForTool(page, 'lawcast_return_to_results');
+		let detail = await context(page);
+		expect((detail.data as { resultsUrl: string }).resultsUrl).toBe(source);
+		await callTool(page, 'lawcast_open_notice', {
+			expectedViewId: detail.viewId,
+			noticeNumber: 2210001,
+			revision: 1
+		});
+		detail = await context(page);
+		await page.evaluate(() => {
+			const field = document.createElement('textarea');
+			field.dataset.testid = 'external-dirty-draft';
+			field.value = 'draft';
+			document.querySelector('main')!.append(field);
+		});
+		expect(
+			await callTool(page, 'lawcast_return_to_results', { expectedViewId: detail.viewId })
+		).toMatchObject({ code: 'pending_user_input' });
+		await page.getByTestId('external-dirty-draft').evaluate((el) => el.remove());
+		expect(
+			await callTool(page, 'lawcast_return_to_results', { expectedViewId: board.viewId })
+		).toMatchObject({ code: 'stale_view' });
+		expect(
+			await callTool(page, 'lawcast_return_to_results', { expectedViewId: detail.viewId })
+		).toMatchObject({
+			status: 'ok',
+			data: { navigation: 'completed', nextAction: 'lawcast_get_page_context' }
+		});
+		await expect(page).toHaveURL(new URL(source, page.url()).href);
+		const returned = await context(page);
+		expect(returned.data).toMatchObject({
+			scope: { digest: true, restricted: true },
+			filters: { mode: 'keyword', sortOrder: 'asc' }
+		});
+		expect(await toolNames(page)).toEqual(boardTools);
+		expect(
+			(
+				await callTool(page, 'lawcast_search_notices', {
+					expectedViewId: returned.viewId,
+					query: '보호'
+				})
+			).status
+		).toBe('ok');
+	});
+
+	for (const width of [390, 1440]) {
+		test(`restores the saved results reading position through the return tool at ${width}px`, async ({
+			page
+		}) => {
+			await page.setViewportSize({ width, height: 900 });
+			await installContractDouble(page);
+			await page.goto('/notices?page=1&limit=10&sortOrder=asc&isDone=false&searchMode=keyword');
+			const board = await context(page);
+			const link = page.getByTestId('notice-detail-link-2210003');
+			await page.evaluate(() => document.fonts.ready);
+			await link.evaluate((node) => scrollTo(0, scrollY + node.getBoundingClientRect().top - 200));
+			await expect(page.getByTestId('site-header')).toHaveAttribute('data-compact', 'true');
+			await page.getByTestId('site-header').evaluate(async (node) => {
+				await new Promise<void>((resolve) =>
+					requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+				);
+				await Promise.all(
+					node
+						.getAnimations({ subtree: true })
+						.map((animation) => animation.finished.catch(() => {}))
+				);
+			});
+			const before = (await link.boundingBox())!.y;
+			expect(
+				(
+					await callTool(page, 'lawcast_open_notice', {
+						expectedViewId: board.viewId,
+						noticeNumber: 2210003
+					})
+				).status
+			).toBe('ok');
+			const detail = await context(page);
+			expect(
+				(await callTool(page, 'lawcast_return_to_results', { expectedViewId: detail.viewId }))
+					.status
+			).toBe('ok');
+			await expect
+				.poll(async () => Math.abs((await link.boundingBox())!.y - before))
+				.toBeLessThan(3);
+		});
+	}
+
+	test('returns from a directly opened detail to a same-origin default board', async ({ page }) => {
+		await installContractDouble(page);
+		await page.goto('/notices/2210001');
+		const detail = await context(page);
+		expect((detail.data as { resultsUrl: string }).resultsUrl).toBe('/notices');
+		expect(
+			(await callTool(page, 'lawcast_return_to_results', { expectedViewId: detail.viewId })).status
+		).toBe('ok');
+		await expect(page).toHaveURL(/\/notices$/);
+		expect(await toolNames(page)).toEqual(boardTools);
 	});
 
 	test('does not fetch history on registration and reads loaded board data without requests', async ({
@@ -278,7 +390,7 @@ test.describe('WebMCP draft contract double regressions (not native certificatio
 		page
 	}) => {
 		await installContractDouble(page);
-		await page.goto('/notices/2210001');
+		await page.goto('/notices/2210004');
 		const current = await context(page);
 		expect(
 			await callTool(page, 'lawcast_compare_revisions', {
@@ -312,6 +424,19 @@ test.describe('WebMCP draft contract double regressions (not native certificatio
 				expect.objectContaining({ before: expect.any(Object), after: expect.any(Object) })
 			])
 		});
+		const diff = result.data as {
+			fields: { before: { truncated: boolean } | null; after: { truncated: boolean } | null }[];
+			textTruncated: boolean;
+			fieldsTruncated: boolean;
+			truncated: boolean;
+			totalChangedFields: number;
+		};
+		expect(diff.textTruncated).toBe(
+			diff.fields.some((field) => field.before?.truncated || field.after?.truncated)
+		);
+		expect(diff.fieldsTruncated).toBe(diff.totalChangedFields > diff.fields.length);
+		expect(diff.truncated).toBe(diff.textTruncated || diff.fieldsTruncated);
+		expect(diff.textTruncated).toBe(true);
 		await expect(page.getByTestId('revision-comparison')).toBeVisible();
 		await expect(page.getByTestId('compare-from-select')).toHaveValue('1');
 		await expect(page.getByTestId('compare-to-select')).toHaveValue('2');

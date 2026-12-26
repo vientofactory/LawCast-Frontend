@@ -57,3 +57,18 @@ Svelte 페이지, 백엔드 API와 SSR 구현은 변경하지 않았다. fronten
 | /notices/2210001 |              0.0320 |            0.0507 |
 
 조합별 3회, 총 12회 모두 Agentic Browsing 점수는 1.0이었다. 접근성 트리, llms.txt와 도구 스키마 검증은 통과했다. ARD는 평가 비대상이고 등록 도구 목록은 정보성 항목이다. 과거 운영 페이지의 CLS 0.144가 해결됐다는 증거는 아니다.
+
+## 실사용 후속: 목록 복귀와 비교 범위
+
+`lawcast_return_to_results({ expectedViewId })`는 상세 화면의 기존 목록 링크와 읽기 위치 복구 경로를 재사용한다. 임의의 URL을 입력받지 않으며, 검색어·필터·digest 범위를 보존한 동일 출처의 목록으로 돌아온다. 작성 중인 입력이나 모달이 있으면 이동하지 않는다. 상세 문맥의 `resultsUrl`로 목적지를 확인할 수 있고, 완료 후 `lawcast_get_page_context`를 호출하면 목록 도구를 다시 발견할 수 있다. 등록 도구는 목록 5종, 상세 7종이며 전체 고유 도구는 10종이다.
+
+비교 응답의 `fieldsTruncated`는 생략된 변경 필드가 있음을, `textTruncated`는 반환된 필드의 before/after 중 잘린 텍스트가 있음을 뜻한다. 상위 `truncated`는 두 값의 OR다. 잘린 비교 발췌만으로 실질적인 법률 내용 변경을 단정하지 말고, `fromRevision`·`toRevision`을 `lawcast_open_notice`로 각각 열어 `lawcast_read_notice(section: 'original')`의 `nextOffset`으로 원문을 확인한다.
+
+실행 중인 개발 서버에서 Chrome 159의 외부 CDP 클라이언트로 `WebMCP.toolsAdded`의 식별자를 받아 `WebMCP.invokeTool`을 호출했다. 페이지 내부 실행 함수나 데이터 대역을 사용하지 않았으며, 총 14회 모두 Completed와 `status: ok`를 반환했다.
+
+- 이전에 폴백됐던 “AI 에이전트가 개인정보를 대신 처리할 때 규제 특례를 주는 법안” 질문은 이제 폴백 없이 의미검색 20건을 반환했다. 1위는 기록 2223916이며, 의견수렴 중 필터를 추가하면 1건이었다.
+- 상세·버전 비교에서 새 복귀 도구를 호출하자 검색 URL과 의미검색 모드를 보존한 목록으로 돌아왔고, 바로 다음 문맥·재검색 호출이 성공했다. 도구 수는 5→7→5였다.
+- 비교 응답은 `fieldsTruncated: false`, `textTruncated: true`, `truncated: true`로 관찰됐다.
+- “이용자 대신 여러 서비스에 접속하는 자동 비서의 정보 수집과 동의를 한시적으로 허용하는 법”이라는 다른 표현도 폴백 없이 의미검색 20건을 반환했으며 같은 법안은 3위였다. 유사도 순위가 정확한 법률 해석을 보장하지는 않는다.
+
+이 실행의 로컬 증거는 `/private/tmp/lawcast-webmcp-improvements/native-usage.json`과 `semantic-results.png`다. 서버·검색엔진 설정은 변경하지 않았다. 상용 에이전트의 권한 요청·철회 UX 인증과는 별개다.
