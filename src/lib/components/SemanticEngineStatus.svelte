@@ -81,14 +81,14 @@
 
 <div
 	bind:this={root}
-	class="fixed right-4 z-40 flex flex-col items-end gap-2"
+	class="fixed right-4 z-1001 flex flex-col items-end gap-2"
 	style="bottom: calc(var(--lc-app-nav-height, 0px) + var(--lc-consent-banner-height, 0px) + 1rem);"
 	data-testid={testIdPrefix}
 >
 	{#if open}
 		<div
 			id={panelId}
-			class="lc-panel-card w-72 rounded-xl border p-4"
+			class="lc-engine-status-panel lc-panel-card w-72 rounded-xl border p-4"
 			role="region"
 			aria-labelledby={`${testIdPrefix}-heading`}
 			data-testid={`${testIdPrefix}-panel`}
@@ -153,7 +153,7 @@
 	{/if}
 	<button
 		type="button"
-		class="lc-panel-card flex min-h-9 cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-xs transition-all duration-200 hover:-translate-y-0.5 hover:opacity-100"
+		class="lc-panel-card flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-xs transition-all duration-200 hover:-translate-y-0.5 hover:opacity-100"
 		aria-expanded={open}
 		aria-controls={open ? panelId : undefined}
 		data-testid={`${testIdPrefix}-trigger`}

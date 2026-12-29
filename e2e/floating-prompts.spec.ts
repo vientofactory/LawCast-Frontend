@@ -199,3 +199,66 @@ test('defers optional prompts during editing, comparison and modal use without h
 	await expect(page.getByTestId('app-offline-status')).toBeVisible();
 	await context.setOffline(false);
 });
+
+for (const theme of ['light', 'dark']) {
+	test(`keeps peripheral controls above mobile navigation in ${theme}`, async ({ page }, info) => {
+		await page.setViewportSize({ width: 390, height: 500 });
+		await page.addInitScript((theme) => {
+			localStorage.setItem('lawcast-theme', theme);
+			localStorage.setItem('lawcast-cookie-consent', 'declined');
+			localStorage.setItem('lawcast-pwa-dismissed-at', String(Date.now()));
+		}, theme);
+		await page.route('https://www.googletagmanager.com/**', (route) => route.fulfill({ body: '' }));
+		await page.goto('/notices');
+		await expect(page.locator('html')).toHaveAttribute('data-app-display', 'browser');
+		const nav = page.getByTestId('app-navigation');
+		const cookie = page.getByTestId('cookie-settings-button');
+		const engine = page.getByTestId('notices-engine-status-trigger');
+		await expect(cookie).toBeVisible();
+		await expect(engine).toBeVisible();
+		await expect(async () => {
+			const bar = (await nav.boundingBox())!;
+			for (const control of [cookie, engine]) {
+				const box = (await control.boundingBox())!;
+				expect(box.y + box.height).toBeLessThanOrEqual(bar.y - 8);
+			}
+		}).toPass();
+		await page.getByTestId('app-nav--discussions').click();
+		await expect(page).toHaveURL(/\/discussions$/);
+		await page.getByTestId('app-nav--notices').click();
+		await expect(page).toHaveURL(/\/notices$/);
+		await expect(async () => {
+			const bar = (await nav.boundingBox())!;
+			for (const control of [cookie, engine]) {
+				const box = (await control.boundingBox())!;
+				expect(box.y + box.height).toBeLessThanOrEqual(bar.y - 8);
+			}
+		}).toPass({ timeout: 5000 });
+		await page.screenshot({ path: info.outputPath('peripheral-controls.png') });
+		await page.setViewportSize({ width: 390, height: 320 });
+		await cookie.click();
+		const banner = page.getByTestId('cookie-consent-banner');
+		await expect(banner).toBeVisible();
+		const bannerCard = banner.locator('.lc-cookie-consent-card');
+		expect((await bannerCard.boundingBox())!.y).toBeGreaterThanOrEqual(8);
+		await page.getByTestId('cookie-consent-decline').click();
+		await expect(banner).toHaveCount(0);
+		await engine.click();
+		const panel = page.getByTestId('notices-engine-status-panel');
+		await expect(panel).toBeVisible();
+		const box = (await panel.boundingBox())!;
+		expect(box.y).toBeGreaterThanOrEqual(8);
+		expect(box.x).toBeGreaterThanOrEqual(0);
+		const close = page.getByTestId('notices-engine-status-close');
+		expect(
+			await close.evaluate((node) => {
+				const box = node.getBoundingClientRect();
+				return node.contains(
+					document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
+				);
+			})
+		).toBe(true);
+		await close.click();
+		await expect(panel).toHaveCount(0);
+	});
+}

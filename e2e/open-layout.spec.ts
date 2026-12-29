@@ -322,6 +322,13 @@ for (const width of [320, 390, 820, 1440]) {
 					theme === 'light' ? 'rgb(215, 216, 212)' : 'rgb(80, 82, 83)'
 				);
 			}
+			await expect(first.locator('.agent-summary-card')).toBeVisible();
+			expect(
+				await first.locator('.agent-summary-card').evaluate((node) => node.closest('details'))
+			).toBeNull();
+			await expect(first.locator('details, summary')).toHaveCount(0);
+			await expect(first.locator('[data-testid^="notice-change-count-"]')).toBeVisible();
+			await expect(first.locator('.agent-summary-card')).toBeVisible();
 			await expect(first.locator('.agent-summary-card')).toHaveCSS(
 				'background-color',
 				theme === 'light' ? 'rgb(243, 243, 241)' : 'rgb(51, 52, 53)'
@@ -1609,7 +1616,8 @@ for (const width of [320, 390, 820, 1440]) {
 			const nav = page.getByTestId('notices-pagination');
 			await expect(nav).toBeVisible();
 			await nav.scrollIntoViewIfNeeded();
-			const current = nav.locator('.lc-pagination-active:visible');
+			const compact = width <= 390;
+			const current = nav.locator('[aria-current="page"]:visible');
 			await expect(current).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
 			await expect(current).toHaveCSS('border-left-width', '0px');
 			await expect(current).toHaveAttribute('aria-current', 'page');
@@ -1636,13 +1644,20 @@ for (const width of [320, 390, 820, 1440]) {
 			await expect(next).toBeFocused();
 			await next.press('Enter');
 			await expect(page).toHaveURL(/page=2/);
-			await expect(nav.locator('[aria-current="page"]:visible')).toHaveText('2');
-			await nav.getByRole('link', { name: '1페이지로 이동', exact: true }).click();
+			await expect(current).toHaveText(compact ? '2 / 2' : '2');
+			await nav
+				.getByRole('link', { name: compact ? '첫 페이지로 이동' : '1페이지로 이동', exact: true })
+				.click();
 			await expect(page).toHaveURL(/page=1/);
 			await expect(nav.getByRole('link', { name: '이전 페이지로 이동', exact: true })).toHaveCount(
 				0
 			);
-			await nav.getByRole('link', { name: '2페이지로 이동', exact: true }).click();
+			await nav
+				.getByRole('link', {
+					name: compact ? '마지막 페이지로 이동' : '2페이지로 이동',
+					exact: true
+				})
+				.click();
 			await expect(page).toHaveURL(/page=2/);
 			await expect(nav.getByRole('link', { name: '다음 페이지로 이동', exact: true })).toHaveCount(
 				0

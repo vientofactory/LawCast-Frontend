@@ -1,3 +1,7 @@
+<script module lang="ts">
+	let navigationOwner: HTMLElement | undefined;
+</script>
+
 <script lang="ts">
 	import { useMobileTools } from '#lib/utils/mobile-tools.svelte.ts';
 	const tools = useMobileTools();
@@ -21,8 +25,7 @@
 		faMoon,
 		faSun,
 		faBell,
-		faChartBar,
-		faXmark
+		faChartBar
 	} from '@fortawesome/free-solid-svg-icons';
 	import { FontAwesomeIcon } from '@fortawesome/svelte-fontawesome';
 
@@ -147,9 +150,64 @@
 		};
 	}
 
+	function navigationPressFeedback(node: HTMLElement) {
+		let pressed: HTMLElement | undefined;
+		const clear = () => {
+			pressed?.removeAttribute('data-pressed');
+			pressed = undefined;
+		};
+		const start = (event: PointerEvent) => {
+			clear();
+			if (!event.isPrimary || event.button !== 0) return;
+			const control =
+				event.target instanceof Element ? event.target.closest<HTMLElement>('a,button') : null;
+			if (
+				!control ||
+				control.parentElement !== node ||
+				control.matches(':disabled,[aria-disabled="true"]')
+			)
+				return;
+			pressed = control;
+			control.dataset.pressed = 'true';
+		};
+		const move = (event: PointerEvent) => {
+			if (!pressed) return;
+			const box = pressed.getBoundingClientRect();
+			if (
+				event.clientX < box.left ||
+				event.clientX > box.right ||
+				event.clientY < box.top ||
+				event.clientY > box.bottom
+			)
+				clear();
+		};
+		// Native touch can defer :active until release; preserve native navigation and gestures.
+		node.addEventListener('pointerdown', start);
+		node.addEventListener('pointermove', move);
+		node.addEventListener('pointerleave', clear);
+		node.addEventListener('dragstart', clear);
+		window.addEventListener('pointerup', clear, true);
+		window.addEventListener('pointercancel', clear, true);
+		window.addEventListener('blur', clear);
+		return {
+			destroy() {
+				clear();
+				node.removeEventListener('pointerdown', start);
+				node.removeEventListener('pointermove', move);
+				node.removeEventListener('pointerleave', clear);
+				node.removeEventListener('dragstart', clear);
+				window.removeEventListener('pointerup', clear, true);
+				window.removeEventListener('pointercancel', clear, true);
+				window.removeEventListener('blur', clear);
+			}
+		};
+	}
+
 	function reserveAppNavigation(node: HTMLElement) {
 		const root = document.documentElement;
+		navigationOwner = node;
 		const update = () => {
+			if (navigationOwner !== node) return;
 			const rect = node.getBoundingClientRect();
 			// Reserve the floating surface and its bottom gap, not only the painted bar.
 			const height = `${rect.height > 0 ? Math.max(0, window.innerHeight - rect.top) : 0}px`;
@@ -164,7 +222,11 @@
 			destroy() {
 				observer.disconnect();
 				window.removeEventListener('resize', update);
-				root.style.removeProperty('--lc-app-nav-height');
+				// An outgoing route must not clear the incoming header's reservation.
+				if (navigationOwner === node) {
+					navigationOwner = undefined;
+					root.style.removeProperty('--lc-app-nav-height');
+				}
 			}
 		};
 	}
@@ -286,6 +348,7 @@
 	aria-label="앱 메뉴"
 	data-testid="app-navigation"
 	use:reserveAppNavigation
+	use:navigationPressFeedback
 >
 	{#if tools?.enabled && tools.reader}
 		{@render (tools.comparison ?? tools.reader)()}
@@ -304,7 +367,6 @@
 					data-testid="app-compare-clear"
 					onclick={() => tools?.comparisonExit?.()}
 				>
-					<FontAwesomeIcon icon={faXmark} class="h-5 w-5" />
 					<span>비교 해제</span>
 				</button>
 			{:else}
@@ -315,9 +377,9 @@
 						? '검색과 필터로 이동'
 						: undefined}
 					aria-current={isActive(item.href) ? 'page' : undefined}
+					aria-label={item.label}
 					data-testid={`app-nav-${item.href.replace(/[/]+/g, '-')}`}
 				>
-					<FontAwesomeIcon icon={item.icon} class="h-5 w-5" />
 					<span>{item.label}</span>
 				</a>
 			{/if}
@@ -329,7 +391,7 @@
 			aria-controls="mobile-menu-panel"
 			data-testid="app-nav-more"
 		>
-			<FontAwesomeIcon icon={faBars} class="h-5 w-5" /><span>더보기</span>
+			<span>더보기</span>
 		</button>
 	{/if}
 </nav>
@@ -464,18 +526,19 @@
 		border: 1px solid var(--lc-border-soft);
 		border-radius: 0.5rem;
 		background: var(--lc-surface-elevated);
-		padding: 0.25rem;
+		padding: 0.125rem;
 	}
 	.lc-app-navigation > :global(:is(a, button)) {
 		display: flex;
 		flex: 1;
 		min-width: 0;
-		min-height: 3.5rem;
-		flex-direction: column;
+		min-height: 48px;
+		flex-direction: row;
 		align-items: center;
 		justify-content: center;
 		gap: 0.25rem;
 		border: 0;
+		border-radius: 0.5rem;
 		border-bottom: 2px solid transparent;
 		background: transparent;
 		color: var(--lc-text-secondary);
@@ -483,10 +546,18 @@
 		text-align: center;
 		cursor: pointer;
 	}
-	.lc-app-navigation > a[aria-current='page'] {
+	.lc-app-navigation > :is(a[aria-current='page'], button[aria-expanded='true']) {
 		color: var(--lc-text-accent);
 		border-bottom-color: currentColor;
 	}
+
+	.lc-app-navigation
+		> :global(:is(a, button):focus-visible:active:not(:disabled):not([aria-disabled='true'])),
+	.lc-app-navigation > :global([data-pressed='true']),
+	.lc-app-navigation > button[aria-expanded='true'] {
+		background: var(--lc-surface-hover);
+	}
+
 	a {
 		text-decoration: none;
 		color: inherit;

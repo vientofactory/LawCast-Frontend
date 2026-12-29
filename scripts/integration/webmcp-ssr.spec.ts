@@ -5,6 +5,7 @@ import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { parse } from 'svelte/compiler';
 import { performance } from 'node:perf_hooks';
 import { isolatePlaywright } from '../isolate-playwright.ts';
 import type { NoticeChangeTimelineResponse } from '../../src/lib/types/api.ts';
@@ -38,9 +39,6 @@ type Measurement = {
 
 const source = resolve(import.meta.dirname, '../..');
 const reportDirectory = join(source, 'test-results/webmcp-server');
-const baselineRef = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: source, encoding: 'utf8' });
-assert.equal(baselineRef.status, 0, 'A checkout with a baseline HEAD is required');
-const baselineSha = baselineRef.stdout.trim();
 const fixedNow = Date.parse('2026-12-22T00:00:00.000Z');
 const originalRandom = Math.random;
 const originalFetch = globalThis.fetch;
@@ -122,12 +120,39 @@ before(
 		);
 		const pages = ['src/routes/notices/+page.svelte', 'src/routes/notices/[num]/+page.svelte'];
 		for (const file of pages) {
-			const original = spawnSync('git', ['show', `${baselineSha}:${file}`], {
-				cwd: source,
-				encoding: 'utf8'
-			});
-			assert.equal(original.status, 0, `Missing baseline source: ${file}`);
-			writeFileSync(join(workspace.project, file), original.stdout);
+			// Hold the UI constant even when the candidate intentionally changes SSR markup.
+			const path = join(workspace.project, file);
+			const current = readFileSync(path, 'utf8');
+			const script = parse(current, { modern: true }).instance;
+			assert.ok(script);
+			const statements = script.content.body
+				.map((node) => {
+					assert.ok('start' in node && typeof node.start === 'number');
+					assert.ok('end' in node && typeof node.end === 'number');
+					return { node, start: node.start, end: node.end };
+				})
+				.filter(({ node, start, end }) => {
+					if (node.type === 'ImportDeclaration')
+						return String(node.source.value).startsWith('#lib/webmcp/');
+					return (
+						node.type === 'ExpressionStatement' &&
+						node.expression.type === 'CallExpression' &&
+						node.expression.callee.type === 'Identifier' &&
+						node.expression.callee.name === 'onMount' &&
+						current.slice(start, end).includes('return registerTools(')
+					);
+				});
+			assert.equal(
+				statements.filter(({ node }) => node.type === 'ExpressionStatement').length,
+				1,
+				`Expected one WebMCP registration in ${file}`
+			);
+			let control = current;
+			for (const { start, end } of statements.reverse()) {
+				control = control.slice(0, start) + control.slice(end);
+			}
+			assert.doesNotMatch(control, /registerTools|#lib\/webmcp\//);
+			writeFileSync(path, control);
 		}
 		const baselineDirectory = runBuild(workspace.project, 'baseline');
 		for (const file of pages) cpSync(join(source, file), join(workspace.project, file));
@@ -154,9 +179,8 @@ after(() => {
 		JSON.stringify(
 			{
 				kind: 'in-process SvelteKit Request/Response SSR; no TCP, browser, hydration or native WebMCP',
-				baselineSha,
 				baselineChange:
-					'Only the two notice page components are restored from baseline HEAD; all other current source is identical',
+					'Only WebMCP imports and registration callbacks are removed from the current notice pages',
 				fixture:
 					'existing UI mock; fixed build version, public clock and example-query draw; no live backend',
 				requestCount,

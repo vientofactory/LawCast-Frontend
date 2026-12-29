@@ -141,7 +141,7 @@
 		class="lc-cookie-consent pointer-events-none fixed inset-x-0 bottom-0 z-[9990] flex justify-center px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:justify-end sm:px-6 sm:pb-6"
 	>
 		<div
-			class="lc-cookie-consent-card pointer-events-auto max-h-[calc(100dvh-4rem)] w-full max-w-lg overflow-y-auto rounded-2xl border border-[var(--lc-border-soft)] bg-[var(--lc-surface-elevated)] p-4 sm:max-w-md sm:p-5"
+			class="lc-cookie-consent-card pointer-events-auto max-h-[calc(var(--lc-viewport-height,100dvh)-var(--lc-app-nav-height,0px)-1.5rem)] w-full max-w-lg overflow-y-auto rounded-2xl border border-[var(--lc-border-soft)] bg-[var(--lc-surface-elevated)] p-4 sm:max-w-md sm:p-5"
 		>
 			<p class="lc-text-secondary text-sm leading-relaxed">
 				LawCast는 서비스 개선을 위해 익명으로 방문 기록을 수집합니다. 동의하시면 방문한 페이지 등의

@@ -9,6 +9,16 @@ export default defineConfig({
 		{
 			name: 'analytics-consent',
 			use: { baseURL: 'http://localhost:5193', ...devices['Desktop Chrome'] }
+		},
+		{
+			name: 'firefox-peripheral',
+			grep: /keeps peripheral/,
+			use: { baseURL: 'http://localhost:5193', ...devices['Desktop Firefox'], hasTouch: true }
+		},
+		{
+			name: 'webkit-peripheral',
+			grep: /keeps peripheral/,
+			use: { baseURL: 'http://localhost:5193', ...devices['iPhone 13'] }
 		}
 	],
 	webServer: {
@@ -17,6 +27,7 @@ export default defineConfig({
 		reuseExistingServer: false,
 		env: {
 			DIFFCHAIN_UI_MOCK: '1',
+			PUBLIC_SEMANTIC_SEARCH_ENABLED: '1',
 			PUBLIC_GTM_CONTAINER_ID: 'GTM-TEST123'
 		}
 	}
