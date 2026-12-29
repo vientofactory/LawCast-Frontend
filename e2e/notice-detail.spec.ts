@@ -16,6 +16,21 @@ const mockEnabled = ['1', 'true', 'yes', 'on'].includes(
 );
 
 test.describe('Notice Detail Page', () => {
+	if (mockEnabled) {
+		for (const width of [390, 768, 1366]) {
+			test(`renders the archived whitespace of each revision at ${width}px`, async ({ page }) => {
+				await page.setViewportSize({ width, height: 860 });
+				const reason = page.getByTestId('notice-detail-proposal-reason');
+				await page.goto('/notices/2298702');
+				await expect(reason).toHaveCSS('white-space', 'pre-wrap');
+				expect(await reason.textContent()).toContain('위해\n\n  준비한');
+				expect(await reason.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+				await page.goto('/notices/2298702?rev=1');
+				await expect(reason).toHaveCSS('white-space', 'pre-wrap');
+				expect(await reason.textContent()).toContain('위해 준비한');
+			});
+		}
+	}
 	test('renders with valid notice number', async ({ page }) => {
 		const notice = await discoverFirstNotice(page);
 		if (!notice) {

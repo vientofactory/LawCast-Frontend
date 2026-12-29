@@ -342,6 +342,12 @@ function buildMockNoticeDetail(noticeNum: number, requestedRev?: number): Notice
 	const resolvedRev = requestedRev && requestedRev > 0 ? requestedRev : null;
 	const headRev = record.notice.revision.headRev;
 	const isHistorical = resolvedRev !== null && resolvedRev < headRev;
+	if (noticeNum === 2298702 && !isHistorical) {
+		record.originalContent.proposalReason = record.originalContent.proposalReason.replace(
+			'위해 준비한',
+			'위해\n\n  준비한'
+		);
+	}
 	const lifecycleStatus =
 		resolvedRev !== null && resolvedRev < headRev
 			? 'active'

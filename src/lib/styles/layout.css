@@ -451,6 +451,8 @@
 	margin-block: 1.5rem;
 }
 .lc-reading-content [data-testid='notice-detail-proposal-reason'] {
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
 	font-size: 1rem;
 	line-height: 1.9;
 }
