@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import * as env from '$app/env/public';
 	import BrandLogo from '#lib/components/BrandLogo.svelte';
 	import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
@@ -52,8 +53,9 @@
 
 	let {
 		frontendVersion = 'unknown',
-		backendVersion = 'unknown'
-	}: { frontendVersion?: string; backendVersion?: string } = $props();
+		backendVersion = 'unknown',
+		cookieSettings
+	}: { frontendVersion?: string; backendVersion?: string; cookieSettings?: Snippet } = $props();
 
 	const profileLinkClass =
 		'group inline-flex size-11 items-center justify-center rounded-lg text-(--lc-text-secondary) motion-safe:transition-colors hover:bg-(--lc-surface-hover) focus-visible:bg-(--lc-surface-hover) focus-visible:outline-2 focus-visible:outline-(--lc-text-accent)';
@@ -114,6 +116,7 @@
 						data-testid="footer-legal">법적 고지</a
 					>
 				</p>
+				{@render cookieSettings?.()}
 				<p class="lc-text-secondary text-sm">
 					<a href="/status" class="lc-link" data-testid="footer-status">시스템 상태</a>
 				</p>

@@ -77,6 +77,8 @@ test('serves the legal notice with sources in server-rendered HTML', async ({ re
 
 test('footer opens legal notice and all footnotes resolve with return links', async ({ page }) => {
 	await page.goto('/license');
+	await expect(page.getByTestId('cookie-settings-button')).toHaveCount(0);
+	await expect(page.getByTestId('cookie-consent-banner')).toHaveCount(0);
 	await expect(page.locator('footer')).not.toContainText('퍼블릭 도메인');
 	await page.getByTestId('footer-legal').click();
 	await expect(page).toHaveURL(/\/legal$/);

@@ -469,17 +469,16 @@ test.describe('Semantic Search UI', () => {
 		const appNavigation = page.getByTestId('app-navigation');
 		await expect(async () => {
 			const bar = (await appNavigation.boundingBox())!;
-			for (const control of [toggle, page.getByTestId('semantic-search-engine-status-trigger')]) {
-				const box = (await control.boundingBox())!;
-				expect(box.y + box.height).toBeLessThanOrEqual(bar.y);
-				const ownsContact = await control.evaluate((node) => {
-					const box = node.getBoundingClientRect();
-					return node.contains(
-						document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
-					);
-				});
-				expect(ownsContact).toBe(true);
-			}
+			await expect(page.getByTestId('semantic-search-engine-status-trigger')).toBeHidden();
+			const box = (await toggle.boundingBox())!;
+			expect(box.y + box.height).toBeLessThanOrEqual(bar.y);
+			const ownsContact = await toggle.evaluate((node) => {
+				const box = node.getBoundingClientRect();
+				return node.contains(
+					document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
+				);
+			});
+			expect(ownsContact).toBe(true);
 		}).toPass();
 		await page.screenshot({ path: test.info().outputPath('mobile-peripheral-clearance.png') });
 		await toggle.click();

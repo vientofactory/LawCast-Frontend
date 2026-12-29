@@ -62,6 +62,23 @@ for (const theme of ['light', 'dark']) {
 			const nav = page.getByTestId('app-navigation');
 			const current = page.getByTestId('app-nav--notices');
 			const currentColor = await current.evaluate((node) => getComputedStyle(node).color);
+			await nav.screenshot({ path: info.outputPath('navigation-idle.png') });
+			await expect(current).toHaveCSS('border-bottom-width', '0px');
+			await expect(current).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+			const releaseDuration = await current.evaluate((node) => {
+				const style = getComputedStyle(node);
+				return style.transitionProperty === 'none'
+					? 0
+					: Math.max(...style.transitionDuration.split(',').map((value) => parseFloat(value)));
+			});
+			if (reducedMotion === 'reduce') {
+				await expect(current).toHaveCSS('transition-property', 'none');
+				expect(releaseDuration).toBe(0);
+			} else {
+				expect(releaseDuration).toBeGreaterThanOrEqual(0.15);
+				expect(releaseDuration).toBeLessThanOrEqual(0.25);
+			}
+
 			for (const control of await nav.locator('a,button').all()) {
 				const box = (await control.boundingBox())!;
 				const idle = await control.evaluate((node) => getComputedStyle(node).backgroundColor);
@@ -77,6 +94,7 @@ for (const theme of ['light', 'dark']) {
 					await expect(current).toHaveCSS('color', currentColor);
 					if (await control.getAttribute('aria-controls')) {
 						await page.screenshot({ path: info.outputPath('pressed.png'), fullPage: true });
+						await nav.screenshot({ path: info.outputPath('navigation-pressed.png') });
 					}
 				} finally {
 					await page.mouse.move(1, 1);
@@ -101,7 +119,31 @@ for (const theme of ['light', 'dark']) {
 						.poll(() => more.evaluate((node) => getComputedStyle(node).backgroundColor))
 						.not.toBe(idle);
 					await page.screenshot({ path: info.outputPath('trusted-touch.png'), fullPage: true });
+					await more.evaluate((node) => {
+						window.addEventListener(
+							'pointercancel',
+							() => {
+								void getComputedStyle(node).backgroundColor;
+								const transition = node
+									.getAnimations()
+									.find(
+										(animation) =>
+											animation instanceof CSSTransition &&
+											animation.transitionProperty === 'background-color'
+									);
+								node.setAttribute(
+									'data-release-duration',
+									String(transition?.effect?.getTiming().duration ?? 0)
+								);
+							},
+							{ once: true, capture: true }
+						);
+					});
 					await cdp.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
+					const animatedRelease = Number(await more.getAttribute('data-release-duration'));
+					if (reducedMotion === 'reduce') expect(animatedRelease).toBe(0);
+					else expect(animatedRelease).toBeGreaterThanOrEqual(150);
+
 					await expect(more).toHaveCSS('background-color', idle);
 					await expect(page.getByTestId('mobile-navigation')).toBeHidden();
 					await cdp.send('Input.dispatchTouchEvent', {

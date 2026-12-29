@@ -13,6 +13,7 @@
 	 * count, last index update, last refresh run). A small pill keeps it out of
 	 * the way of casual readers while the details stay one click away.
 	 *
+	 * Phone viewports hide the control without disabling its shared readiness read.
 	 * The widget owns the single health request. `health`, `loading` and `error`
 	 * are bindable so a page that also displays a readiness notice (the
 	 * semantic search page) can read this fetch instead of issuing a second one;
@@ -81,7 +82,7 @@
 
 <div
 	bind:this={root}
-	class="fixed right-4 z-1001 flex flex-col items-end gap-2"
+	class="fixed right-4 z-1001 hidden flex-col items-end gap-2 md:flex"
 	style="bottom: calc(var(--lc-app-nav-height, 0px) + var(--lc-consent-banner-height, 0px) + 1rem);"
 	data-testid={testIdPrefix}
 >

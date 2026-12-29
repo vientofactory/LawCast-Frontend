@@ -1386,14 +1386,6 @@ footer > div:has([data-testid='footer-brand']) {
 	overscroll-behavior: contain;
 }
 
-/* Peripheral shortcuts must not paint over the active navigation sheet. */
-body:has(.lc-mobile-menu-panel) .lc-cookie-settings {
-	visibility: hidden;
-}
-.lc-cookie-settings {
-	bottom: calc(var(--lc-app-nav-height) + 1rem);
-}
-
 /* Defer optional prompts during editing, comparison or modal work; retain critical status. */
 body:has(
 		dialog[open],
@@ -1406,7 +1398,6 @@ body:has(
 	:is(
 		[data-testid='pwa-install-prompt'],
 		[data-testid='cookie-consent-banner'],
-		[data-testid='cookie-settings-button'],
 		[data-testid='app-update-status']
 	) {
 	visibility: hidden;

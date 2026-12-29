@@ -538,24 +538,36 @@
 		justify-content: center;
 		gap: 0.25rem;
 		border: 0;
-		border-radius: 0.5rem;
-		border-bottom: 2px solid transparent;
+		border-radius: 0.375rem;
 		background: transparent;
 		color: var(--lc-text-secondary);
 		font-size: 0.875rem;
+		font-weight: 500;
 		text-align: center;
 		cursor: pointer;
+		transition: none;
 	}
-	.lc-app-navigation > :is(a[aria-current='page'], button[aria-expanded='true']) {
+	.lc-app-navigation > :global(:is(a[aria-current='page'], button[aria-expanded='true'])) {
 		color: var(--lc-text-accent);
-		border-bottom-color: currentColor;
+		background: var(--lc-surface-accent);
+		font-weight: 600;
 	}
 
 	.lc-app-navigation
 		> :global(:is(a, button):focus-visible:active:not(:disabled):not([aria-disabled='true'])),
-	.lc-app-navigation > :global([data-pressed='true']),
-	.lc-app-navigation > button[aria-expanded='true'] {
+	.lc-app-navigation > :global(:is(a, button)[data-pressed='true']) {
 		background: var(--lc-surface-hover);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.lc-app-navigation > :global(:is(a, button)) {
+			transition: background-color 180ms ease-out;
+		}
+		.lc-app-navigation
+			> :global(:is(a, button):focus-visible:active:not(:disabled):not([aria-disabled='true'])),
+		.lc-app-navigation > :global(:is(a, button)[data-pressed='true']) {
+			transition-duration: 60ms;
+		}
 	}
 
 	a {

@@ -1,4 +1,8 @@
 import { test, expect, type Page } from '@playwright/test';
+import { auditResponsiveLayout } from 'lawcast-frontend-mcp/responsive-audit';
+import { auditButtonCursors } from 'lawcast-frontend-mcp/cursor-audit';
+import { hydratedResponsivePage } from './helpers/hydration.ts';
+import { settleHandheldTarget } from './helpers/handheld.ts';
 
 async function offer(page: Page, fails = false) {
 	await page.evaluate((fails) => {
@@ -109,7 +113,7 @@ for (const width of [390, 1440]) {
 				expect(
 					(await page.getByTestId('cookie-settings-button').boundingBox())!.width
 				).toBeGreaterThanOrEqual(48);
-				await expect(page.getByTestId('cookie-settings-button')).toBeFocused();
+				await expect(page.locator('#main-content')).toBeFocused();
 				await page
 					.getByTestId('pwa-install-dismiss')
 					.evaluate((node) => (node as HTMLElement).click());
@@ -201,7 +205,9 @@ test('defers optional prompts during editing, comparison and modal use without h
 });
 
 for (const theme of ['light', 'dark']) {
-	test(`keeps peripheral controls above mobile navigation in ${theme}`, async ({ page }, info) => {
+	test(`keeps peripheral settings in the footer and hides mobile engine controls in ${theme}`, async ({
+		page
+	}, info) => {
 		await page.setViewportSize({ width: 390, height: 500 });
 		await page.addInitScript((theme) => {
 			localStorage.setItem('lawcast-theme', theme);
@@ -211,54 +217,78 @@ for (const theme of ['light', 'dark']) {
 		await page.route('https://www.googletagmanager.com/**', (route) => route.fulfill({ body: '' }));
 		await page.goto('/notices');
 		await expect(page.locator('html')).toHaveAttribute('data-app-display', 'browser');
-		const nav = page.getByTestId('app-navigation');
 		const cookie = page.getByTestId('cookie-settings-button');
 		const engine = page.getByTestId('notices-engine-status-trigger');
-		await expect(cookie).toBeVisible();
-		await expect(engine).toBeVisible();
-		await expect(async () => {
-			const bar = (await nav.boundingBox())!;
-			for (const control of [cookie, engine]) {
-				const box = (await control.boundingBox())!;
-				expect(box.y + box.height).toBeLessThanOrEqual(bar.y - 8);
-			}
-		}).toPass();
+		await expect(engine).toBeHidden();
+		await expect(page.locator('footer').getByTestId('cookie-settings-button')).toHaveCount(1);
+		await expect(cookie.locator('svg')).toHaveCount(0);
+		await expect(cookie).not.toHaveCSS('position', 'fixed');
+		await expect(cookie).toHaveText('쿠키 설정');
 		await page.getByTestId('app-nav--discussions').click();
 		await expect(page).toHaveURL(/\/discussions$/);
 		await page.getByTestId('app-nav--notices').click();
 		await expect(page).toHaveURL(/\/notices$/);
-		await expect(async () => {
-			const bar = (await nav.boundingBox())!;
-			for (const control of [cookie, engine]) {
-				const box = (await control.boundingBox())!;
-				expect(box.y + box.height).toBeLessThanOrEqual(bar.y - 8);
-			}
-		}).toPass({ timeout: 5000 });
-		await page.screenshot({ path: info.outputPath('peripheral-controls.png') });
-		await page.setViewportSize({ width: 390, height: 320 });
-		await cookie.click();
-		const banner = page.getByTestId('cookie-consent-banner');
-		await expect(banner).toBeVisible();
-		const bannerCard = banner.locator('.lc-cookie-consent-card');
-		expect((await bannerCard.boundingBox())!.y).toBeGreaterThanOrEqual(8);
-		await page.getByTestId('cookie-consent-decline').click();
-		await expect(banner).toHaveCount(0);
+		for (const width of [320, 390, 767, 768, 1440]) {
+			await page.setViewportSize({ width, height: 500 });
+			if (width < 768) await expect(engine).toBeHidden();
+			else await expect(engine).toBeVisible();
+		}
 		await engine.click();
-		const panel = page.getByTestId('notices-engine-status-panel');
-		await expect(panel).toBeVisible();
-		const box = (await panel.boundingBox())!;
-		expect(box.y).toBeGreaterThanOrEqual(8);
-		expect(box.x).toBeGreaterThanOrEqual(0);
-		const close = page.getByTestId('notices-engine-status-close');
-		expect(
-			await close.evaluate((node) => {
-				const box = node.getBoundingClientRect();
-				return node.contains(
-					document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
-				);
-			})
-		).toBe(true);
-		await close.click();
-		await expect(panel).toHaveCount(0);
+		await expect(page.getByTestId('notices-engine-status-panel')).toBeVisible();
+		await page.getByTestId('notices-engine-status-close').click();
+		for (const viewport of [
+			{ width: 390, height: 320 },
+			{ width: 1440, height: 900 }
+		]) {
+			await page.setViewportSize(viewport);
+			await cookie.scrollIntoViewIfNeeded();
+			expect((await cookie.boundingBox())!.height).toBeGreaterThanOrEqual(48);
+			expect(
+				await cookie.evaluate((node) => {
+					const box = node.getBoundingClientRect();
+					return node.contains(
+						document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
+					);
+				})
+			).toBe(true);
+			await cookie.hover();
+			expect((await page.evaluate(auditButtonCursors)).passed).toBe(true);
+			await page.screenshot({
+				path: info.outputPath(`footer-${viewport.width}.png`),
+				fullPage: true
+			});
+			await settleHandheldTarget(cookie);
+			const scroll = await page.evaluate(() => scrollY);
+			await cookie.click();
+			const banner = page.getByTestId('cookie-consent-banner');
+			await expect(banner).toBeVisible();
+			await expect(page.getByTestId('cookie-consent-decline')).toBeFocused();
+			expect(
+				(await banner.locator('.lc-cookie-consent-card').boundingBox())!.y
+			).toBeGreaterThanOrEqual(8);
+			await page.getByTestId('cookie-consent-decline').click();
+			await expect(banner).toHaveCount(0);
+			await expect(cookie).toBeFocused();
+			await settleHandheldTarget(cookie);
+			expect(Math.abs((await page.evaluate(() => scrollY)) - scroll)).toBeLessThanOrEqual(2);
+		}
+	});
+}
+
+for (const path of ['/', '/notices', '/notices/semantic-search']) {
+	test(`audits the entire footer settings responsive matrix on ${path}`, async ({ page }, info) => {
+		test.setTimeout(240_000);
+		await page.addInitScript(() => {
+			localStorage.setItem('lawcast-cookie-consent', 'declined');
+			localStorage.setItem('lawcast-pwa-dismissed-at', String(Date.now()));
+		});
+		await page.route('https://www.googletagmanager.com/**', (route) => route.fulfill({ body: '' }));
+		await page.goto(path);
+		const result = await auditResponsiveLayout(
+			hydratedResponsivePage(page),
+			info.outputPath('responsive')
+		);
+		expect(result.runs).toHaveLength(40);
+		expect(result.passed, JSON.stringify(result.invalid)).toBe(true);
 	});
 }
