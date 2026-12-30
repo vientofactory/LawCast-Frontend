@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { hydratedResponsivePage } from './helpers/hydration.ts';
+import { settleHandheldTarget } from './helpers/handheld.ts';
 import { auditResponsiveLayout } from 'lawcast-frontend-mcp/responsive-audit';
 import AxeBuilder from '@axe-core/playwright';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -1195,7 +1196,11 @@ for (const theme of ['light', 'dark'] as const) {
 
 for (const width of [390, 1440]) {
 	for (const theme of ['light', 'dark'] as const) {
-		test(`cross-page content surface hierarchy at ${width}px in ${theme}`, async ({ page }) => {
+		test(`cross-page content surface hierarchy at ${width}px in ${theme}`, async ({
+			page,
+			browserName,
+			isMobile
+		}) => {
 			test.setTimeout(120_000);
 			await page.setViewportSize({ width, height: 1000 });
 			await page.addInitScript((value) => localStorage.setItem('lawcast-theme', value), theme);
@@ -1241,6 +1246,13 @@ for (const width of [390, 1440]) {
 						node.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => {}))
 					);
 				});
+				if (browserName === 'webkit' && isMobile) {
+					const install = page.getByTestId('pwa-install-prompt');
+					await expect(install).toBeVisible();
+					// Measure the real iOS offer after its owned entry motion, not mid-fade.
+					await settleHandheldTarget(install);
+					await expect(install).toHaveCSS('opacity', '1');
+				}
 				const accessibility = await new AxeBuilder({ page })
 					.withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'])
 					.analyze();

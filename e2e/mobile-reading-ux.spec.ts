@@ -1,5 +1,6 @@
 import { auditResponsiveLayout } from 'lawcast-frontend-mcp/responsive-audit';
 import { hydratedResponsivePage } from './helpers/hydration.ts';
+import { expectResponsiveNavigation } from './helpers/responsive-navigation.ts';
 import { test, expect } from '@playwright/test';
 import { auditButtonCursors } from 'lawcast-frontend-mcp/cursor-audit';
 
@@ -234,7 +235,8 @@ test('shows essential list metadata and AI without disclosures', async ({ page }
 	const metadata = row.getByTestId('notice-meta-2210012');
 	await expect(metadata).toBeVisible();
 	await expect(metadata).toContainText('의안번호 2210012');
-	await expect(metadata).toContainText('의원');
+	await expect(metadata).not.toContainText('의원');
+	await expect(metadata.locator('dt').filter({ hasText: '제안자 구분' })).toHaveCount(0);
 	await expect(metadata).toContainText('정무위원회');
 	await expect(metadata).toContainText('마감');
 	await expect(row.getByTestId('notice-change-count-2210012')).toHaveText('변경 2건');
@@ -244,3 +246,52 @@ test('shows essential list metadata and AI without disclosures', async ({ page }
 	expect(await summary.evaluate((node) => node.closest('details'))).toBeNull();
 	expect((await page.evaluate(auditButtonCursors)).passed).toBe(true);
 });
+
+for (const theme of ['light', 'dark']) {
+	test(`keeps missing committee metadata readable on phones in ${theme}`, async ({
+		page
+	}, info) => {
+		await page.setViewportSize({ width: 320, height: 568 });
+		await page.addInitScript((theme) => {
+			localStorage.setItem('lawcast-theme', theme);
+			localStorage.setItem('lawcast-cookie-consent', 'declined');
+			localStorage.setItem('lawcast-pwa-dismissed-at', String(Date.now()));
+		}, theme);
+		await page.route('**/notices/__data.json*', async (route) => {
+			const response = await route.fetch();
+			const original = JSON.stringify(await response.json());
+			const body = original.replaceAll('"정무위원회"', '""');
+			expect(body).not.toBe(original);
+			await route.fulfill({ response, body });
+		});
+		await page.goto('/');
+		await expectResponsiveNavigation(page, 320);
+		await page.keyboard.press('Escape');
+		await expect(page.getByTestId('mobile-navigation')).toBeHidden();
+		await page.getByTestId('app-nav--notices').click();
+		await expect(page).toHaveURL(/\/notices$/);
+		const metadata = page.getByTestId('notice-meta-2210012');
+		await expect(metadata.getByText('(소관위원회 미정)', { exact: true })).toBeVisible();
+		for (const scale of [1, 2]) {
+			await page.evaluate((scale) => {
+				document.documentElement.style.fontSize = `${scale * 100}%`;
+			}, scale);
+			await page.evaluate(() => document.fonts.ready);
+			await expect
+				.poll(() => metadata.evaluate((node) => node.scrollWidth - node.clientWidth))
+				.toBeLessThanOrEqual(1);
+			await expect
+				.poll(() =>
+					page.evaluate(
+						() => document.documentElement.scrollWidth - document.documentElement.clientWidth
+					)
+				)
+				.toBeLessThanOrEqual(1);
+			await expect(metadata.getByText('(소관위원회 미정)', { exact: true })).toBeVisible();
+			await page.screenshot({
+				path: info.outputPath(`missing-committee-text${scale}.png`),
+				fullPage: true
+			});
+		}
+	});
+}

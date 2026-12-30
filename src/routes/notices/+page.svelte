@@ -1678,12 +1678,8 @@
 													<dd>의안번호 {notice.num}</dd>
 												</div>
 												<div>
-													<dt class="sr-only">제안자 구분</dt>
-													<dd>{notice.proposerCategory}</dd>
-												</div>
-												<div>
 													<dt class="sr-only">소관위원회</dt>
-													<dd>{notice.committee || '(미정)'}</dd>
+													<dd>{notice.committee || '(소관위원회 미정)'}</dd>
 												</div>
 
 												{#if deadline.kind === 'ended'}
