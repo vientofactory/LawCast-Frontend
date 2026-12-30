@@ -279,26 +279,45 @@ test('loads an older history page through the browser proxy with its exclusive c
 	await expect(page.getByTestId('compare-from-select').locator('option[value="1"]')).toHaveCount(1);
 });
 
+const expectedWindows = [
+	[1, ['1', '2', '3', '4', '…', '1109']],
+	[555, ['1', '…', '554', '555', '556', '…', '1109']],
+	[1108, ['1', '…', '1106', '1107', '1108', '1109']],
+	[1109, ['1', '…', '1106', '1107', '1108', '1109']]
+] as const;
+test('wide pagination preserves numbered windows and padding', async ({ page }) => {
+	await page.setViewportSize({ width: 1024, height: 900 });
+	for (const [currentPage, expectedWindow] of expectedWindows) {
+		await page.goto(`/notices?page=${currentPage}`);
+		const nav = page.getByTestId('notices-pagination');
+		const numbers = nav.locator(':is(.lc-pagination-number, .lc-pagination-ellipsis):visible');
+
+		await expect(numbers).toHaveText([...expectedWindow]);
+		for (const label of await nav.locator('.lc-pagination-number:visible').all()) {
+			const link = label.locator('..');
+			expect(
+				(await link.boundingBox())!.width - (await label.boundingBox())!.width
+			).toBeGreaterThanOrEqual(24);
+		}
+		await expect(nav.locator('[aria-current="page"]:visible')).toHaveText(String(currentPage));
+	}
+});
+
 for (const width of [320, 360, 390, 430]) {
 	for (const theme of ['light', 'dark']) {
 		test(`mobile pagination has roomy targets at ${width}px in ${theme}`, async ({ page }) => {
 			await page.setViewportSize({ width, height: 900 });
 			await page.emulateMedia({ reducedMotion: 'reduce' });
 			await page.addInitScript((value) => localStorage.setItem('lawcast-theme', value), theme);
-			const expectedWindows = [
-				[1, ['1', '2', '3', '4', '…', '1109']],
-				[555, ['1', '…', '554', '555', '556', '…', '1109']],
-				[1108, ['1', '…', '1106', '1107', '1108', '1109']],
-				[1109, ['1', '…', '1106', '1107', '1108', '1109']]
-			] as const;
-			for (const [currentPage, expectedWindow] of expectedWindows) {
+			for (const [currentPage] of expectedWindows) {
 				await page.goto(`/notices?page=${currentPage}`);
 				const nav = page.getByTestId('notices-pagination');
 				await nav.scrollIntoViewIfNeeded();
-				await expect(nav.locator('[aria-current="page"]:visible')).toHaveText(String(currentPage));
-				await expect(
-					nav.locator(':is(.lc-pagination-number, .lc-pagination-ellipsis):visible')
-				).toHaveText([...expectedWindow], { timeout: 2000 });
+				await expect(nav.locator('[aria-current="page"]:visible')).toHaveText(
+					`${currentPage} / 1109`
+				);
+				const numbers = nav.locator(':is(.lc-pagination-number, .lc-pagination-ellipsis):visible');
+				await expect(numbers).toHaveCount(0);
 				await expect(nav.getByRole('link', { name: '첫 페이지로 이동', exact: true })).toHaveCount(
 					currentPage > 1 ? 1 : 0
 				);
@@ -310,10 +329,9 @@ for (const width of [320, 360, 390, 430]) {
 					const bounds = (await control.boundingBox())!;
 					expect(bounds.width).toBeGreaterThanOrEqual(48);
 					expect(bounds.height).toBeGreaterThanOrEqual(48);
-					const label = control.locator('.lc-pagination-number');
-					if (await label.count()) {
-						expect(bounds.width - (await label.boundingBox())!.width).toBeGreaterThanOrEqual(24);
-					}
+					expect(
+						Math.abs(bounds.y - (await nav.locator('a:visible').first().boundingBox())!.y)
+					).toBeLessThan(2);
 				}
 				expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
 					true
@@ -328,7 +346,7 @@ for (const width of [320, 360, 390, 430]) {
 				});
 				if (test.info().project.name === 'mobile') await direction.tap();
 				else await direction.click();
-				await expect(nav.locator('[aria-current="page"]:visible')).toHaveText(String(target));
+				await expect(nav.locator('[aria-current="page"]:visible')).toHaveText(`${target} / 1109`);
 			}
 		});
 	}
@@ -340,8 +358,19 @@ test('mobile pagination retains all jumps with enlarged text', async ({ page }) 
 	await page.addStyleTag({ content: 'html { font-size: 200%; }' });
 	const nav = page.getByTestId('notices-pagination');
 	await nav.scrollIntoViewIfNeeded();
-	await expect(nav.getByRole('link', { name: '1페이지로 이동', exact: true })).toBeVisible();
-	await expect(nav.getByRole('link', { name: '1109페이지로 이동', exact: true })).toBeVisible();
+	await expect(nav.locator('[aria-current="page"]:visible')).toHaveText('1108 / 1109');
+	for (const [name, target] of [
+		['첫', 1],
+		['이전', 1107],
+		['다음', 1109],
+		['마지막', 1109]
+	] as const) {
+		const link = nav.getByRole('link', { name: `${name} 페이지로 이동`, exact: true });
+		await expect(link).toBeVisible();
+		expect(
+			new URL(await link.evaluate((a: HTMLAnchorElement) => a.href)).searchParams.get('page')
+		).toBe(String(target));
+	}
 	expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 	for (const control of await nav.locator('a:visible').all()) {
 		const bounds = (await control.boundingBox())!;

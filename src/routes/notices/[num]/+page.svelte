@@ -32,7 +32,19 @@
 	import { openExternalLink } from '#lib/utils/helpers.ts';
 	import { buildOpinionSubmissionUrlForContentId } from '#lib/utils/opinion-submission-url.util.ts';
 	import { afterNavigate, goto, refreshAll } from '$app/navigation';
-	import { page } from '$app/state';
+	import { page, navigating } from '$app/state';
+	import {
+		comparisonExcerpts,
+		officialSource,
+		createViewTracker,
+		textChunk,
+		ToolError
+	} from '#lib/webmcp/contracts.ts';
+	import {
+		createToolScope,
+		hasPendingInteraction,
+		registerTools
+	} from '#lib/webmcp/runtime.client.ts';
 	import SeoHead from '#lib/components/SeoHead.svelte';
 	import { buildNoticeDescription } from '#lib/utils/notice-seo.ts';
 	import { onDestroy, onMount, tick, untrack } from 'svelte';
@@ -47,7 +59,6 @@
 	import { FontAwesomeIcon } from '@fortawesome/svelte-fontawesome';
 	import {
 		faArrowLeft,
-		faBell,
 		faCheck,
 		faClock,
 		faComments,
@@ -62,8 +73,7 @@
 		faShieldHalved,
 		faShareNodes,
 		faRotate,
-		faTriangleExclamation,
-		faUser
+		faTriangleExclamation
 	} from '@fortawesome/free-solid-svg-icons';
 	import type { NoticeDetailPage, NoticeChangeTimelineResponse } from '#lib/types/api.ts';
 	import { RetryCountdown } from '#lib/utils/retry-countdown.util.ts';
@@ -305,8 +315,12 @@
 		const position = backPosition ?? noticeListPosition(backLink, page.url);
 		if (!position) return;
 		event.preventDefault();
-		await goto(backLink, { reset: false });
-		await restoreNoticeListPosition(position);
+		await navigateToList(position);
+	}
+
+	async function navigateToList(position = backPosition ?? noticeListPosition(backLink, page.url)) {
+		await goto(backLink, { reset: !position });
+		if (position) await restoreNoticeListPosition(position);
 	}
 
 	function formatDateTime(value: string | null): string {
@@ -363,13 +377,13 @@
 	let isPreTransfer = $derived(!loadError && consultation.kind === 'pre_notice');
 	let opinionGuidanceText = $derived(
 		consultation.kind === 'ended'
-			? '입법예고 의견 제출 기간이 종료되어 더 이상 의견을 제출할 수 없습니다. 법률안의 계류·의결 여부와는 별개입니다.'
+			? '입법예고 의견 제출 기간이 종료되어 더 이상 의견을 제출할 수 없습니다.'
 			: isPreTransfer
 				? '아직 입법예고 전입니다. 의안정보시스템에는 시민 의견 수렴 페이지가 없어 의견을 제출할 수 없습니다. 입법예고로 이관되면 의견 제출이 가능합니다.'
 				: consultation.kind === 'open' && !opinionContentId
 					? '입법예고 기간은 확인되었지만 의견 제출 페이지 주소를 확인하지 못했습니다. 국회 페이지에서 최신 정보를 확인해 주세요.'
 					: consultation.kind === 'open'
-						? `입법예고 의견수렴 중입니다. ${displayContent.noticePeriod ? `의견 제출 가능 기간: ${displayContent.noticePeriod}. ` : ''}누구나 국회 홈페이지에서 의견을 제출할 수 있습니다.`
+						? `${displayContent.noticePeriod ? `의견 제출 가능 기간: ${displayContent.noticePeriod}. ` : ''}누구나 국회 홈페이지에서 의견을 제출할 수 있습니다.`
 						: consultation.kind === 'scheduled'
 							? `아직 의견 제출 기간이 시작되지 않았습니다. 입법예고 기간: ${displayContent.noticePeriod}`
 							: '현재 의견수렴 상태를 확인하지 못했습니다. 국회 페이지에서 최신 상태를 확인해 주세요.'
@@ -876,6 +890,202 @@
 		wide.addEventListener('change', update);
 		return () => wide.removeEventListener('change', update);
 	});
+
+	onMount(() => {
+		const trackView = createViewTracker();
+		const viewId = () => trackView(data.detail, page.url.href);
+		const tool = createToolScope();
+		const actions = [
+			'lawcast_get_page_context',
+			'lawcast_open_notice',
+			'lawcast_read_notice',
+			'lawcast_return_to_results',
+			'lawcast_open_history',
+			'lawcast_load_older_history',
+			'lawcast_compare_revisions'
+		];
+		const result = (value: unknown) => ({
+			status: 'ok' as const,
+			viewId: viewId(),
+			url: page.url.pathname + page.url.search,
+			data: value
+		});
+		function guard(expected: string, changesPage = false) {
+			if (expected !== viewId()) throw new ToolError('stale_view');
+			if (navigating.to || comparisonPending || isRetrying) throw new ToolError('busy');
+			if (loadError) throw new ToolError('page_unavailable');
+			if (changesPage && (isScreenshotModalOpen || hasPendingInteraction()))
+				throw new ToolError('pending_user_input');
+		}
+		const summaryText = () =>
+			aiSummaryEnabled &&
+			!detail.revision?.isHistorical &&
+			detail.notice.aiSummaryStatus === 'ready'
+				? (detail.notice.aiSummary ?? '')
+				: '';
+		const facts = () => ({
+			canonicalUrl: pageUrl,
+			citationUrl: detail.revision?.resolvedRev
+				? pageUrl + '?rev=' + detail.revision.resolvedRev
+				: pageUrl,
+			officialSourceUrl: officialSource(detail.notice.link),
+			lifecycleStatus,
+			summaryAvailable: !!summaryText(),
+
+			noticeNumber: detail.notice.num,
+			title: displayContent.title,
+			billNumber: displayContent.billNumber,
+			proposer: displayContent.proposer,
+			proposalDate: displayContent.proposalDate,
+			committee: displayContent.committee,
+			noticePeriod: displayContent.noticePeriod,
+			consultation,
+			archivedAt: detail.archiveMetadata.archivedAt,
+			revision: detail.revision ?? null,
+			summaryStatus: detail.revision?.isHistorical
+				? 'unverified_revision'
+				: aiSummaryEnabled
+					? (detail.notice.aiSummaryStatus ?? 'unavailable')
+					: 'disabled'
+		});
+		const history = (start = 0) => {
+			if (start > changes.items.length) throw new ToolError('invalid_offset');
+			const items = changes.items.slice(start, start + REVISION_HISTORY_PAGE_SIZE);
+			return {
+				open: isChangeTimelineOpen,
+				ready: historyReady,
+				loading: historyLoading,
+				loadedCount: changes.items.length,
+				hasMore: historyHasMore,
+				error: historyError || historyPageError || null,
+				nextOffset: start + items.length < changes.items.length ? start + items.length : null,
+				items: items.map((item) => ({
+					revision: item.eventHeight,
+					detectedAt: item.detectedAt,
+					eventType: item.eventType,
+					changedFieldCount: item.changedFieldCount
+				}))
+			};
+		};
+		return registerTools([
+			tool('lawcast_get_page_context', () =>
+				result({
+					page: 'notice',
+					resultsUrl: backLink,
+					capabilities: {
+						canLoadOlderHistory:
+							isChangeTimelineOpen && historyReady && !historyLoading && historyHasMore,
+						canCompareRevisions:
+							historyReady && !historyLoading && Object.keys(snapshotsByRevision).length >= 2
+					},
+					actions,
+					loading: !!navigating.to || comparisonPending,
+					error: loadError?.kind ?? null,
+					...facts(),
+					history: {
+						open: isChangeTimelineOpen,
+						ready: historyReady,
+						loading: historyLoading,
+						hasMore: historyHasMore,
+						loadedCount: changes.items.length
+					}
+				})
+			),
+			tool('lawcast_read_notice', (input) => {
+				guard(input.expectedViewId);
+				if (input.section === 'facts') return result(facts());
+				const summary = input.section === 'summary';
+				const text = summary ? summaryText() : displayContent.proposalReason;
+				return result({
+					...facts(),
+					sourceKind: summary ? 'stored_ai_summary' : 'archived_original',
+					...textChunk(text, input.offset, input.count)
+				});
+			}),
+			tool('lawcast_return_to_results', async (input) => {
+				guard(input.expectedViewId, true);
+				await navigateToList();
+				await tick();
+				if (
+					page.url.pathname !== '/notices' ||
+					page.error ||
+					page.status >= 400 ||
+					page.data.loadError
+				)
+					throw new ToolError('page_unavailable');
+				return {
+					status: 'ok',
+					url: page.url.pathname + page.url.search,
+					data: { navigation: 'completed', nextAction: 'lawcast_get_page_context' }
+				};
+			}),
+			tool('lawcast_open_notice', async (input) => {
+				guard(input.expectedViewId, true);
+				const destination = `/notices/${input.noticeNumber}`;
+				const href =
+					input.noticeNumber === detail.notice.num
+						? buildRevisionLink(input.revision ?? null)
+						: destination + (input.revision ? `?rev=${input.revision}` : '');
+				await goto(href);
+				await tick();
+				if (page.url.pathname !== destination || page.error || page.status >= 400 || data.loadError)
+					throw new ToolError('page_unavailable');
+				return result({ navigation: 'completed', nextAction: 'lawcast_get_page_context' });
+			}),
+			tool('lawcast_open_history', async (input, signal) => {
+				guard(input.expectedViewId, true);
+				if (input.offset !== undefined) {
+					if (!historyReady) throw new ToolError('history_needed');
+					return result(history(input.offset));
+				}
+				isChangeTimelineOpen = true;
+				await loadInitialHistory();
+				await tick();
+				if (signal.aborted) throw new ToolError('canceled');
+				guard(input.expectedViewId);
+				if (historyError || !historyReady) throw new ToolError('history_unavailable');
+				return result(history());
+			}),
+			tool('lawcast_load_older_history', async (input, signal) => {
+				guard(input.expectedViewId, true);
+				if (!isChangeTimelineOpen || !historyReady) throw new ToolError('history_needed');
+				if (historyLoading) throw new ToolError('busy');
+				if (!historyHasMore) throw new ToolError('history_boundary');
+				const previousCount = changes.items.length;
+				await loadOlderHistory();
+				if (signal.aborted) throw new ToolError('canceled');
+				guard(input.expectedViewId);
+				if (historyPageError) throw new ToolError('history_unavailable');
+				return result(history(previousCount));
+			}),
+			tool('lawcast_compare_revisions', async (input) => {
+				guard(input.expectedViewId, true);
+				if (!historyReady || historyLoading) throw new ToolError('history_needed');
+				if (input.fromRevision === input.toRevision) throw new ToolError('invalid_comparison');
+				if (!snapshotsByRevision[input.fromRevision] || !snapshotsByRevision[input.toRevision])
+					throw new ToolError('history_needed');
+				await updateCompareQuery(input.fromRevision, input.toRevision);
+				await tick();
+				if (
+					comparisonError ||
+					!isCompareMode ||
+					selectedFromRev !== input.fromRevision ||
+					selectedToRev !== input.toRevision ||
+					page.error ||
+					loadError
+				)
+					throw new ToolError('comparison_unavailable');
+				const changed = revisionDiffItems.filter((item) => item.changeType !== 'unchanged');
+				return result({
+					fromRevision: selectedFromRev,
+					toRevision: selectedToRev,
+					fromUrl: pageUrl + '?rev=' + selectedFromRev,
+					toUrl: pageUrl + '?rev=' + selectedToRev,
+					...comparisonExcerpts(changed)
+				});
+			})
+		]);
+	});
 </script>
 
 {#snippet readerTools()}
@@ -923,13 +1133,11 @@
 				href={backLink}
 				data-testid="notice-detail-back-link"
 				onclick={returnToList}
-				class="lc-button-neutral inline-flex items-center rounded-lg border px-3 py-2 transition-all duration-200"
+				class="lc-detail-back lc-result-action-secondary"
 			>
 				<FontAwesomeIcon icon={faArrowLeft} class="mr-2 h-4 w-4" />
 				전체 입법예고
 			</a>
-			<span class="lc-text-dim" aria-hidden="true">/</span>
-			<span class="lc-text-secondary font-semibold">법률안 원문 조회</span>
 		</nav>
 
 		{#if loadError}
@@ -959,44 +1167,6 @@
 			</div>
 		{/if}
 
-		{#if isSourceDeleted}
-			<div
-				class="lc-banner-warning mb-6 flex items-start gap-3 rounded-xl border px-5 py-4"
-				role="status"
-				aria-label="소스 삭제 감지 안내"
-			>
-				<div class="lc-text-warning mt-0.5 inline-flex shrink-0">
-					<FontAwesomeIcon icon={faTriangleExclamation} class="h-4 w-4" />
-				</div>
-				<div>
-					<p class="text-sm font-semibold">보존 상태로 전환됨</p>
-					<p class="mt-0.5 text-sm">
-						원본 소스에서 현재 확인되지 않아 아카이브에 보존 처리됩니다.
-						{#if displayContent.sourceDeletedAt}
-							(감지 시각: {formatDateTime(displayContent.sourceDeletedAt)})
-						{/if}
-					</p>
-				</div>
-			</div>
-		{:else if isRenumbered}
-			<div
-				class="lc-banner-muted mb-6 flex items-start gap-3 rounded-xl border px-5 py-4"
-				role="status"
-				aria-label="의안번호 변경 안내"
-			>
-				<div class="lc-text-muted mt-0.5 inline-flex shrink-0">
-					<FontAwesomeIcon icon={faRotate} class="h-4 w-4" />
-				</div>
-				<div>
-					<p class="lc-text-secondary text-sm font-semibold">의안번호 변경 이력</p>
-					<p class="lc-text-muted mt-0.5 text-sm">
-						기존 번호 기준 체인은 무효화(invalidated) 이벤트로 보존되며 현재 번호에서 이력이
-						이어집니다.
-					</p>
-				</div>
-			</div>
-		{/if}
-
 		<div class="lc-detail-grid">
 			<div class="lc-detail-reading">
 				<section
@@ -1004,124 +1174,141 @@
 					aria-labelledby="notice-detail-title"
 					data-testid="notice-detail-summary"
 				>
-					<div class="mb-4 flex flex-wrap items-start justify-between gap-3">
-						<div>
-							<div class="mb-2 flex flex-wrap items-center gap-2">
-								<div
-									class="lc-chip-blue inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold"
+					<div class="min-w-0">
+						<h1 id="notice-detail-title" class="lc-detail-title lc-text-primary">
+							{displayContent.title}
+						</h1>
+						<div class="mt-3 flex flex-wrap items-center gap-2" data-testid="notice-detail-status">
+							<NoticeConsultationStatus
+								notice={consultationInput}
+								testId="notice-detail-consultation-status"
+							/>
+							{#if deadline.kind !== 'none' && ['open', 'ended'].includes(consultation.kind)}
+								<span
+									class={`${deadline.kind === 'open' ? 'lc-chip-danger' : 'lc-text-secondary'} inline-flex items-center px-2 py-1 text-sm font-semibold`}
+									data-testid="notice-detail-deadline-chip">{deadline.label}</span
 								>
-									<FontAwesomeIcon icon={faScaleBalanced} class="mr-1.5 h-3.5 w-3.5" />
-									의안번호 {detail.notice.num}
-								</div>
-								<NoticeConsultationStatus
-									notice={consultationInput}
-									testId="notice-detail-consultation-status"
-								/>
-								{#if deadline.kind !== 'none' && ['open', 'ended'].includes(consultation.kind)}
-									<div
-										class={`${deadline.kind === 'open' ? 'lc-chip-danger' : 'lc-chip-muted'} inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold`}
-										data-testid="notice-detail-deadline-chip"
-									>
-										<FontAwesomeIcon icon={faClock} class="h-2.5 w-2.5" />
-										{deadline.label}
-									</div>
-								{/if}
-								{#if isSourceDeleted}
-									<div
-										class="lc-chip-warning inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold"
-									>
-										소스 미존재(보존)
-									</div>
-								{:else if isRenumbered}
-									<div
-										class="lc-chip-muted inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold"
-									>
-										번호 변경 이력
-									</div>
-								{/if}
-							</div>
-							<h1
-								id="notice-detail-title"
-								class={`text-2xl leading-snug font-bold ${'lc-text-primary'}`}
-							>
-								{displayContent.title}
-							</h1>
-
-							<div class="lc-text-secondary mt-3 flex flex-wrap gap-3 text-sm">
-								<span class="lc-chip-muted inline-flex items-center rounded-md px-2 py-1">
-									<FontAwesomeIcon icon={faUser} class="mr-1.5 h-3.5 w-3.5" />
-									제안자 구분: {displayContent.proposerCategory}
-								</span>
-								{#if displayContent.committee}
-									<span class="lc-chip-muted inline-flex items-center rounded-md px-2 py-1">
-										<FontAwesomeIcon icon={faBell} class="mr-1.5 h-3.5 w-3.5" />
-										{displayContent.committee}
-									</span>
-								{/if}
-								<span class="lc-chip-success inline-flex items-center rounded-md px-2 py-1">
-									<FontAwesomeIcon icon={faClock} class="mr-1.5 h-3.5 w-3.5" />
-									아카이브: {formatDateTime(detail.archiveMetadata.archivedAt)}
-								</span>
-							</div>
+							{/if}
 						</div>
-						<div class="flex flex-wrap items-center gap-2">
-							<a
-								href="#notice-discussions"
-								data-testid="notice-detail-discussions-anchor"
-								class="lc-button-neutral inline-flex cursor-pointer items-center rounded-lg border px-3 py-2 text-sm font-semibold whitespace-nowrap transition-colors"
-							>
-								<FontAwesomeIcon icon={faComments} class="mr-2 h-4 w-4" />
-								<span>토론</span>
-								{#if discussionTotal !== null && discussionTotal > 0}
-									<span
-										class="lc-chip-blue ml-1.5 inline-flex items-center rounded-full px-1.5 py-0.5 text-[11px] font-bold"
-									>
-										{discussionTotal}
-									</span>
-								{/if}
-							</a>
-							<button
-								onclick={shareNotice}
-								data-testid="notice-detail-share"
-								class="lc-button-neutral inline-flex cursor-pointer items-center rounded-lg border px-3 py-2 text-sm font-semibold whitespace-nowrap transition-colors"
-							>
-								<FontAwesomeIcon
-									icon={shareState === 'copied' ? faCheck : faShareNodes}
-									class="mr-2 h-4 w-4"
-								/>
-								{shareState === 'copied' ? '링크 복사됨' : '공유'}
-							</button>
-							<button
-								type="button"
-								class="lc-reader-tools-toggle lc-button-neutral mb-3 min-h-12 border px-4 py-2"
-								data-testid="reader-tools-toggle"
-								aria-pressed={mobileTools?.enabled ?? false}
-								onclick={() => {
-									if (mobileTools) mobileTools.enabled = !mobileTools.enabled;
-								}}>읽기 도구</button
-							>
-							<!-- Utility link-out: kept neutral so the opinion CTA below owns the
-					     page's single primary emphasis (both open the same URL). -->
-							<button
-								onclick={() => openExternalLink(detail.notice.link)}
-								data-testid="notice-detail-open-source"
-								class="lc-button-neutral inline-flex cursor-pointer items-center rounded-lg border px-3 py-2 text-sm font-semibold whitespace-nowrap transition-colors"
-							>
-								<FontAwesomeIcon icon={faExternalLink} class="mr-2 h-4 w-4" />
-								국회 페이지 열기
-							</button>
-						</div>
+						<dl
+							class="lc-detail-metadata lc-text-secondary mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm"
+							data-testid="notice-detail-metadata"
+						>
+							<div>
+								<dt class="sr-only">의안번호</dt>
+								<dd>의안번호 {detail.notice.num}</dd>
+							</div>
+							<div>
+								<dt class="sr-only">제안자 구분</dt>
+								<dd>{displayContent.proposerCategory}</dd>
+							</div>
+							{#if displayContent.committee}<div>
+									<dt class="sr-only">소관위원회</dt>
+									<dd>{displayContent.committee}</dd>
+								</div>{/if}
+							<div>
+								<dt class="sr-only">아카이브 보존 시각</dt>
+								<dd>보존 {formatDateTime(detail.archiveMetadata.archivedAt)}</dd>
+							</div>
+						</dl>
 					</div>
+					{#if isSourceDeleted}
+						<div
+							class="lc-detail-source-note flex items-start gap-3"
+							data-testid="notice-detail-source-note"
+							role="status"
+							aria-label="소스 삭제 감지 안내"
+						>
+							<div class="lc-text-warning mt-0.5 inline-flex shrink-0">
+								<FontAwesomeIcon icon={faTriangleExclamation} class="h-4 w-4" />
+							</div>
+							<div>
+								<p class="text-sm font-semibold">보존 상태로 전환됨</p>
+								<p class="mt-0.5 text-sm">
+									원본 소스에서 현재 확인되지 않아 아카이브에 보존 처리됩니다.
+									{#if displayContent.sourceDeletedAt}
+										(감지 시각: {formatDateTime(displayContent.sourceDeletedAt)})
+									{/if}
+								</p>
+							</div>
+						</div>
+					{:else if isRenumbered}
+						<div
+							class="lc-detail-source-note flex items-start gap-3"
+							data-testid="notice-detail-source-note"
+							role="status"
+							aria-label="의안번호 변경 안내"
+						>
+							<div class="lc-text-muted mt-0.5 inline-flex shrink-0">
+								<FontAwesomeIcon icon={faRotate} class="h-4 w-4" />
+							</div>
+							<div>
+								<p class="lc-text-secondary text-sm font-semibold">의안번호 변경 이력</p>
+								<p class="lc-text-muted mt-0.5 text-sm">
+									기존 번호 기준 체인은 무효화(invalidated) 이벤트로 보존되며 현재 번호에서 이력이
+									이어집니다.
+								</p>
+							</div>
+						</div>
+					{/if}
 
-					{#if aiSummaryEnabled}<p class="lc-text-muted mt-4 text-xs">
-							AI 요약은 참고용이며 오류가 있을 수 있습니다. 아래 원문을 최종 기준으로 확인해 주세요.
-						</p>{/if}
 					{#if shouldShowAIBriefing}
 						<AIBriefingCard
 							summary={detail.notice.aiSummary ?? null}
 							status={detail.notice.aiSummaryStatus ?? 'unavailable'}
 						/>
 					{/if}
+					{#if aiSummaryEnabled}<p
+							class="lc-text-secondary mt-3 text-sm leading-relaxed"
+							data-testid="notice-detail-ai-guidance"
+						>
+							AI 요약은 참고용이며 오류가 있을 수 있습니다. 아래 원문을 최종 기준으로 확인해 주세요.
+						</p>{/if}
+					<div class="lc-detail-actions" data-testid="notice-detail-actions">
+						<a
+							href="#notice-discussions"
+							data-testid="notice-detail-discussions-anchor"
+							class="lc-result-action-secondary whitespace-nowrap"
+						>
+							<FontAwesomeIcon icon={faComments} class="h-4 w-4" />
+							<span>토론</span>
+							{#if discussionTotal !== null && discussionTotal > 0}
+								<span class="lc-text-secondary ml-1 font-medium">
+									{discussionTotal}
+								</span>
+							{/if}
+						</a>
+						<button
+							onclick={shareNotice}
+							data-testid="notice-detail-share"
+							class="lc-result-action-secondary whitespace-nowrap"
+						>
+							<FontAwesomeIcon
+								icon={shareState === 'copied' ? faCheck : faShareNodes}
+								class="h-4 w-4"
+							/>
+							{shareState === 'copied' ? '링크 복사됨' : '공유'}
+						</button>
+						<button
+							type="button"
+							class="lc-reader-tools-toggle lc-button-neutral min-h-12 px-3 py-2"
+							data-testid="reader-tools-toggle"
+							aria-pressed={mobileTools?.enabled ?? false}
+							onclick={() => {
+								if (mobileTools) mobileTools.enabled = !mobileTools.enabled;
+							}}>읽기 도구</button
+						>
+						<!-- Utility link-out: kept neutral so the opinion CTA below owns the
+					     page's single primary emphasis (both open the same URL). -->
+						<button
+							onclick={() => openExternalLink(detail.notice.link)}
+							data-testid="notice-detail-open-source"
+							class="lc-button-neutral inline-flex max-w-full items-center gap-2 px-3 py-2 text-sm whitespace-normal"
+						>
+							<FontAwesomeIcon icon={faExternalLink} class="h-4 w-4" />
+							국회 페이지 열기
+						</button>
+					</div>
 				</section>
 
 				<!-- Opinion submission entry CTA: the notice period is the opinion window.
@@ -1188,7 +1375,7 @@
 				>
 					<div class="mb-4 flex items-center gap-2">
 						<FontAwesomeIcon icon={faFileLines} class="lc-text-purple h-5 w-5" />
-						<h2 id="notice-detail-content-heading" class="lc-text-primary text-lg font-bold">
+						<h2 id="notice-detail-content-heading" class="lc-section-heading lc-text-primary">
 							제안이유 및 주요내용 원문
 						</h2>
 					</div>

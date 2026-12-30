@@ -451,6 +451,8 @@
 	margin-block: 1.5rem;
 }
 .lc-reading-content [data-testid='notice-detail-proposal-reason'] {
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
 	font-size: 1rem;
 	line-height: 1.9;
 }
@@ -1182,9 +1184,13 @@ details[data-disclosure-state='closing'] > .lc-disclosure-trigger > .lc-disclosu
 }
 
 /* Pagination follows the same open, underlined treatment as status navigation. */
+.lc-pagination-container {
+	container: lc-pagination / inline-size;
+	min-width: 0;
+}
 .lc-main nav.lc-pagination {
 	display: flex;
-	flex-wrap: wrap;
+	flex-wrap: nowrap;
 	align-items: center;
 	justify-content: center;
 	gap: 0.125rem;
@@ -1192,7 +1198,19 @@ details[data-disclosure-state='closing'] > .lc-disclosure-trigger > .lc-disclosu
 	margin-top: 2.5rem;
 	font-variant-numeric: tabular-nums;
 }
-/* Keep a gap marker beside its next page when the controls wrap. */
+.lc-pagination-pages {
+	display: flex;
+	align-items: center;
+	gap: inherit;
+}
+.lc-pagination-position {
+	display: none;
+	min-width: 0;
+	text-align: center;
+	color: var(--lc-text-secondary);
+	font-size: 0.875rem;
+}
+/* Keep a gap marker beside the next numbered page. */
 .lc-pagination-gap-group {
 	display: inline-flex;
 	align-items: center;
@@ -1255,9 +1273,22 @@ details[data-disclosure-state='closing'] > .lc-disclosure-trigger > .lc-disclosu
 		color: var(--lc-text-primary);
 	}
 }
-@media (max-width: 639px) {
+/* Collapse redundant number links instead of shrinking targets or wrapping arrows. */
+.lc-main nav.lc-pagination .lc-pagination-pages a:is(.lc-pagination-btn, .lc-pagination-active) {
+	padding-inline: 12px;
+}
+@container lc-pagination (max-width: 36rem) {
+	.lc-pagination-pages {
+		display: none;
+	}
+	.lc-pagination-position {
+		display: block;
+		flex: 1;
+		overflow-wrap: anywhere;
+		border-bottom: 2px solid var(--lc-text-accent);
+	}
 	.lc-main nav.lc-pagination {
-		gap: 8px 6px;
+		gap: 4px;
 		width: 100%;
 		max-width: 26rem;
 		margin-inline: auto;
@@ -1267,7 +1298,7 @@ details[data-disclosure-state='closing'] > .lc-disclosure-trigger > .lc-disclosu
 		:is(.lc-pagination-btn, .lc-pagination-active, .lc-pagination-disabled) {
 		min-width: 48px;
 		min-height: 48px;
-		padding: 10px 12px;
+		padding: 8px;
 	}
 }
 
@@ -1342,12 +1373,17 @@ footer > div:has([data-testid='footer-brand']) {
 	}
 }
 
-/* Peripheral shortcuts must not paint over the active navigation sheet. */
-body:has(.lc-mobile-menu-panel) .lc-cookie-settings {
-	visibility: hidden;
-}
-.lc-cookie-settings {
-	bottom: calc(var(--lc-app-nav-height) + 1rem);
+.lc-engine-status-panel {
+	max-width: calc(100vw - 2rem);
+	max-height: max(
+		3rem,
+		calc(
+			var(--lc-viewport-height, 100dvh) - var(--lc-app-nav-height, 0px) -
+				var(--lc-consent-banner-height, 0px) - 6rem
+		)
+	);
+	overflow-y: auto;
+	overscroll-behavior: contain;
 }
 
 /* Defer optional prompts during editing, comparison or modal work; retain critical status. */
@@ -1362,7 +1398,6 @@ body:has(
 	:is(
 		[data-testid='pwa-install-prompt'],
 		[data-testid='cookie-consent-banner'],
-		[data-testid='cookie-settings-button'],
 		[data-testid='app-update-status']
 	) {
 	visibility: hidden;
@@ -1371,4 +1406,47 @@ body:has(
 
 .lc-search-toolbar {
 	scroll-margin-top: 7rem;
+}
+
+/* Detail reading prioritizes identity and meaning over administrative chrome. */
+.lc-main .lc-detail-title {
+	font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+	font-weight: 700;
+	line-height: 1.45;
+	text-wrap: pretty;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+.lc-detail-metadata > div {
+	min-width: 0;
+	max-width: 100%;
+}
+.lc-detail-metadata dd {
+	overflow-wrap: anywhere;
+}
+.lc-detail-source-note {
+	margin-top: 1rem;
+	font-size: 0.875rem;
+	line-height: 1.65;
+}
+.lc-detail-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.25rem 0.75rem;
+	margin-top: 0.75rem;
+}
+.lc-main .lc-detail-actions > :is(a, button),
+.lc-main .lc-detail-back {
+	min-height: 3rem;
+}
+.lc-main .lc-detail-back {
+	padding-inline: 0;
+}
+.lc-detail-actions > .lc-reader-tools-toggle {
+	border: 0;
+	background: transparent;
+}
+.lc-reading-content [data-testid='notice-detail-proposal-reason'] {
+	max-inline-size: 42em;
 }

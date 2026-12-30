@@ -83,7 +83,8 @@ test('does not send pageviews while consent is denied or declined', async ({ pag
 });
 
 test('records the initial pageview and one SPA navigation after consent without duplicating on re-consent', async ({
-	page
+	page,
+	baseURL
 }) => {
 	await page.goto('/');
 	await choose(page, 'accept');
@@ -93,7 +94,7 @@ test('records the initial pageview and one SPA navigation after consent without 
 	await expect(page).toHaveURL(/\/notices$/);
 	await expect.poll(async () => (await pageViews(page)).length).toBe(2);
 	const last = (await pageViews(page)).at(-1)?.value;
-	expect(last?.page_location).toBe('http://localhost:5193/notices');
+	expect(last?.page_location).toBe(new URL('/notices', baseURL).href);
 	expect(last?.page_path).toBe('/notices');
 	expect(last?.page_title).toContain('전체 입법예고');
 	await page.getByTestId('cookie-settings-button').click();

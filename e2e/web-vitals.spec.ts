@@ -1,6 +1,45 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { measureContrast } from './helpers/contrast.ts';
+import { auditResponsiveLayout } from 'lawcast-frontend-mcp/responsive-audit';
+import { hydratedResponsivePage } from './helpers/hydration.ts';
+
+type BrowserVitals = {
+	cls: number;
+	interactions: number[];
+	shifts: { time: number; value: number; nodes: string[] }[];
+};
+
+function observeBrowserVitals() {
+	const metrics: BrowserVitals = { cls: 0, interactions: [], shifts: [] };
+	Object.assign(window, { __webVitals: metrics });
+	new PerformanceObserver((list) => {
+		for (const entry of list.getEntries()) {
+			const shift = entry as PerformanceEntry & {
+				hadRecentInput: boolean;
+				value: number;
+				sources?: { node?: Node }[];
+			};
+			if (shift.hadRecentInput) continue;
+			metrics.cls += shift.value;
+			metrics.shifts.push({
+				time: entry.startTime,
+				value: shift.value,
+				nodes: (shift.sources ?? []).map(({ node }) =>
+					node instanceof Element
+						? (node.getAttribute('data-testid') ?? node.id) || node.tagName.toLowerCase()
+						: ''
+				)
+			});
+		}
+	}).observe({ type: 'layout-shift', buffered: true });
+	new PerformanceObserver((list) => {
+		for (const entry of list.getEntries()) {
+			if ((entry as PerformanceEntry & { interactionId: number }).interactionId)
+				metrics.interactions.push(entry.duration);
+		}
+	}).observe({ type: 'event', buffered: true, durationThreshold: 16 } as PerformanceObserverInit);
+}
 
 test.beforeEach(async ({ page }) => {
 	// Isolated accessibility checks must not depend on CDN font availability.
@@ -8,6 +47,84 @@ test.beforeEach(async ({ page }) => {
 	await page.route('https://www.googletagmanager.com/**', (route) =>
 		route.fulfill({ contentType: 'application/javascript', body: '' })
 	);
+});
+
+for (const path of ['/notices/2210013', '/notices/2210001']) {
+	for (const theme of ['light', 'dark'] as const) {
+		for (const latency of [100, 1500]) {
+			test(`keeps initial CLS within budget on ${path} in ${theme} with ${latency}ms fonts`, async ({
+				page,
+				context
+			}, testInfo) => {
+				await page.emulateMedia({ colorScheme: theme });
+				const session = await context.newCDPSession(page);
+				await session.send('DOM.enable');
+				await session.send('CSS.enable');
+				await session.send('CSS.setLocalFontsEnabled', { enabled: false });
+				await session.send('Network.enable');
+				await session.send('Network.setCacheDisabled', { cacheDisabled: true });
+				await session.send('Network.emulateNetworkConditionsByRule', {
+					matchedNetworkConditions: [
+						{
+							urlPattern: new URL('/fonts/pretendard/*', testInfo.project.use.baseURL).href,
+							latency,
+							downloadThroughput: -1,
+							uploadThroughput: -1
+						}
+					]
+				});
+				// Isolate typography from a separate urgent-notice arrival.
+				await page.route('**/api/announcements/top?urgent=true', (route) =>
+					route.fulfill({ json: { success: true, data: { item: null } } })
+				);
+				const fontResponses: { url: string; status: number }[] = [];
+				page.on('response', (response) => {
+					if (response.url().includes('/fonts/pretendard/'))
+						fontResponses.push({ url: response.url(), status: response.status() });
+				});
+				await page.addInitScript(observeBrowserVitals);
+				await page.goto(path);
+				await expect(page.getByTestId('notice-detail-main')).toBeVisible();
+				await expect(page.getByTestId('notice-detail-facts')).toHaveAttribute(
+					'data-disclosure-enhanced',
+					''
+				);
+				await page.waitForLoadState('networkidle');
+				await page.evaluate(async () => {
+					await document.fonts.ready;
+					await new Promise(requestAnimationFrame);
+					await new Promise(requestAnimationFrame);
+				});
+				const metrics = await page.evaluate(
+					() => (window as Window & { __webVitals?: BrowserVitals }).__webVitals!
+				);
+				await testInfo.attach('notice-initial-layout', {
+					body: JSON.stringify({ path, theme, latency, fontResponses, ...metrics }),
+					contentType: 'application/json'
+				});
+				expect(fontResponses.length).toBeGreaterThan(0);
+				expect(fontResponses.every((response) => response.status === 200)).toBe(true);
+				expect(metrics.cls, JSON.stringify(metrics.shifts)).toBeLessThanOrEqual(0.1);
+			});
+		}
+	}
+}
+
+test('audits every responsive case on the pre-transfer notice detail page', async ({
+	page
+}, testInfo) => {
+	test.setTimeout(240_000);
+	await page.goto('/notices/2210013');
+	const result = await auditResponsiveLayout(
+		hydratedResponsivePage(page),
+		testInfo.outputPath('responsive')
+	);
+	await testInfo.attach('responsive-report', {
+		body: JSON.stringify(result),
+		contentType: 'application/json'
+	});
+	expect(result.runs).toHaveLength(40);
+	expect(result.passed, JSON.stringify(result.invalid)).toBe(true);
 });
 
 for (const theme of ['light', 'dark'] as const) {
@@ -186,22 +303,7 @@ test('keeps a deferred primary action legible on reveal and theme change', async
 test('keeps layout stable and responds promptly to a search input interaction', async ({
 	page
 }) => {
-	await page.addInitScript(() => {
-		const metrics = { cls: 0, interactions: [] as number[] };
-		Object.assign(window, { __webVitals: metrics });
-		new PerformanceObserver((list) => {
-			for (const entry of list.getEntries()) {
-				const shift = entry as PerformanceEntry & { hadRecentInput: boolean; value: number };
-				if (!shift.hadRecentInput) metrics.cls += shift.value;
-			}
-		}).observe({ type: 'layout-shift', buffered: true });
-		new PerformanceObserver((list) => {
-			for (const entry of list.getEntries()) {
-				if ((entry as PerformanceEntry & { interactionId: number }).interactionId)
-					metrics.interactions.push(entry.duration);
-			}
-		}).observe({ type: 'event', buffered: true, durationThreshold: 16 } as PerformanceObserverInit);
-	});
+	await page.addInitScript(observeBrowserVitals);
 	await page.goto('/');
 	await expect(page.getByTestId('cookie-consent-banner')).toBeVisible();
 	await page.getByTestId('home-search-input').pressSequentially('test');

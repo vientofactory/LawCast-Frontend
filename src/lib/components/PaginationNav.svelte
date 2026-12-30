@@ -95,109 +95,119 @@
 {/snippet}
 
 {#if totalPages > 1 && totalItems > limit}
-	<nav
-		class="lc-pagination"
-		aria-busy={pendingPage !== null}
-		aria-label={ariaLabel}
-		data-testid={testId || undefined}
-	>
-		{#if currentPage > 1}
-			<a
-				data-testid="lib-components-paginationnav-a-104"
-				href={buildHref(1)}
-				onclick={(event) => onPageClick(event, 1)}
-				aria-label="첫 페이지로 이동"
-				title="첫 페이지"
-				class="lc-pagination-btn"
-			>
-				{#if pendingPage === 1}
-					<FontAwesomeIcon icon={faSpinner} class="h-4 w-4 animate-spin" />
-				{:else}
+	<div class="lc-pagination-container">
+		<nav
+			class="lc-pagination"
+			aria-busy={pendingPage !== null}
+			aria-label={ariaLabel}
+			data-testid={testId || undefined}
+		>
+			{#if currentPage > 1}
+				<a
+					data-testid="lib-components-paginationnav-a-104"
+					href={buildHref(1)}
+					onclick={(event) => onPageClick(event, 1)}
+					aria-label="첫 페이지로 이동"
+					title="첫 페이지"
+					class="lc-pagination-btn"
+				>
+					{#if pendingPage === 1}
+						<FontAwesomeIcon icon={faSpinner} class="h-4 w-4 animate-spin" />
+					{:else}
+						<FontAwesomeIcon icon={faAnglesLeft} class="h-4 w-4" />
+					{/if}
+				</a>
+			{:else}
+				<span aria-hidden="true" class="lc-pagination-disabled">
 					<FontAwesomeIcon icon={faAnglesLeft} class="h-4 w-4" />
-				{/if}
-			</a>
-		{:else}
-			<span aria-hidden="true" class="lc-pagination-disabled">
-				<FontAwesomeIcon icon={faAnglesLeft} class="h-4 w-4" />
-			</span>
-		{/if}
-
-		{#if currentPage > 1}
-			<a
-				data-testid="lib-components-paginationnav-a-124"
-				href={buildHref(currentPage - 1)}
-				onclick={(event) => onPageClick(event, currentPage - 1)}
-				aria-label="이전 페이지로 이동"
-				title="이전 페이지"
-				class="lc-pagination-btn"
-			>
-				{#if pendingPage === currentPage - 1}
-					<FontAwesomeIcon icon={faSpinner} class="h-4 w-4 animate-spin" />
-				{:else}
-					<FontAwesomeIcon icon={faChevronLeft} class="h-4 w-4" />
-				{/if}
-			</a>
-		{:else}
-			<span aria-hidden="true" class="lc-pagination-disabled">
-				<FontAwesomeIcon icon={faChevronLeft} class="h-4 w-4" />
-			</span>
-		{/if}
-
-		{#each paginationItems as item, idx (`${item}-${idx}`)}
-			{#if typeof item === 'number'}
-				{#if typeof paginationItems[idx - 1] === 'string'}
-					<span class="lc-pagination-gap-group">
-						<span class="lc-pagination-ellipsis" aria-hidden="true">…</span>
-						{@render pageNumber(item)}
-					</span>
-				{:else}
-					{@render pageNumber(item)}
-				{/if}
+				</span>
 			{/if}
-		{/each}
 
-		{#if currentPage < totalPages}
-			<a
-				data-testid="lib-components-paginationnav-a-157"
-				href={buildHref(currentPage + 1)}
-				onclick={(event) => onPageClick(event, currentPage + 1)}
-				aria-label="다음 페이지로 이동"
-				title="다음 페이지"
-				class="lc-pagination-btn"
+			{#if currentPage > 1}
+				<a
+					data-testid="lib-components-paginationnav-a-124"
+					href={buildHref(currentPage - 1)}
+					onclick={(event) => onPageClick(event, currentPage - 1)}
+					aria-label="이전 페이지로 이동"
+					title="이전 페이지"
+					class="lc-pagination-btn"
+				>
+					{#if pendingPage === currentPage - 1}
+						<FontAwesomeIcon icon={faSpinner} class="h-4 w-4 animate-spin" />
+					{:else}
+						<FontAwesomeIcon icon={faChevronLeft} class="h-4 w-4" />
+					{/if}
+				</a>
+			{:else}
+				<span aria-hidden="true" class="lc-pagination-disabled">
+					<FontAwesomeIcon icon={faChevronLeft} class="h-4 w-4" />
+				</span>
+			{/if}
+
+			<span
+				class="lc-pagination-position"
+				aria-current="page"
+				aria-label={`${currentPage} / ${totalPages}페이지`}>{currentPage} / {totalPages}</span
 			>
-				{#if pendingPage === currentPage + 1}
-					<FontAwesomeIcon icon={faSpinner} class="h-4 w-4 animate-spin" />
-				{:else}
+
+			<div class="lc-pagination-pages">
+				{#each paginationItems as item, idx (`${item}-${idx}`)}
+					{#if typeof item === 'number'}
+						{#if typeof paginationItems[idx - 1] === 'string'}
+							<span class="lc-pagination-gap-group">
+								<span class="lc-pagination-ellipsis" aria-hidden="true">…</span>
+								{@render pageNumber(item)}
+							</span>
+						{:else}
+							{@render pageNumber(item)}
+						{/if}
+					{/if}
+				{/each}
+			</div>
+
+			{#if currentPage < totalPages}
+				<a
+					data-testid="lib-components-paginationnav-a-157"
+					href={buildHref(currentPage + 1)}
+					onclick={(event) => onPageClick(event, currentPage + 1)}
+					aria-label="다음 페이지로 이동"
+					title="다음 페이지"
+					class="lc-pagination-btn"
+				>
+					{#if pendingPage === currentPage + 1}
+						<FontAwesomeIcon icon={faSpinner} class="h-4 w-4 animate-spin" />
+					{:else}
+						<FontAwesomeIcon icon={faChevronRight} class="h-4 w-4" />
+					{/if}
+				</a>
+			{:else}
+				<span aria-hidden="true" class="lc-pagination-disabled">
 					<FontAwesomeIcon icon={faChevronRight} class="h-4 w-4" />
-				{/if}
-			</a>
-		{:else}
-			<span aria-hidden="true" class="lc-pagination-disabled">
-				<FontAwesomeIcon icon={faChevronRight} class="h-4 w-4" />
-			</span>
-		{/if}
+				</span>
+			{/if}
 
-		{#if currentPage < totalPages}
-			<a
-				data-testid="lib-components-paginationnav-a-177"
-				href={buildHref(totalPages)}
-				onclick={(event) => onPageClick(event, totalPages)}
-				aria-label="마지막 페이지로 이동"
-				title="마지막 페이지"
-				class="lc-pagination-btn"
-			>
-				{#if pendingPage === totalPages}
-					<FontAwesomeIcon icon={faSpinner} class="h-4 w-4 animate-spin" />
-				{:else}
+			{#if currentPage < totalPages}
+				<a
+					data-testid="lib-components-paginationnav-a-177"
+					href={buildHref(totalPages)}
+					onclick={(event) => onPageClick(event, totalPages)}
+					aria-label="마지막 페이지로 이동"
+					title="마지막 페이지"
+					class="lc-pagination-btn"
+				>
+					{#if pendingPage === totalPages}
+						<FontAwesomeIcon icon={faSpinner} class="h-4 w-4 animate-spin" />
+					{:else}
+						<FontAwesomeIcon icon={faAnglesRight} class="h-4 w-4" />
+					{/if}
+				</a>
+			{:else}
+				<span aria-hidden="true" class="lc-pagination-disabled">
 					<FontAwesomeIcon icon={faAnglesRight} class="h-4 w-4" />
-				{/if}
-			</a>
-		{:else}
-			<span aria-hidden="true" class="lc-pagination-disabled">
-				<FontAwesomeIcon icon={faAnglesRight} class="h-4 w-4" />
-			</span>
-		{/if}
-	</nav>
+				</span>
+			{/if}
+		</nav>
+	</div>
 
 	<div class="lc-pagination-summary">
 		<span class="lc-page-count">

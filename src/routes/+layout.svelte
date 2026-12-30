@@ -147,10 +147,17 @@
 		{@render children()}
 	{/if}
 </div>
-{#if !hideSiteChrome}
-	<Footer frontendVersion={data.frontendVersion} backendVersion={data.backendVersion} />
-{/if}
-<CookieConsentBanner />
+<CookieConsentBanner>
+	{#snippet footer(cookieSettings)}
+		{#if !hideSiteChrome}
+			<Footer
+				frontendVersion={data.frontendVersion}
+				backendVersion={data.backendVersion}
+				{cookieSettings}
+			/>
+		{/if}
+	{/snippet}
+</CookieConsentBanner>
 
 <PwaInstallPrompt />
 

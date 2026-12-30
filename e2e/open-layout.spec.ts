@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { hydratedResponsivePage } from './helpers/hydration.ts';
+import { settleHandheldTarget } from './helpers/handheld.ts';
 import { auditResponsiveLayout } from 'lawcast-frontend-mcp/responsive-audit';
 import AxeBuilder from '@axe-core/playwright';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -322,6 +323,13 @@ for (const width of [320, 390, 820, 1440]) {
 					theme === 'light' ? 'rgb(215, 216, 212)' : 'rgb(80, 82, 83)'
 				);
 			}
+			await expect(first.locator('.agent-summary-card')).toBeVisible();
+			expect(
+				await first.locator('.agent-summary-card').evaluate((node) => node.closest('details'))
+			).toBeNull();
+			await expect(first.locator('details, summary')).toHaveCount(0);
+			await expect(first.locator('[data-testid^="notice-change-count-"]')).toBeVisible();
+			await expect(first.locator('.agent-summary-card')).toBeVisible();
 			await expect(first.locator('.agent-summary-card')).toHaveCSS(
 				'background-color',
 				theme === 'light' ? 'rgb(243, 243, 241)' : 'rgb(51, 52, 53)'
@@ -1188,7 +1196,11 @@ for (const theme of ['light', 'dark'] as const) {
 
 for (const width of [390, 1440]) {
 	for (const theme of ['light', 'dark'] as const) {
-		test(`cross-page content surface hierarchy at ${width}px in ${theme}`, async ({ page }) => {
+		test(`cross-page content surface hierarchy at ${width}px in ${theme}`, async ({
+			page,
+			browserName,
+			isMobile
+		}) => {
 			test.setTimeout(120_000);
 			await page.setViewportSize({ width, height: 1000 });
 			await page.addInitScript((value) => localStorage.setItem('lawcast-theme', value), theme);
@@ -1234,6 +1246,13 @@ for (const width of [390, 1440]) {
 						node.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => {}))
 					);
 				});
+				if (browserName === 'webkit' && isMobile) {
+					const install = page.getByTestId('pwa-install-prompt');
+					await expect(install).toBeVisible();
+					// Measure the real iOS offer after its owned entry motion, not mid-fade.
+					await settleHandheldTarget(install);
+					await expect(install).toHaveCSS('opacity', '1');
+				}
 				const accessibility = await new AxeBuilder({ page })
 					.withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'])
 					.analyze();
@@ -1609,7 +1628,8 @@ for (const width of [320, 390, 820, 1440]) {
 			const nav = page.getByTestId('notices-pagination');
 			await expect(nav).toBeVisible();
 			await nav.scrollIntoViewIfNeeded();
-			const current = nav.locator('.lc-pagination-active:visible');
+			const compact = width <= 390;
+			const current = nav.locator('[aria-current="page"]:visible');
 			await expect(current).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
 			await expect(current).toHaveCSS('border-left-width', '0px');
 			await expect(current).toHaveAttribute('aria-current', 'page');
@@ -1636,13 +1656,20 @@ for (const width of [320, 390, 820, 1440]) {
 			await expect(next).toBeFocused();
 			await next.press('Enter');
 			await expect(page).toHaveURL(/page=2/);
-			await expect(nav.locator('[aria-current="page"]:visible')).toHaveText('2');
-			await nav.getByRole('link', { name: '1페이지로 이동', exact: true }).click();
+			await expect(current).toHaveText(compact ? '2 / 2' : '2');
+			await nav
+				.getByRole('link', { name: compact ? '첫 페이지로 이동' : '1페이지로 이동', exact: true })
+				.click();
 			await expect(page).toHaveURL(/page=1/);
 			await expect(nav.getByRole('link', { name: '이전 페이지로 이동', exact: true })).toHaveCount(
 				0
 			);
-			await nav.getByRole('link', { name: '2페이지로 이동', exact: true }).click();
+			await nav
+				.getByRole('link', {
+					name: compact ? '마지막 페이지로 이동' : '2페이지로 이동',
+					exact: true
+				})
+				.click();
 			await expect(page).toHaveURL(/page=2/);
 			await expect(nav.getByRole('link', { name: '다음 페이지로 이동', exact: true })).toHaveCount(
 				0

@@ -8,11 +8,13 @@
 	let {
 		results,
 		renderResult,
-		testId
+		testId,
+		onVisibilityChange
 	}: {
 		results: SemanticSearchResultItem[];
 		renderResult: Snippet<[SemanticSearchResultItem]>;
 		testId: string;
+		onVisibilityChange?: (source: SemanticSearchResultItem[], count: number) => void;
 	} = $props();
 
 	let details: HTMLDetailsElement;
@@ -20,6 +22,13 @@
 	let isOpen = $state(false);
 	let visibleCount = $state(WEAK_RESULT_PAGE_SIZE);
 	let visibleResults = $derived(results.slice(0, visibleCount));
+
+	$effect(() => {
+		const source = results;
+		const callback = onVisibilityChange;
+		callback?.(source, isOpen ? visibleResults.length : 0);
+		return () => callback?.(source, 0);
+	});
 
 	function setOpen(open: boolean) {
 		isOpen = open;

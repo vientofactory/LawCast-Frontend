@@ -297,6 +297,8 @@ for (const width of [390, 1440]) {
 		await gotoBoard(page, 'isDone=false&limit=10&sortOrder=asc');
 		const examples = page.getByTestId('notices-example-queries');
 		await expect(examples).toBeVisible();
+		await expect(examples.locator('details, summary')).toHaveCount(0);
+		for (const link of await examples.getByRole('link').all()) await expect(link).toBeVisible();
 		expect(await examples.evaluate((node) => node.closest('dialog') === null)).toBe(true);
 		const input = await page.getByTestId('notices-search-input').boundingBox();
 		const chips = await examples.boundingBox();

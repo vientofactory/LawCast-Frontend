@@ -6,6 +6,8 @@ export default defineConfig({
 	testMatch: [
 		'mobile-pwa.spec.ts',
 		'mobile-floating-menu.spec.ts',
+		'mobile-reading-ux.spec.ts',
+		'detail-reading-ux.spec.ts',
 		'mobile-roadmap.spec.ts',
 		'mobile-roadmap-layout.spec.ts',
 		'notice-return-navigation.spec.ts',

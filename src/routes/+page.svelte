@@ -174,9 +174,8 @@
 									<span class="lc-home-heading-accent">투명한 기록으로 남기다</span>
 								</h1>
 								<p class="lc-text-secondary lc-home-description">
-									LawCast는 입법예고 전 법률안부터 공개 이후의 변화까지 추적합니다. 바뀌거나
-									사라지는 내용도 기록으로 남깁니다. 누구나 이 기록으로 입법의 과정을 확인할 수
-									있습니다.
+									LawCast는 법률안 원문과 변경 이력을 한곳에 모읍니다. 공개 전부터 달라지거나 사라진
+									내용까지 기록합니다.
 								</p>
 								<a
 									href="#home-features"
